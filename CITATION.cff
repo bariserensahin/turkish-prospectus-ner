@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "TrProspNER: Türkçe ilaç prospektüslerinde az veriyle NER veri seti ve benchmark"
+title: "TrProspNER: A Turkish Prospectus NER Dataset and Few-Shot Benchmark"
+type: dataset
+# Yayınlanınca: repository/code → GitHub deposu, data → Hugging Face / Zenodo DOI
+# authors: ekip üyeleri eklenince doldurulacak (şu an üç kişilik ekip)
+keywords:
+  - named-entity-recognition
+  - Turkish
+  - biomedical-nlp
+  - few-shot-learning
+  - prospectus
+  - TITCK
+license: other  # veri lisansı ekip kararı + TİTCK yazılı teyidi bekliyor (docs/yayin_secenekleri.md)
