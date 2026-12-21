@@ -9,7 +9,7 @@ Girdi : data/annotation/exports/**/*.conll  (git dışı; etiketli metin içerir
 
 INCEpTION'dan beklenen dışa aktarım: her KT için bir <kt_id>.conll dosyası;
 satırlar "token<TAB>etiket", bloklar boş satırla ayrılır, "#" ile başlayan
-yorum satırları olabilir. Dışa aktarım test/ ve pool/ alt klasörlerinde de
+yorum satırları olabilir (sekme içermeyen "#..." satırı; "#\tO" bir token'dır). Dışa aktarım test/ ve pool/ alt klasörlerinde de
 olabilir; hangi KT'nin hangi kümeye ait olduğu split dosyasından belirlenir,
 klasör adına güvenilmez.
 
@@ -56,7 +56,8 @@ def parse_conll(path: Path) -> list[list[tuple[str, str]]]:
                 blocks.append(cur)
                 cur = []
             continue
-        if line.startswith("#"):
+        if line.startswith("#") and "\t" not in line:
+            # Yorum satırı. Korpusta yalın "#" token'ı var ("#\tO" satırı); sekme içeren satır token'dır.
             continue
         parts = line.split("\t")
         if len(parts) < 2:

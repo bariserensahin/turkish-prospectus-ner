@@ -10,7 +10,7 @@ Ne yapar:
     tokenları ('ı) her zaman O kalır — tokenizer zaten ayırıyor.
 
 Çalıştırma (altın etiketler henüz yoksa yalnız tahmin yazılır):
-  python src/models/run_dictionary.py                 # tahmin -> experiments/runs/sozluk/
+  python src/models/run_dictionary.py                 # tahmin -> experiments/runs/prosp_dictionary_K0_s0/
   python src/models/run_dictionary.py --gold data/annotated/test.jsonl
                                                  # + metrics.json (seqeval strict)
 
@@ -90,7 +90,8 @@ def main() -> None:
     ap.add_argument("--gold", type=Path, help="data/annotated/test.jsonl; verilirse metrics.json yazılır")
     ap.add_argument("--corpus", type=Path, default=DATA / "processed" / "corpus.jsonl")
     ap.add_argument("--units", type=Path, help="varsayılan: splits/ içindeki son annotation_units_*.json")
-    ap.add_argument("--out", type=Path, default=ROOT / "experiments" / "runs" / "sozluk")
+    ap.add_argument("--out", type=Path, default=ROOT / "experiments" / "runs" / "prosp_dictionary_K0_s0",
+                    help="ad collect.py kuralına uyar: <veri>_<model>_<K>_s<tohum>")
     a = ap.parse_args()
 
     units_p = a.units or latest(SPLITS, "annotation_units_*.json")
@@ -130,11 +131,12 @@ def main() -> None:
         metrics = {
             "micro_f1": f1_score(y_true, y_pred, mode="strict", scheme=IOB2, average="micro"),
             "macro_f1": f1_score(y_true, y_pred, mode="strict", scheme=IOB2, average="macro"),
-            "n_test": len(common), "model": "dictionary", **vars(a),
+            **{k: str(v) if isinstance(v, Path) else v for k, v in vars(a).items()},
+            "n_test": len(common), "model": "dictionary", "family": "dictionary", "data": "prosp", "k": 0, "seed": 0,
         }
         report = classification_report(y_true, y_pred, mode="strict", scheme=IOB2, output_dict=True)
         metrics["per_type"] = {k: v for k, v in report.items() if not k.endswith("avg")}
-        (a.out / "metrics.json").write_text(json.dumps(metrics, indent=1, default=float), encoding="utf-8")
+        (a.out / "metrics.json").write_text(json.dumps(metrics, indent=1, default=float, ensure_ascii=False), encoding="utf-8")
         print(f"mikro F1={metrics['micro_f1']:.4f} makro F1={metrics['macro_f1']:.4f} -> {a.out / 'metrics.json'}")
 
 
