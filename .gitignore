@@ -13,6 +13,8 @@ data/annotated/
 # Model ve deney çıktıları
 experiments/runs/
 experiments/checkpoints/
+# LLM istek/cevap önbelleği: kaynak metin içerir
+experiments/cache/
 *.pt
 *.pth
 *.safetensors
