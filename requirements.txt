@@ -11,7 +11,6 @@ transformers>=4.44
 datasets>=2.20
 accelerate>=0.30
 seqeval>=1.2.2
-gliner>=0.2
 scikit-learn>=1.4
 pytest               # testler: python -m pytest -q tests
 gliner==0.2.30       # sürüm sabit: eğitim/çıkarım API'si sürümler arasında değişiyor
