@@ -55,6 +55,15 @@ python src/models/train_encoder.py --data tlner --model dbmdz/bert-base-turkish-
 
 Sonuçlar `experiments/runs/<ad>/metrics.json` (katı span mikro/makro F1, tür bazında) ve `predictions.jsonl`.
 
+## GLiNER zero-shot
+
+```powershell
+python src/models/run_gliner.py --data tlner --lang tr   # etiket adları: configs/labels_tlner.json
+```
+
+Sonuç `experiments/runs/tlner_gliner-multi-v2.1-<dil>_K0_s0/` altına `train_encoder.py` ile aynı biçimde yazılır
+(`src/eval/score.py`). Karakter aralıkları `src/eval/spans.py` ile token BIO etiketlerine çevrilir.
+
 ## Klasörler
 
 ```
