@@ -21,9 +21,19 @@ C:\Users\<kullanici>\venvs\trprospner\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
-GPU ile eğitim için PyTorch'un CUDA sürümü gerekir; `pip` varsayılan olarak CPU sürümünü kurar. Komutu
-https://pytorch.org/get-started/locally/ adresinden kendi CUDA sürümünüze göre alın ve kurduktan sonra
-`python -c "import torch; print(torch.cuda.is_available())"` çıktısının `True` olduğunu kontrol edin.
+GPU ile eğitim için PyTorch'un CUDA sürümü gerekir; `pip` varsayılan olarak CPU sürümünü kurar. Sanal ortamı
+OneDrive dışında tutun (OneDrive binlerce küçük dosyayı eşitlemeye çalışır) ve Python 3.12 kullanın (GLiNER gibi
+paketlerin 3.14 sürümü olmayabilir). RTX 40xx ve güncel sürücüde örnek kurulum:
+
+```powershell
+py -3.12 -m venv $HOME\venvs\trprospner
+& $HOME\venvs\trprospner\Scripts\Activate.ps1
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+python -m pip install -r requirements.txt
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+Başka bir CUDA sürümü için komutu https://pytorch.org/get-started/locally/ adresinden alın.
 
 ### pdftotext (poppler) kurulumu
 
@@ -87,8 +97,12 @@ ekip üyeleri `--from download` ile başlayarak aynı 170 KT'yi indirir.
 ## Model eğitimi (ilk sürüm)
 
 ```powershell
-python src/models/train_encoder.py --data tlner --model dbmdz/bert-base-turkish-cased --seed 1
+python src/models/train_encoder.py --data tlner --model dbmdz/bert-base-turkish-cased --seed 1 --batch 8 --grad-accum 2
 ```
+
+CUDA varsa fp16 otomatik açılır (`--no-fp16` ile kapatılır). 6 GB bellekli GPU'da `--batch 8 --grad-accum 2`
+etkin batch'i 16'da tutar. `metrics.json` ayrıca eğitim süresini, cihazı ve `max_len` yüzünden kesilen test
+kelimelerini (`test_truncation`) kaydeder; kesilen kelimeler tahminde `O` sayılır.
 
 Sonuçlar `experiments/runs/<ad>/metrics.json` (katı span mikro/makro F1, tür bazında) ve `predictions.jsonl`.
 
@@ -106,6 +120,14 @@ Sonuçlar `experiments/runs/<ad>/metrics.json` (katı span mikro/makro F1, tür 
 
 Çıktıların çoğu metin içerir; `data/annotation/agreement|consistency`,
 `data/annotated`, `experiments/runs` git dışıdır.
+
+## Sonuçlar
+
+Koşuların ayrıntısı `experiments/runs/` altında (depoya girmez); özet tablolar `reports/` altında.
+
+| Veri | Model | K | Mikro F1 | Makro F1 | Not |
+| --- | --- | --- | --- | --- | --- |
+| TLNER | BERTurk (`dbmdz/bert-base-turkish-cased`) | tam (1.509 cümle) | 0,947 | 0,952 | tohum 1, RTX 4050, 4 dk; en zayıf tür LEG (0,87) |
 
 ## Klasörler
 
