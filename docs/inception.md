@@ -1,0 +1,88 @@
+# INCEpTION kurulum ve kullanım notları
+
+Sahibi: A (PR `a/inception`). Ekran görüntüleri ilk kurulumda eklenecek;
+parola ve sunucu adresi gibi bilgiler **depoya girmez**.
+
+## Altyapı kararı
+
+**Öneri: ortak sunucu.** Tek INCEpTION kurulumu, üç kullanıcı; INCEpTION'ın
+hazır "curation" (uzlaşma) ekranı çift etiketli dokümanlarda farkları yan
+yana gösterir ve üçüncü kişi (hakem) kararını uygulayabilir. Yerel kurulumda
+bu özellik için dışa aktarımları elle birleştirmek gerekir.
+
+- Sunucu: üniversite sanal makinesi ya da ücretsiz katmanlı bir bulut
+  makinesi yeterli. INCEpTION tek bir Java arşiviyle çalışır; ayrı veritabanı
+  gerektirmez (gömülü H2; üretimde PostgreSQL de desteklenir).
+- Alternatif (sunucu çıkmazsa): herkes yerelde çalışır, dışa aktarılan
+  dosyalar ekip klasöründe (`data/annotation/exports/`, git dışı) toplanır,
+  `agreement.py` ile uyum ölçülür, hakem kararları INCEpTION dışında
+  uygulanıp yeniden dışa aktarılır. Bu yol daha zahmetlidir ama çalışır.
+
+Karar kesinleşince bu dosyanın başına işlenir (DECISIONS.md).
+
+## Kurulum (ortak sunucu ya da yerel)
+
+Gereksinim: **Java 11 veya 17** (`java -version` ile kontrol).
+
+```bash
+# INCEpTION sürümü sabitlenir; yükseltmede dışa aktarım biçimi değişebilir
+wget https://github.com/inception-project/inception/releases/download/40.0/inception.jar
+java -jar inception.jar
+```
+
+- Web arayüzü varsayılan `http://localhost:8080` (sunucuda port açılır).
+- İlk açılışta yönetici hesabı oluşturulur; parolalar depoya yazılmaz,
+ekip içi kanaldan paylaşılır.
+
+## Proje kurulumu
+
+1. **Proje türü:** Named Entity Recognition (metin katmanı).
+2. **Etiket seti (8 tür):** `ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`,
+   `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`. Etiket adları birebir bu yazımla;
+   dışa aktarımda `B-`/`I-` önekleri eklenir.
+3. **Kullanım kuralı (feature) önerisi:** tek etiketleme turu yeterlidir;
+   çift etiketleme INCEpTION'da aynı dokümana iki annotator atamayla yapılır
+   (aşağıya bak).
+4. **Kullanıcılar ve roller:** herkes `annotator`; B `curator`; A `manager`.
+5. **Çift etiketli KT'ler:** %20'lik kısım (B'nin `assignments.csv`'si)
+   iki kişiye de atanır; INCEpTION curation ekranı farkları gösterir,
+   hakem (rotasyon: A–B→C, B–C→A, A–C→B) kararını işler.
+
+## İçe aktarma
+
+Kaynak dosyalar: `data/annotation/inception_import/{test,pool}/<kt_id>.conll`
+(`export_inception.py` üretir; her satır `token<TAB>O`, bloklar boş satırla).
+
+1. Proje → **Documents** → **Import** → kaynak: dosya yükle.
+2. Biçim: **CoNLL 2002** (TXT). Dosya adındaki `KTxxxx` birimi doküman
+   adına dönüşür.
+3. `test/` ve `pool/` klasörleri ayrı ayrı içe aktarılabilir; birimlerin
+   hangi kümeye ait olduğu `split_v1.json`'dan bellidir, INCEpTION'a
+   ayrıca girilmesine gerek yok.
+4. İçe aktarma sonrası doküman sayısı = KT sayısı (165; test 52 + havuz 113),
+   her dokümandaki blok sayısı `inception_manifest_v1.json` ile tutmalı.
+
+## Etiketleme ve dışa aktarma
+
+1. Annotator kendi atandığı dokümanları etiketler; B curator olarak
+   çelişkili belgeleri curation kuyruğunda çözer.
+2. Dışa aktarma: proje → **Export** → biçim **CoNLL 2002** → çıktılar
+   `data/annotation/exports/` altına (git dışı) kaydedilir.
+   - Tek katmanlı projede her doküman için bir `<ad>.conll` çıkar;
+     çok katmanlı kurulumda katman başına ayrı dosya çıkabilir — o durumda
+     dosya adından katmanı ayırt etmek gerekir (kurulum tek katman olacak).
+   - **Uyum ölçümü için** (`agreement.py --a/--b`) her etiketleyicinin
+     katmanı ayrı klasöre dışa aktarılmalıdır: Export iletişim kutusunda
+     yalnız ilgili annotator'ın layer'ı seçilir, çıktılar
+     `exports/A/` ve `exports/B/` gibi iki ayrı klasöre kaydedilir.
+     Curation sonrası birleşik sonuç değil, kişisel katmanlar gerekir.
+3. `python src/data/import_annotations.py` dışa aktarımları
+   `data/annotated/{pool,test}.jsonl`'e çevirir; token sayısı
+   uyuşmazsa hata verir, BIO onarım sayısını raporlar.
+
+## Doğrulama
+
+- [ ] Üç kişi aynı test KT dosyasını açabiliyor.
+- [ ] Bir dosyada birkaç etiket koyulup dışa aktarıldığında biçim bozulmuyor
+      (token<TAB>etiket, boş satır = blok sınırı).
+- [ ] Pilot dışa aktarımı `import_annotations.py`'den geçiyor.
