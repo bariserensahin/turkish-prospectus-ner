@@ -152,6 +152,11 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
 Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
 varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
 
+20 KT'lik ikinci pilotta (360 birim) ek gözlem: ilaç sınıfının **işlevini**
+betimleyen kullanımlar ("ağrı kesici", "ateş düşürücü", "idrar söktürücü") varlık
+değil → `O`; somut etki adı ("ağrı", "bulantı") bağlamına göre `HASTALIK` ya da
+`YAN_ETKI` (bölüm kuralı aynen geçerli).
+
 ## Zor örnekler
 
 | Birim | Metin | Karar | Gerekçe |
