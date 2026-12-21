@@ -70,7 +70,14 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 
 ## Açık sorular
 
-- [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (A)
+- [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (A) — araştırma yapıldı, yazılı teyit bekleniyor (aşağıya bak)
 - [ ] BioBERTurk lisansı: model sayfasında yok, yazarlara sorulacak (C)
 - [ ] Kapalı LLM API bütçesi (C)
 - [ ] Kod lisansı (öneri: MIT) ve veri lisansı (ekip kararı)
+
+## Lisans — TİTCK yeniden dağıtım (2026-12-21, A)
+
+- titck.gov.tr'de genel kullanım koşulu/telif sayfası yok; KÜB/KT portalında açık hüküm bulunamadı.
+- ÜTS lisans sözleşmesi içeriğin izinsiz kopyalanmasını yasaklıyor → kurumun tutumu kısıtlayıcı.
+- KT metni MAH (ruhsat sahibi) tarafından yazılır; kamuya açık olması yasal zorunluluk ama telif durumu gri.
+- **Karar:** Yazılı teyit gelene kadar varsayılan yayın biçimi (b): yalnız etiketler + URL + metni indirip hizalayan betik. Tam metinli biçim (a) yalnız yazılı onayla. Ayrıntı ve CİMER soru taslağı: `docs/yayin_secenekleri.md`.
