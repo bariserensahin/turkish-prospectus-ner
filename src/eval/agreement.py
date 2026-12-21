@@ -45,7 +45,8 @@ def parse_conll(path: Path) -> list[list[str]]:
                 blocks.append(cur)
                 cur = []
             continue
-        if line.startswith("#"):
+        if line.startswith("#") and "\t" not in line:
+            # Yorum satırı. Korpusta yalın "#" token'ı var ("#\tO" satırı); sekme içeren satır token'dır.
             continue
         parts = line.split("\t")
         if len(parts) < 2:
@@ -100,6 +101,11 @@ def load_side(exports: Path, manifest: dict, corpus: dict, kt_part: dict) -> dic
     return out
 
 
+def keyed(side: dict[str, set], units: list[str]) -> set[tuple[str, int, int, str]]:
+    """{birim: {(başlangıç, bitiş, tür)}} -> {(birim, başlangıç, bitiş, tür)}."""
+    return {(u, *s) for u in units for s in side[u]}
+
+
 def prf(gold: set, pred: set) -> tuple[float, float, float, int, int, int]:
     tp = len(gold & pred)
     p = tp / len(pred) if pred else 0.0
@@ -140,9 +146,9 @@ def main() -> None:
         print(f"UYARI: yalnız A'da {len(only_a)}, yalnız B'de {len(only_b)} birim var; "
               f"uyum {len(common)} ortak birim üzerinden", file=sys.stderr)
 
-    # Genel ve yön bazında F1
-    all_gold = set().union(*(ga[u] for u in common)) if common else set()
-    all_pred = set().union(*(gb[u] for u in common)) if common else set()
+    # Genel ve yön bazında F1. Span'ler birim kimliğiyle birlikte sayılır: (birim, başlangıç, bitiş, tür).
+    # Kimliksiz birleştirmede farklı birimlerdeki aynı (0, 1, ILAC) tek span'e iner ve uyum şişer.
+    all_gold, all_pred = keyed(ga, common), keyed(gb, common)
     f1_ab, p_ab, r_ab, tp, ng, np_ = prf(all_gold, all_pred)
     f1_ba, p_ba, r_ba, *_ = prf(all_pred, all_gold)
 
@@ -150,8 +156,8 @@ def main() -> None:
     types = sorted({t for u in common for _, _, t in ga[u] | gb[u]})
     per_type = {}
     for t in types:
-        g = {s for u in common for s in ga[u] if s[2] == t}
-        p = {s for u in common for s in gb[u] if s[2] == t}
+        g = {s for s in all_gold if s[3] == t}
+        p = {s for s in all_pred if s[3] == t}
         f1a, _, _, *_ = prf(g, p)
         f1b, _, _, *_ = prf(p, g)
         per_type[t] = {"f1_ab": round(f1a, 4), "f1_ba": round(f1b, 4),
