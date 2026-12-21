@@ -1,0 +1,33 @@
+# Ham ve metin içeren veri depoya girmez (TİTCK yeniden dağıtım koşulu doğrulanana kadar)
+data/catalog/
+data/raw/
+data/interim/
+data/processed/
+data/external/
+data/annotation/inception_import/
+data/annotation/exports/
+
+# Model ve deney çıktıları
+experiments/runs/
+experiments/checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.bin
+wandb/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Gizli bilgiler (API anahtarları)
+.env
+*.key
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini

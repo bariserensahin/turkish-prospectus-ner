@@ -1,0 +1,15 @@
+# Veri hattı
+requests>=2.31
+truststore>=0.9      # TİTCK sunucusu ara sertifikayı göndermiyor; OS sertifika deposu kullanılır
+pandas>=2.1
+openpyxl>=3.1
+pypdf>=4.0           # pdftotext (poppler) yoksa yedek
+
+# Modeller ve değerlendirme
+torch                # GPU için: https://pytorch.org/get-started/locally/ adresindeki komutla kurun
+transformers>=4.44
+datasets>=2.20
+accelerate>=0.30
+seqeval>=1.2.2
+gliner>=0.2
+scikit-learn>=1.4
