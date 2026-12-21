@@ -49,6 +49,8 @@ def main() -> None:
         picked += rest[: sum(QUOTA.values()) - len(picked)]
         chosen[part[kid]] += sorted(picked)
     out = SPLITS / f"annotation_units_{a.version}.json"
+    if out.exists():
+        raise SystemExit(f"{out} zaten var; dondurulmuş örneklem üzerine yazılmaz. Yeni sürüm için --version kullanın.")
     out.write_text(json.dumps({"version": a.version, "seed": a.seed, "quota_per_kt": QUOTA, **chosen}, indent=1),
                    encoding="utf-8")
     print(f"test={len(chosen['test'])} birim, havuz={len(chosen['pool'])} birim -> {out}")

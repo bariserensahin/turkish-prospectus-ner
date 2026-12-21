@@ -1,7 +1,7 @@
 """Veri hattını baştan sona çalıştırır. Kullanım:  python run_data_pipeline.py [--from ADIM]
 
 Adımlar: catalog -> select -> download -> extract -> corpus -> split -> sample -> inception -> tlner
-`split` adımı, dondurulmuş bölme dosyası varsa üzerine yazmaz ve atlanır.
+`split` ve `sample` adımları, dondurulmuş dosya varsa üzerine yazmaz ve atlanır.
 """
 from __future__ import annotations
 
@@ -30,8 +30,9 @@ def main() -> None:
     a = ap.parse_args()
     names = [s for s, _ in STEPS]
     for name, script in STEPS[names.index(a.start):]:
-        if name == "split" and list((Path(__file__).parent / "data" / "splits").glob("split_*.json")):
-            print("== split: dondurulmuş bölme var, atlandı")
+        frozen = {"split": "split_*.json", "sample": "annotation_units_*.json"}
+        if name in frozen and list((Path(__file__).parent / "data" / "splits").glob(frozen[name])):
+            print(f"== {name}: dondurulmuş dosya var, atlandı")
             continue
         print(f"== {name}")
         subprocess.run([sys.executable, script], cwd=SRC, check=True)
