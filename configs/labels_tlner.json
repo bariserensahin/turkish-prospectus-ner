@@ -1,0 +1,12 @@
+{
+ "_not": "Model girdisi olan etiket adları ve tanımlar. Deneyden önce sabitlenir; test sonucuna bakarak değiştirilmez.",
+ "types": {
+  "CA":   {"tr": "dosya numarası", "en": "case number", "tanim": "Esas veya karar numarası, ör. 2015/85 Esas"},
+  "COU":  {"tr": "mahkeme", "en": "court", "tanim": "Mahkeme, daire ya da başsavcılık, ör. Yargıtay, Dairemizce"},
+  "DATE": {"tr": "tarih", "en": "date", "tanim": "Gün/ay/yıl biçiminde tarih, ör. 12/02/2015"},
+  "DEC":  {"tr": "mahkeme kararı", "en": "court decision", "tanim": "Kararın hükmü, ör. ONANMASINA, reddine, BOZULMASINA"},
+  "LEG":  {"tr": "mevzuat", "en": "legislation", "tanim": "Kanun, madde ya da resmi yayın, ör. 5320 sayılı Yasanın 8/1. maddesi"},
+  "PER":  {"tr": "kişi adı", "en": "person name", "tanim": "Gerçek kişinin adı ya da soyadı"},
+  "ROLE": {"tr": "taraf rolü", "en": "party role", "tanim": "Davadaki taraf rolü, ör. davalı, davacı, sanık"}
+ }
+}

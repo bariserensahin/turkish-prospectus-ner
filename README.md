@@ -11,16 +11,63 @@ veri setinde de tekrarlanır.
 
 ## Kurulum
 
+Önerilen Python **3.12**'dir (planlanan sürüm); 3.14'te `torch`/`gliner` gibi
+paketlerin hazır tekerlekleri gecikebilir. Sanal ortamı OneDrive dışında kurun
+(OneDrive binlerce küçük dosyayı eşitlemeye çalışır):
+
 ```powershell
+python -m venv C:\Users\<kullanici>\venvs\trprospner
+C:\Users\<kullanici>\venvs\trprospner\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
-GPU ile eğitim için PyTorch'un CUDA sürümü gerekir; `pip` varsayılan olarak CPU sürümünü kurar. Komutu
-https://pytorch.org/get-started/locally/ adresinden kendi CUDA sürümünüze göre alın ve kurduktan sonra
-`python -c "import torch; print(torch.cuda.is_available())"` çıktısının `True` olduğunu kontrol edin.
+GPU ile eğitim için PyTorch'un CUDA sürümü gerekir; `pip` varsayılan olarak CPU sürümünü kurar. Sanal ortamı
+OneDrive dışında tutun (OneDrive binlerce küçük dosyayı eşitlemeye çalışır) ve Python 3.12 kullanın (GLiNER gibi
+paketlerin 3.14 sürümü olmayabilir). RTX 40xx ve güncel sürücüde örnek kurulum:
 
-PDF'ten metin çıkarmak için `pdftotext` (poppler) önerilir; yoksa betik otomatik olarak `pypdf` kullanır
-(çıktı biraz farklı olabilir, aynı derlemi üretmek için herkes aynı aracı kullanmalı).
+```powershell
+py -3.12 -m venv $HOME\venvs\trprospner
+& $HOME\venvs\trprospner\Scripts\Activate.ps1
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+python -m pip install -r requirements.txt
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+```
+
+Başka bir CUDA sürümü için komutu https://pytorch.org/get-started/locally/ adresinden alın.
+
+### pdftotext (poppler) kurulumu
+
+Metin çıkarma için `pdftotext` önerilir; yoksa betik otomatik olarak `pypdf` kullanır.
+**Önemli:** Farklı araçlar farklı metin üretebilir ve birim kimlikleri
+(`KTxxxx-sN-<özet>`) değişir; ekiptekiler aynı aracı kullanmalı.
+
+- **Windows:** [poppler-windows](https://github.com/oschwartz10612/poppler-windows/releases)
+  sürümünü indirip `bin/` klasörünü PATH'e ekleyin; ya da
+  [xpdf](https://www.xpdfreader.com/download.html) kurun.
+  Doğrulandı: `pdftotext` 4.06 (xpdf) ile hattın tamamı çalışıyor ve
+  dondurulmuş birim kimlikleri birebir aynı çıkıyor.
+- **Linux:** `sudo apt install poppler-utils` · **macOS:** `brew install poppler`
+
+Sürümü `pdftotext -v` ile not edin. Kurulumdan sonra:
+
+```powershell
+pdftotext -v    # kurulu mu?
+python run_data_pipeline.py --from download   # ~5-10 dk (170 PDF)
+git status      # temiz olmalı: annotation_units_v1.json ve inception_manifest_v1.json değişmemeli
+```
+
+### Sorun giderme
+
+- `ModuleNotFoundError: datasets` → `python -m pip install datasets`
+  (veri hattının son adımı TLNER için gerekir).
+- TİTCK bağlantı/SSL hatası → `truststore` zaten `requirements.txt`'te;
+  kurulu olduğundan emin olun.
+- `pdftotext` yoksa betik `pypdf`'e düşer; metin farklılaşabilir ve
+  `annotation_units_v1.json` farklı kimlikler üretir. Çıkan dosya depodakiyle
+  uyuşmuyorsa `pdftotext` kurup `--from extract` ile yeniden çalıştırın.
+- `split` ve `sample` adımları dondurulmuş dosya varken atlanır; yeniden
+  üretmek için dosyayı silip `python src/data/make_split.py` /
+  `python src/data/sample_units.py` çalıştırın (çıktı birebir aynı olmalı).
 
 ## Veriyi üretmek
 
@@ -50,10 +97,46 @@ ekip üyeleri `--from download` ile başlayarak aynı 170 KT'yi indirir.
 ## Model eğitimi (ilk sürüm)
 
 ```powershell
-python src/models/train_encoder.py --data tlner --model dbmdz/bert-base-turkish-cased --seed 1
+python src/models/train_encoder.py --data tlner --model dbmdz/bert-base-turkish-cased --seed 1 --batch 8 --grad-accum 2
 ```
 
+CUDA varsa fp16 otomatik açılır (`--no-fp16` ile kapatılır). 6 GB bellekli GPU'da `--batch 8 --grad-accum 2`
+etkin batch'i 16'da tutar. `metrics.json` ayrıca eğitim süresini, cihazı ve `max_len` yüzünden kesilen test
+kelimelerini (`test_truncation`) kaydeder; kesilen kelimeler tahminde `O` sayılır.
+
 Sonuçlar `experiments/runs/<ad>/metrics.json` (katı span mikro/makro F1, tür bazında) ve `predictions.jsonl`.
+
+## GLiNER zero-shot
+
+```powershell
+python src/models/run_gliner.py --data tlner --lang tr   # etiket adları: configs/labels_tlner.json
+```
+
+Sonuç `experiments/runs/tlner_gliner-multi-v2.1-<dil>_K0_s0/` altına `train_encoder.py` ile aynı biçimde yazılır
+(`src/eval/score.py`). Karakter aralıkları `src/eval/spans.py` ile token BIO etiketlerine çevrilir.
+
+## Etiketleme sonrası betikler
+
+| Betik | İş |
+| --- | --- |
+| `src/data/import_annotations.py` | INCEpTION CoNLL dışa aktarımlarını `data/annotated/{pool,test}.jsonl`'e çevirir (token doğrulama + BIO onarımı) |
+| `src/eval/agreement.py` | İki etiketleyicinin dışa aktarımından çiftler arası katı span F1 + anlaşmazlık CSV'si |
+| `src/eval/consistency.py` | Aynı yüzey biçiminin farklı etiketlenmesini listeler |
+| `src/models/run_dictionary.py` | Sözlük taban çizgisi (ILAC/ETKIN_MADDE); `--gold` ile F1 |
+| `src/data/audit_units.py` | Rastgele 50 birimi yazdırır; hatalar `reports/unit_audit_v1.csv`'ye |
+| `src/data/corpus_stats.py` | `reports/corpus_stats.md` üretir |
+| `src/data/license_dates.py` | `selected_kt.csv`'ye yaklaşık ruhsat tarihi ekler (katalog gerekir) |
+
+Çıktıların çoğu metin içerir; `data/annotation/agreement|consistency`,
+`data/annotated`, `experiments/runs` git dışıdır.
+
+## Sonuçlar
+
+Koşuların ayrıntısı `experiments/runs/` altında (depoya girmez); özet tablolar `reports/` altında.
+
+| Veri | Model | K | Mikro F1 | Makro F1 | Not |
+| --- | --- | --- | --- | --- | --- |
+| TLNER | BERTurk (`dbmdz/bert-base-turkish-cased`) | tam (1.509 cümle) | 0,947 | 0,952 | tohum 1, RTX 4050, 4 dk; en zayıf tür LEG (0,87) |
 
 ## Klasörler
 
