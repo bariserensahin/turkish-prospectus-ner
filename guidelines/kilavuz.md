@@ -1,6 +1,10 @@
-# Etiketleme kılavuzu · v0 (taslak)
+# Etiketleme kılavuzu · v0.1
 
 Sahibi: Kişi B. Pilot etiketlemeden sonra v1 olur. Her değişiklik en alttaki sürüm geçmişine yazılır.
+
+v0.1: 10 havuz prospektüsünün (ATC başına birer tane: KT0001, KT0014, KT0027, KT0040, KT0052,
+KT0076, KT0123, KT0136, KT0147, KT0159 — 180 birim) tek etiketleyici pilotu. Açık şema
+sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantısında kesinleşecek.
 
 ## Genel kurallar
 
@@ -9,22 +13,112 @@ Sahibi: Kişi B. Pilot etiketlemeden sonra v1 olur. Her değişiklik en alttaki 
 3. **Kelime içindeki ek varlığa dahildir:** "ateşin" tümüyle `HASTALIK`.
 4. **Kesme işaretiyle ayrılan ek `O` olur:** `TAMOL PLUS` `B-ILAC I-ILAC`, `'ı` `O`.
 5. **Parantez içi açıklama ayrı varlıktır:** "yüzde, dilde ve boğazda şişlik (anjiyoödem)" → iki `YAN_ETKI`.
-6. **Süreksiz varlık yoktur:** Bitişik öbek tek varlık olarak etiketlenir. Kararsız kalınan örnekler "Zor örnekler" bölümüne eklenir.
+   Ancak parantez **tanım** içeriyorsa (eş anlam değil, açıklama) içi `O` kalır:
+   "Agranülositoz (akyuvar sayısının azalması)" → yalnız `Agranülositoz` `YAN_ETKI`.
+6. **Süreksiz varlık yoktur:** Bitişik öbek tek varlık olarak etiketlenir. Parantez ya da ek
+   açıklama öbeği bölerse iki ayrı bitişik varlık olarak etiketlenir
+   ("helicobacter pylori (...) enfeksiyonları" → `enfeksiyonları` tek başına).
+   Kararsız kalınan örnekler "Zor örnekler" bölümüne eklenir.
 7. Varlık başında/sonunda noktalama, bağlaç ve tanımlık (ve, ile, bir) yer almaz.
-8. Sıklık kelimeleri ("yaygın", "seyrek", "çok seyrek") etiketlenmez.
+   **Varlık içindeki** noktalama ve tescil simgeleri varlığın parçasıdır:
+   `MON . NaF ( 18F )` tek `ILAC`; `HIBOR ®` → `HIBOR` `B-ILAC`, `®` `O`.
+   (®/™ ayrı token olduğunda `O`; harf-rakam içeren ad parçası `I-TUR`.)
+8. Sıklık kelimeleri ("yaygın", "seyrek", "çok seyrek", "çok yaygın") etiketlenmez.
+9. **Göndermeler** ("bu ilaç", "ilacınız", "bu ürün") `ILAC` değildir → `O`.
+10. **İlaç sınıfları ve grupları** ("antibiyotikler", "diüretikler", "beta blokör ilaçlar",
+    "florokinolon grubu") etkin madde ya da ilaç adı değildir → `O`.
+11. **Hastalık yapıcı organizmalar** ("Candida albicans", "Giardia lamblia",
+    "helicobacter pylori", "mantar türü") varlık türü değildir → `O`.
+    Hastalığın kendisi ("giardiyaz", "enfeksiyonları") etiketlenir.
+12. **Firma, kurum ve ürün dışı adlar** ("TÜFAM", "NOBEL İLAÇ", "Ruhsat Sahibi") → `O`.
+13. **Ambalaj ve araçlar** ("ampul", "şişe", "kutu", "blister", "ambalaj", "inhalasyon cihazı",
+    "enjektör") farmasötik form değildir → `O`. "Tablet sayısı" dozun parçasıdır → `DOZ`.
 
 ## Varlık türleri
 
-| Tür | Tanım | Örnekler | Etiketlenmez |
-| --- | --- | --- | --- |
-| `ILAC` | Ticari ürün adı (güç ve form hariç) | TAMOL PLUS | "bu ilaç", "ilacınız" |
-| `ETKIN_MADDE` | Etkin (etken) madde adı | parasetamol, metformin hidroklorür | yardımcı maddeler (ör. sorbitol) — pilotta tartışılacak |
-| `HASTALIK` | Tedavi edilen ya da dikkat gerektiren hastalık, durum, belirti | hafif ve orta şiddetli ağrılar, ateş, karaciğer hastalığı | ilaca bağlı istenmeyen etki (→ `YAN_ETKI`) |
-| `YAN_ETKI` | İlaca bağlı istenmeyen etki | deri döküntüsü, kaşıntı, anjiyoödem | tedavi edilen durum (→ `HASTALIK`) |
-| `DOZ` | Miktar ve güç | 250 mg, bir ölçek (5 ml), 2 tablet | |
-| `SIKLIK_SURE` | Kullanım sıklığı ve süresi | günde 4 kez, 3 günden fazla, 4-6 saat arayla | yan etki sıklığı ("yaygın") |
-| `YOL` | Uygulama yolu | ağızdan, damar içine, cilde | |
-| `FORM` | Farmasötik form | süspansiyon, film kaplı tablet, krem | |
+| Tür | Tanım | Etiketlenmez |
+| --- | --- | --- |
+| `ILAC` | Ticari ürün adı (güç ve form hariç) | "bu ilaç", "ilacınız", firma/kurum adları |
+| `ETKIN_MADDE` | Etkin (etken) madde adı; metinde geçen **herhangi bir ilacın** etkin maddesi ("varfarin", "heparin", "furosemid" gibi etkileşim metinlerindeki isimler dahil) | yardımcı maddeler (gliserol, mannitol, parabenler…), ilaç sınıfları, organizmalar |
+| `HASTALIK` | Tedavi edilen ya da dikkat gerektiren hastalık, durum, belirti; gebelik, böbrek yetmezliği gibi durumlar | ilaca bağlı istenmeyen etki (→ `YAN_ETKI`), organizmalar, tıbbi yöntem/teknik adları |
+| `YAN_ETKI` | İlaca bağlı istenmeyen etki; bölümler 2–4'te "görülebilir", "olabilir" ile anılan bulgular; laboratuvar değeri değişiklikleri ("karaciğer enzimlerinde artış") | tedavi edilen durum (→ `HASTALIK`), sıklık dereceleri |
+| `DOZ` | Miktar ve güç; tablet/kapsül sayısı doz ifadesinin parçası | tarih, telefon, yaş, "doz miktarı" gibi rakamsız ifadeler |
+| `SIKLIK_SURE` | Kullanım sıklığı ve süresi; "2-3 saat önce", "48 saat sonraya kadar" gibi zaman ifadeleri | yan etki sıklığı ("10 hastanın 1'inde", "yaygın") — bunlar `O` |
+| `YOL` | Uygulama yolu; olumsuz kullanımdaki yol ifadesi de etiketlenir ("göz içine enjekte edilmez" → `göz içine` `YOL`) | uygulama fiili ("enjekte edecektir"), genel "uygulama yolu" ifadesi |
+| `FORM` | Farmasötik form | ambalaj, kap, cihaz, alet |
+
+## Örnekler (yalnız havuz prospektüslerinden)
+
+### `ILAC`
+- + `HIBOR` (KT0014), `MYCOCUR` (KT0040), `FEMİSTRA` (KT0052), `DUOCID` (KT0076),
+  `NİDAZOL` (KT0123), `İNHAWELL` (KT0136), `BEFSİLOD` (KT0147), `PROLFAT` (KT0159),
+  `MON . NaF ( 18F )` (KT0001), `NEFRİNOR` (KT0027)
+- − `bu ilaç`, `ilacınız`, `TÜFAM` (kurum), `NOBEL İLAÇ SANAYİİ` (firma),
+  `İlaç Yan Etki Bildirimi` (ikon adı)
+
+### `ETKIN_MADDE`
+- + `bemiparin sodyum` (KT0014), `terbinafine`, `terbinafin hidroklorür` (KT0040),
+  `fentikonazol nitrat` (KT0052), `sultamisilin` (KT0076), `levosalbutamol`,
+  `levosalbutamol sülfat` (KT0136), `besifloksasin` (KT0147), `protamin sülfat`
+  (KT0159), `norepinefrin` (KT0027), `varfarin`, `asenokumerol`, `furosemid`,
+  `allopurinol`, `penisilin`, `ampisilin`, `sulbaktam`, `heparin`
+- − `gliserol`, `mannitol`, `sodyum etil paraben`, `sodyum propil paraben` (yardımcı),
+  `antibiyotikler`, `diüretikler`, `beta blokör ilaçlar` (sınıf),
+  `Candida albicans`, `Giardia lamblia` (organizma)
+
+### `HASTALIK`
+- + `böbrek yetmezliği` (KT0014, KT0147, KT0159), `Akut hipotansiyon` (KT0027),
+  `mantar enfeksiyonları`, `tinea`, `Atlet ayağı` (KT0040), `vulvavajinal kandidiyazis`
+  (KT0052), `giardiyaz` (KT0123), `Gonore` (KT0076), `Astım` (KT0136), `gut` (KT0076),
+  `Hamilelik` (KT0052), `yüksek tansiyon`, `kronik kalp hastalığı` (KT0136),
+  `enfeksiyonların` (KT0123), `kan pıhtılaşması` (KT0014)
+- − `Pozitron Emisyon Tomografi` (yöntem), `idrar söktürücü` (ilaç sınıfı),
+  `helicobacter pylori`, `Candida`, `Giardia lamblia` (organizma),
+  `doğum kontrol yöntemleri`, `kan testi`, `diyaliz` (işlem/ad)
+
+### `YAN_ETKI`
+- + `karaciğer yetmezliği` (KT0040, KT0040'da bildirim), `deri döküntüsü`, `kaşıntı`,
+  `nekroz` (KT0014), `bulantı`, `kusma`, `ishal` (KT0014), `Agranülositoz`, `nötropeni`,
+  `trombositopeni`, `pansitopeni` (KT0123), `kolestatik hepatit`, `sarılık`, `pankreatit`
+  (KT0123), `Steven Johnson Sendromu`, `toksik epidermal nekroliz` (KT0123),
+  `Görme bozuklukları`, `Kilo kaybı` (KT0040), `nöbetler` (KT0076), `alerji`
+  (KT0014, KT0136), `Kaşıntı`, `raş`, yüz/dudak/boğaz `şişmesi`, `nefes almada zorluk`
+  (KT0159)
+- + (devam) `regl düzensizliği`, `ani kanama` (KT0040), `bulanıklık`, `kızarıklık`,
+  `ağrı`, `kaşınma` (KT0147), `Görmede bulanıklık`, `Gözde kaşınma veya tahriş`
+  (KT0147), `aşırı duyarlılık tepkisi` ve şişme belirtileri (KT0136)
+- − `yan etkiler` ifadesinin kendisi, `çok yaygın`, `yaygın olmayan` (sıklık derecesi),
+  `giardiyaz`, `böbrek yetmezliği` (hastalık → `HASTALIK`)
+
+### `DOZ`
+- + `250 mg`, `1000 mg` (KT0040, KT0052), `0.4 mL`, `10.000 Uluslararası Ünite ( IU )`,
+  `3.500 IU` (KT0014), `50 mg`, `5 mL`, `( 5000 IU )` (KT0159), `100 mcg`, `120,47 mcg`
+  (KT0136), `1 - 2 tablettir ( 375 mg - 750 mg )`, `altı adet 375 mg tablet` (KT0076),
+  `10 adet 4 ml`, `1 mmol ( 23 mg )` (KT0027), `3,54 mg / mL` (KT0001),
+  `60 veya 120` (KT0136)
+- − `65 yaş ve üzeri`, `15 / 12 / 2021` (tarih), `0 800 314 00 08` (telefon),
+  `doz miktarı` (rakam yok), `10 dakikalık bir süre` (→ `SIKLIK_SURE`)
+
+### `SIKLIK_SURE`
+- + `en az 12 saat süre ile` (KT0001), `24 saatte bir` (KT0014), `12 saat arayla`
+  (KT0076), `48 saat sonraya kadar` (KT0076), `2 - 3 saat önce` (KT0123),
+  `Yaklaşık 10 dakikalık bir süre içinde` (KT0159)
+- − `10 hastanın en az 1 'inde görülebilir` (yan etki sıklığı → `O`),
+  `yaygın olmayan`, `çok yaygın` (sıklık derecesi), `65 yaş ve üzeri` (yaş)
+
+### `YOL`
+- + `Ağızdan`, `Ağız yolu ile` (KT0040, KT0076), `vajinaya` (KT0052),
+  `göze damlatılarak`, `göz içine` (KT0147), `damar içi` (KT0159), `IM / IV`,
+  `kas veya damar içine`, `ağızdan` (KT0076)
+- − `enjekte edecektir` (uygulama fiili), `uygulama yoluna` (genel ifade),
+  `enjeksiyonluk` (form bağlamında)
+
+### `FORM`
+- + `tablet`, `film kaplı tablet` (KT0040, KT0076), `vajinal yumuşak kapsül`
+  (KT0052), `Süspansiyon` (KT0123), `enjeksiyonluk çözeltidir` (KT0159),
+  `inhaler kapsül`, `kapsül`, `çözelti` (KT0136, KT0001), `tabletlerdir` (KT0040)
+- − `ampul`, `şişe`, `kutu`, `blister ambalaj`, `ambalaj` (ambalaj),
+  `inhalasyon cihazı`, `enjektör`, `damlalık` (alet/ambalaj)
 
 ## YAN_ETKI ile HASTALIK ayrımı
 
@@ -32,11 +126,50 @@ Sahibi: Kişi B. Pilot etiketlemeden sonra v1 olur. Her değişiklik en alttaki 
 - Bölüm 1'de tedavi edilen durum → `HASTALIK`.
 - Bölüm 2'deki "karaciğer hastalığınız varsa" gibi önceden var olan durumlar → `HASTALIK`.
 - Bölüm 2–3'te "aşırı doz alırsanız bulantı görülebilir" gibi ilacın yol açtığı etki → `YAN_ETKI`.
+- **Laboratuvar bulguları** ("karaciğer enzimlerinde artış", "pıhtılaşma parametreleri")
+  yan etki bağlamındaysa `YAN_ETKI`; izlem talimatındaysa `O`.
+- **Belirti mi hastalık mı:** "karın ağrısı", "şişme" gibi belirti → `YAN_ETKI`
+  (bölüm 4'te); "pankreatit", "kandidiyazis" gibi tanı → bağlama göre
+  `YAN_ETKI` (yan etki olarak) ya da `HASTALIK` (tedavi edilen).
+
+## Açık şema soruları — pilot karar taslakları (açılış toplantısında kesinleşir)
+
+1. **Yardımcı maddeler** (sorbitol, metil paraben, gliserol…): `ETKIN_MADDE` **değil**, `O`.
+   Gerekçe: şema yalnız etkin maddeyi kapsıyor; yardımcı madde listeleri her KT'de var
+   ve etiketlemek gürültü üretir. Gerekirse ileride ayrı tür açılır.
+2. **Laboratuvar bulguları** ("karaciğer enzimlerinde artış"): yan etki listesinde →
+   `YAN_ETKI`; izlem/talimat bağlamında → `O`.
+3. **Kısaltma ve açılımı** ("KOAH (kronik tıkayıcı akciğer hastalığı)"): **iki ayrı varlık**,
+   her biri kendi türüyle. Eş anlamli parantez adlar da ayrı varlık (kural 5).
+   Pilot birimlerinde temiz örnek az; pilot aşamasında eczacı görüşüyle doğrulanacak.
+4. **Organ/alan başlıkları** ("Kalp sorunları:", "Sindirim ile ilgili sorunlar"):
+   genel kategori başlığı → `O`; somut etki bildiren başlık ("Gözde kaşınma veya tahriş")
+   → `YAN_ETKI`.
+5. **Göndermeler** ("bu ilaç", "ilacınız"): `ILAC` değil → `O` (v0 kuralı korunuyor).
+6. **Sıklık ifadeleri** ("10 hastanın 1'inden fazla"): `SIKLIK_SURE` **değil** → `O`.
+   `SIKLIK_SURE` yalnız ilacın kullanım sıklığı/süresini anlatır.
+
+Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
+varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
 
 ## Zor örnekler
 
-(Pilotta ve haftalık toplantılarda bulunan örnekler buraya eklenir: metin, verilen etiket, gerekçe.)
+| Birim | Metin | Karar | Gerekçe |
+| --- | --- | --- | --- |
+| KT0001-s1-8576d6c2 | `MON . NaF ( 18F )` | tek `ILAC` (0-5) | Tescilli adın içindeki nokta/parantez/izotop ada dahil; `’ı` ayrı token `O` |
+| KT0014-s0-a1685bc6 | `10.000 Uluslararası Ünite ( IU )` | tek `DOZ` | Birim ifadesinin parantezli kısaltması dozun parçası |
+| KT0014-s0-a1685bc6 | `( anti Faktör Xa )` | `O` | Tanım/sınıf betimlemesi; eş anlam ad değil |
+| KT0040-s1-f88ef9f5 | `... tinea ( Mantar ) ( Atlet ayağı ) enfeksiyonlarının` | tek `HASTALIK` (15-35) | Parantezler aynı hastalığın eş adları; kesintisiz tek öbek sayıldı, parantez içi de `HASTALIK` (tür aynı) |
+| KT0052-s1-bd898ea3 | `vulvavajinal kandidiyazis ( Candida albicans ... enfeksiyonu )` | `kandidiyazis` `HASTALIK`; paren içi belirti adları `HASTALIK`, `Candida albicans` `O` | Organizma adı varlık değil; paren içi belirtiler ayrı varlık (kural 5) |
+| KT0076-s1-39aebadf | `IM / IV ( kas veya damar içine uygulanan ilaç ) yolla` | `IM / IV` ve `kas veya damar içine` ayrı `YOL` | Kısaltma ve parantez açılımı iki ayrı varlık (karar 3); `yolla` edat `O` |
+| KT0123-s1-5557b77e | `helicobacter pylori (...) enfeksiyonlarının` | yalnız `enfeksiyonlarının` `HASTALIK` | Parantez öbeği böldüğü için süreksiz varlık kurulamaz (kural 6) |
+| KT0123-s4-e617dea3 | `karaciğer enzimlerinde ( AST , ALT , alkalin fosfat ) artış` | `karaciğer enzimlerinde` ve `artış` ayrı `YAN_ETKI` | Parantez laboratuvar kısaltmaları içeriyor, varlık değil; öbek ikiye bölündü |
+| KT0136-s3-c7b51048 | bozuk metin (`belkgue 5ll0a70nsaacyıalığ...`) | tümü `O` | PDF metin katmanı bozuk; birim örneklemi dışı kalabilir — A ile görüşülecek |
+| KT0159-s4-70b22242 | `Bronşlarda (...) daralma` | `daralma` `YAN_ETKI`, `Bronşlarda` `O` | Parantez anatomik açıklama; kesik öbek başı tek başına varlık değil |
 
 ## Sürüm geçmişi
 
 - v0 · ilk taslak, proje raporundan.
+- v0.1 · 10 prospektüslük tek etiketleyici pilotu (180 birim): organizmalar, tanım
+  parantezleri, sınıf adları, göndermeler, sıklık ifadeleri `O` kararı; 6 açık şema
+  sorusuna karar taslağı; tür başına gerçek örnekler; zor örnekler tablosu.
