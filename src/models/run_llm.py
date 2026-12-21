@@ -22,6 +22,7 @@ import json
 import math
 import sys
 import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -104,23 +105,35 @@ class Cache:
             for l in path.open(encoding="utf-8"):
                 if l.strip():
                     r = json.loads(l)
-                    self.mem[r["key"]] = r["response"]
+                    self.mem[r["key"]] = (r["response"], r.get("prompt_tokens"))
 
     def get(self, key: str):
+        """(cevap, prompt token sayısı) ya da None. Eski kayıtlarda token sayısı None'dır."""
         return self.mem.get(key)
 
-    def put(self, key: str, request: dict, response: str) -> None:
-        self.mem[key] = response
+    def put(self, key: str, request: dict, response: str, prompt_tokens: int | None) -> None:
+        self.mem[key] = (response, prompt_tokens)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as f:
-            f.write(json.dumps({"key": key, "request": request, "response": response}, ensure_ascii=False) + "\n")
+            f.write(json.dumps({"key": key, "request": request, "response": response,
+                                "prompt_tokens": prompt_tokens}, ensure_ascii=False) + "\n")
 
 
-def ollama_chat(host: str, req: dict, timeout: int) -> str:
-    data = json.dumps(req).encode("utf-8")
+def ollama_chat(host: str, req: dict, timeout: int) -> tuple[str, int | None]:
+    """Cevap metni ve Ollama'nın işlediği prompt token sayısı (prompt_eval_count).
+
+    Ollama varsayılan olarak num_ctx'e sığmayan promptu uyarı vermeden baştan kırpar (sistem mesajı ve örnekler
+    kaybolur). `truncate: false` ile bunun yerine hata döner; koşu durur. Alan önbellek anahtarına girmez.
+    """
+    data = json.dumps({**req, "truncate": False}).encode("utf-8")
     r = urllib.request.Request(f"{host}/api/chat", data=data, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(r, timeout=timeout) as resp:
-        return json.loads(resp.read())["message"]["content"]
+    try:
+        with urllib.request.urlopen(r, timeout=timeout) as resp:
+            out = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        raise SystemExit(f"Ollama hatası ({e.code}): {e.read().decode('utf-8', 'replace')[:300]}\n"
+                         "Prompt bağlama sığmıyorsa --num-ctx'i artırın ya da --max-demos'u düşürün.") from e
+    return out["message"]["content"], out.get("prompt_eval_count")
 
 
 def main() -> None:
@@ -151,6 +164,7 @@ def main() -> None:
     fmt = schema(list(cfg))
 
     y_pred, stats, n_bad_json, n_called = [], {"matched": 0, "unmatched": 0}, 0, 0
+    prompt_tokens = []
     t0 = time.time()
     for i, r in enumerate(test):
         demos = [demos_pool[j] for j in bm25.top(r["tokens"], a.max_demos)][::-1] if bm25 else demos_pool
@@ -158,11 +172,15 @@ def main() -> None:
                "format": fmt, "stream": False, "think": False,
                "options": {"temperature": 0, "seed": 0, "num_ctx": a.num_ctx}}
         key = hashlib.sha256(json.dumps(req, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
-        content = cache.get(key)
-        if content is None:
-            content = ollama_chat(a.host, req, a.timeout)
-            cache.put(key, req, content)
+        hit = cache.get(key)
+        if hit is None:
+            content, n_tok = ollama_chat(a.host, req, a.timeout)
+            cache.put(key, req, content, n_tok)
             n_called += 1
+        else:
+            content, n_tok = hit
+        if n_tok is not None:
+            prompt_tokens.append(n_tok)
         try:
             ents = json.loads(content).get("varliklar", [])
             ents = [e for e in ents if isinstance(e, dict) and e.get("tur") in cfg]
@@ -181,6 +199,8 @@ def main() -> None:
         "n_demos_pool": len(demos_pool), "max_demos": a.max_demos, "demo_selection": "bm25" if bm25 else "all",
         "span_matching": stats, "hallucination_rate": stats["unmatched"] / total if total else 0.0,
         "invalid_json": n_bad_json, "model_calls": n_called, "seconds": round(time.time() - t0, 1),
+        "num_ctx": a.num_ctx, "max_prompt_tokens": max(prompt_tokens, default=None),
+        "prompt_tokens_known": len(prompt_tokens),
     })
 
 
