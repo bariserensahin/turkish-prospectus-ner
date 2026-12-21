@@ -11,7 +11,13 @@ veri setinde de tekrarlanır.
 
 ## Kurulum
 
+Önerilen Python **3.12**'dir (planlanan sürüm); 3.14'te `torch`/`gliner` gibi
+paketlerin hazır tekerlekleri gecikebilir. Sanal ortamı OneDrive dışında kurun
+(OneDrive binlerce küçük dosyayı eşitlemeye çalışır):
+
 ```powershell
+python -m venv C:\Users\<kullanici>\venvs\trprospner
+C:\Users\<kullanici>\venvs\trprospner\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ```
 
@@ -19,8 +25,39 @@ GPU ile eğitim için PyTorch'un CUDA sürümü gerekir; `pip` varsayılan olara
 https://pytorch.org/get-started/locally/ adresinden kendi CUDA sürümünüze göre alın ve kurduktan sonra
 `python -c "import torch; print(torch.cuda.is_available())"` çıktısının `True` olduğunu kontrol edin.
 
-PDF'ten metin çıkarmak için `pdftotext` (poppler) önerilir; yoksa betik otomatik olarak `pypdf` kullanır
-(çıktı biraz farklı olabilir, aynı derlemi üretmek için herkes aynı aracı kullanmalı).
+### pdftotext (poppler) kurulumu
+
+Metin çıkarma için `pdftotext` önerilir; yoksa betik otomatik olarak `pypdf` kullanır.
+**Önemli:** Farklı araçlar farklı metin üretebilir ve birim kimlikleri
+(`KTxxxx-sN-<özet>`) değişir; ekiptekiler aynı aracı kullanmalı.
+
+- **Windows:** [poppler-windows](https://github.com/oschwartz10612/poppler-windows/releases)
+  sürümünü indirip `bin/` klasörünü PATH'e ekleyin; ya da
+  [xpdf](https://www.xpdfreader.com/download.html) kurun.
+  Doğrulandı: `pdftotext` 4.06 (xpdf) ile hattın tamamı çalışıyor ve
+  dondurulmuş birim kimlikleri birebir aynı çıkıyor.
+- **Linux:** `sudo apt install poppler-utils` · **macOS:** `brew install poppler`
+
+Sürümü `pdftotext -v` ile not edin. Kurulumdan sonra:
+
+```powershell
+pdftotext -v    # kurulu mu?
+python run_data_pipeline.py --from download   # ~5-10 dk (170 PDF)
+git status      # temiz olmalı: annotation_units_v1.json ve inception_manifest_v1.json değişmemeli
+```
+
+### Sorun giderme
+
+- `ModuleNotFoundError: datasets` → `python -m pip install datasets`
+  (veri hattının son adımı TLNER için gerekir).
+- TİTCK bağlantı/SSL hatası → `truststore` zaten `requirements.txt`'te;
+  kurulu olduğundan emin olun.
+- `pdftotext` yoksa betik `pypdf`'e düşer; metin farklılaşabilir ve
+  `annotation_units_v1.json` farklı kimlikler üretir. Çıkan dosya depodakiyle
+  uyuşmuyorsa `pdftotext` kurup `--from extract` ile yeniden çalıştırın.
+- `split` ve `sample` adımları dondurulmuş dosya varken atlanır; yeniden
+  üretmek için dosyayı silip `python src/data/make_split.py` /
+  `python src/data/sample_units.py` çalıştırın (çıktı birebir aynı olmalı).
 
 ## Veriyi üretmek
 
