@@ -24,9 +24,11 @@ from collections import Counter
 from common import DATA, PROCESSED, SELECTION_DIR, TEXT_DIR, tokenize
 
 SECTION_PATTERNS = {
-    1: r"nedir\s+ve\s+ne\s+i[çc]in\s+kullan[ıi]l[ıi]r",
+    # "nedir ve ne için" yanında "nedir ve niçin" varyantı da görülüyor (KT0146)
+    1: r"nedir\s+ve\s+(?:ne\s+i[çc]in|ni[çc]in)\s+kullan[ıi]l[ıi]r",
     2: r"kullanmadan\s+[öo]nce\s+dikkat\s+edilmesi\s+gerekenler",
-    3: r"nas[ıi]l\s+kullan[ıi]l[ıi]r",
+    # "nasıl kullanılır" yanında numarasız/eksik ekli "nasıl kullanır" da var (KT0003)
+    3: r"nas[ıi]l\s+kullan[ıi](?:l[ıi])?r",
     4: r"olas[ıi]\s+yan\s+etkiler",
     5: r"saklanmas[ıi]",
 }
