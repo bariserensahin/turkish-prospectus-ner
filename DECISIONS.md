@@ -42,6 +42,10 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 - **Geliştirme seti yok:** Hiperparametreler deneyden önce sabitlenir; test setine bakarak ayar yapılmaz.
 - **Ölçüt:** seqeval katı span mikro F1 (`mode='strict'`, IOB2); ikincil olarak makro F1, tür bazında F1, kısmi eşleşme F1.
 
+## Etiketleme altyapısı
+
+- **Öneri (2026-12-21, A):** ortak sunucuda tek INCEpTION; üç kullanıcı, B curator, A manager. Gerekçe: hazır curation/uyum ekranı. Alternatif: yerel kurulum + dışa aktarımların ekip klasöründe birleştirilmesi. Sunucu erişimi netleşince kesinleşir. Kurulum ve içe/dışa aktarma adımları: `docs/inception.md`.
+
 ## Açık sorular
 
 - [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (A)
