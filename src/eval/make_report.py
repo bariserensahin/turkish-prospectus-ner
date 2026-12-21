@@ -35,8 +35,9 @@ def norm_k(k):
 
 
 def summarize(df: pd.DataFrame) -> pd.DataFrame:
-    g = df.groupby(["model", "k"])["micro_f1"]
-    s = pd.DataFrame({"mean": g.mean(), "std": g.std(ddof=1).fillna(0), "n": g.size()}).reset_index()
+    g = df.groupby(["model", "k"])
+    s = pd.DataFrame({"mean": g["micro_f1"].mean(), "std": g["micro_f1"].std(ddof=1).fillna(0),
+                      "n": g.size(), "n_test": g["n_test"].min()}).reset_index()
     s["kpos"] = s["k"].map(K_ORDER.index)
     return s.sort_values(["model", "kpos"])
 
@@ -44,12 +45,15 @@ def summarize(df: pd.DataFrame) -> pd.DataFrame:
 def plot_curve(s: pd.DataFrame, data: str, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 4.8), dpi=150)
     models = sorted(s["model"].unique())
+    full_test = s["n_test"].max()
     ends = []
     for i, m in enumerate(models):
         c = SERIES[i % len(SERIES)]
         d = s[s["model"] == m]
         ax.fill_between(d["kpos"], d["mean"] - d["std"], d["mean"] + d["std"], color=c, alpha=0.15, lw=0)
-        ax.plot(d["kpos"], d["mean"], color=c, lw=2, marker="o", ms=5, label=m,
+        part = d["n_test"].min() < full_test
+        label = f"{m} (test: {int(d['n_test'].min())} cümle)" if part else m
+        ax.plot(d["kpos"], d["mean"], color=c, lw=2, marker="o", ms=5, label=label,
                 markeredgecolor="white", markeredgewidth=1.5)
         last = d.iloc[-1]
         ends.append([last["kpos"], last["mean"], last["mean"]])
@@ -134,12 +138,17 @@ def main() -> None:
     lines = [f"# {a.data.upper()} sonuçları", "", "Katı span mikro F1, ortalama ± std (koşu sayısı).", "",
              "| Model | " + " | ".join(K_LABEL[k] for k in K_ORDER) + " |",
              "| --- |" + " --- |" * len(K_ORDER)]
+    full_test = int(df["n_test"].max())
     for m in sorted(s["model"].unique()):
         cells = []
         for k in K_ORDER:
             r = s[(s["model"] == m) & (s["k"] == k)]
-            cells.append("" if r.empty else f"{r['mean'].iloc[0]:.3f} ± {r['std'].iloc[0]:.3f} ({r['n'].iloc[0]})")
+            mark = " †" if not r.empty and r["n_test"].iloc[0] < full_test else ""
+            cells.append("" if r.empty else f"{r['mean'].iloc[0]:.3f} ± {r['std'].iloc[0]:.3f} ({r['n'].iloc[0]}){mark}")
         lines.append(f"| {m} | " + " | ".join(cells) + " |")
+    if (s["n_test"] < full_test).any():
+        lines += ["", f"† Test setinin yalnız bir kısmında (ilk {int(s['n_test'].min())} / {full_test} cümle) "
+                  "koşturuldu; diğer satırlarla doğrudan karşılaştırma için significance.py ortak cümleleri kullanır."]
     enc = sorted(df[df["family"] == "encoder"]["model"].unique())
     other = sorted(df[df["family"] != "encoder"]["model"].unique())
     if enc and other:
