@@ -471,59 +471,96 @@ Barış = C. Gerekçe: Hybrid-RAG tezinde LLM, erişim ve değerlendirme; CENG41
 
 # A · Veri ve altyapı
 
-A, verinin ve ortak altyapının sahibidir: herkesin aynı veriyle, aynı araçla çalışmasını sağlar. Veri hattı kuruldu; A’nın ilk işi onu devralıp doğrulamak, sonra etiketleme altyapısını, az-veri alt kümelerini ve yayını yönetmektir.
+A, verinin ve ortak altyapının sahibidir: herkesin aynı veriyle, aynı araçla çalışmasını sağlar. Veri hattı kuruldu (katalog, seçim, indirme, metin, derlem, bölme, örneklem, INCEpTION dosyaları); A’nın işi onu devralıp doğrulamak, etiketleme altyapısını kurmak, etiketleri modele hazır veriye çevirmek ve yayını yönetmektir.
 
-## Aşama 0 · Devral ve altyapıyı kur
+Her iş paketi ayrı bir branch ve PR’dır (`a/<konu>`). PR açıklamasında: ne değişti, nasıl çalıştırılır, hangi çıktı üretildi. Metin içeren dosyalar (PDF, derlem, etiketli veri) PR’a girmez; yalnız kod, kimlik listeleri, sayısal raporlar ve belgeler girer. Her PR’ı ekipten biri okuyup onaylar.
 
-- [ ] Depoyu klonla, `python run_data_pipeline.py --from download` çalıştır. Ardından `git status` temiz olmalı: üretilen `annotation_units_v1.json` ve `inception_manifest_v1.json` depodakiyle aynıysa veri herkes için tekrarlanabilir demektir.
-- [ ] `pdftotext` kurulumunu belgele. Windows’ta Git for Windows ile gelen ucrt64 sürümü ya da poppler-windows kullanılabilir. Herkes aynı aracı kullanmazsa çıkan metin ve birim kimlikleri farklılaşır.
-- [ ] **TİTCK yeniden dağıtım koşulu:** titck.gov.tr kullanım koşullarını oku; açık bir hüküm yoksa TİTCK’ye yazılı soru gönder (bilgi edinme başvurusu). Sonucu `DECISIONS.md`’ye yaz. Bu karar yayın biçimini belirler.
-- [ ] **INCEpTION altyapısını seç ve kur.** İki seçenek:
-  1. **Ortak sunucu (önerilen):** Tek INCEpTION kurulumu, üç kullanıcı. Uyum ve birleştirme (curation) araçları hazır gelir. Üniversitenin bir sunucusu ya da ücretsiz bir bulut makinesi yeterli; INCEpTION tek bir Java dosyasıyla çalışır.
-  2. **Herkes yerelde:** Her kişi kendi bilgisayarında INCEpTION çalıştırır, dışa aktarılan dosyalar ekip içinde paylaşılır. Uyum ve hakem süreci bizim betiklerimizle yapılır.
-- [ ] INCEpTION projesi: “Named entity” katmanı, 8 türlük etiket seti (`ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`). Kullanıcı rolleri: herkes annotator; B aynı zamanda curator; A manager. Bir dosyayı “CoNLL 2002” biçimiyle içe aktarıp dışa aktararak biçimin bozulmadığını test et.
-- [ ] Ekip içi paylaşım: metin içeren dosyalar (derlem, dışa aktarımlar) depoya değil, ekibin özel klasörüne gider. Hangi klasör olduğunu `README.md`’ye yaz.
+## PR 1 · `a/kurulum` · Devralma ve tekrarlanabilirlik
 
-**Geçme ölçütü:** üç kişi de INCEpTION’a girip aynı test dosyasını açabiliyor; veri hattı A’nın bilgisayarında aynı kimlikleri üretiyor.
+- [ ] Depoyu klonla; Python 3.12 sanal ortamı OneDrive dışında; `python -m pip install -r requirements.txt`.
+- [ ] `pdftotext` kurulumu: Windows’ta poppler-windows ya da Git for Windows ucrt64 sürümü. Sürümü `pdftotext -v` ile not et. Herkes aynı aracı kullanmazsa çıkan metin ve birim kimlikleri farklılaşır.
+- [ ] `python run_data_pipeline.py --from download` çalıştır. Ardından `git status` temiz olmalı: `annotation_units_v1.json` ve `inception_manifest_v1.json` depodakiyle aynı çıkmalı.
+- [ ] Aynı çıkmazsa: farkı bul (genelde pdftotext sürümü), çözümü README’ye yaz.
+- [ ] README “Kurulum” bölümü: işletim sistemine göre pdftotext, Python sürümü, beklenen süre, sorun giderme.
 
-## Aşama 1 · Veri hattının kalite kontrolü
+**Geçme ölçütü:** A’nın bilgisayarında hat aynı kimlikleri üretiyor; README’yi izleyen biri 30 dakikada veriyi hazırlıyor.
 
-- [ ] Rastgele 50 birimi gözle kontrol et. Hata türleri: bozuk karakter, yanlış birleşen ya da kopan birim, yanlış bölüm numarası. Hedef: hata oranı %2’nin altı.
-- [ ] Bölümü eksik bulunan 9 prospektüsü (`data/interim/section_report.csv`) incele. Başlık kalıbını düzelt ya da prospektüsü listeden çıkar; kararı kaydet.
-- [ ] Taranmış 5 PDF (KT0037, KT0053, KT0066, KT0072, KT0131) OCR yerine elendi; bunu `DECISIONS.md`’ye not et.
-- [ ] `reports/corpus_stats.md`: prospektüs, birim, token sayıları; ATC ve bölüm dağılımı (yalnız sayılar, metin yok).
-- [ ] `selected_kt.csv`’ye ruhsat tarihini ekle (ruhsat listesinde var). Prospektüs onay tarihi ruhsat tarihi değildir; B’nin kirlenme alt seti ruhsat tarihine göre seçilecek.
+## PR 2 · `a/kalite` · Veri hattının kalite kontrolü
 
-**Geçme ölçütü:** 50 birimlik kontrolde hata < %2; sorunlu prospektüsler için yazılı karar var.
+- [ ] `src/data/audit_units.py`: rastgele 50 birim (tohum sabit) yazdırılır; elle işaretlenen hatalar `reports/unit_audit_v1.csv`’ye (yalnız birim kimliği ve hata türü; metin yok). Hata türleri: bozuk karakter, yanlış birleşen birim, kopan birim, yanlış bölüm numarası. Hedef hata < %2.
+- [ ] Bölümü eksik 9 prospektüs (`data/interim/section_report.csv`): başlık kalıbını düzelt ya da prospektüsü çıkar. Düzeltme birim kimliklerini değiştirirse örneklem `v2` olarak yeniden üretilir; v1 donmuş kalır. Kararı `DECISIONS.md`’ye yaz.
+- [ ] Taranmış 5 PDF’in (KT0037, KT0053, KT0066, KT0072, KT0131) OCR yerine elendiğini `DECISIONS.md`’ye yaz.
+- [ ] `reports/corpus_stats.md` (`src/data/corpus_stats.py` ile üretilir): prospektüs, birim, token sayıları; ATC ve bölüm dağılımı; test/havuz karşılaştırması.
+- [ ] `selected_kt.csv`’ye ruhsat tarihi sütunu (ruhsat listesinde var). B’nin kirlenme alt seti buna göre seçilir.
 
-## Aşama 2–4 · Etiketleme desteği
+**Geçme ölçütü:** 50 birimlik kontrolde hata < %2; sorunlu prospektüsler için yazılı karar; istatistik raporu tek komutla üretiliyor.
 
-- [ ] Pilotta B ile birlikte ikinci etiketleyici ol (20 prospektüs, \~360 birim).
-- [ ] Ana etiketlemede kendi payını etiketle (\~48 prospektüs, \~870 birim).
-- [ ] **İçe alma betiği** `src/data/import_annotations.py`: INCEpTION’dan dışa aktarılan CoNLL dosyalarını oku; `inception_manifest_v1.json` sırasıyla her bloğu birim kimliğine eşle; token sayısı tutmazsa hata ver. Çıktı: `data/annotated/{pool,test}.jsonl`, her satır `{"id", "tokens", "tags"}`. Eğitim betiği tam bu yolu ve biçimi bekliyor.
-- [ ] **Tutarlılık betiği:** aynı yüzey biçimi (ör. “baş ağrısı”) farklı yerlerde farklı etiket almışsa listele. B listeyi gözden geçirip düzeltir.
-- [ ] **Uyum betiği (B ile):** iki etiketleyicinin aynı prospektüse verdiği etiketlerden katı span F1, tür bazında.
+## PR 3 · `a/lisans` · TİTCK yeniden dağıtım koşulu
 
-## Aşama 5 · Az-veri alt kümeleri
+- [ ] titck.gov.tr kullanım koşullarını oku; açık hüküm yoksa CİMER ya da bilgi edinme başvurusuyla yazılı soru gönder.
+- [ ] İki yayın biçimini hazırla: (a) tam metinli veri seti; (b) yalnız etiketler + kaynak URL + metni indirip hizalayan betik.
+- [ ] Karar `DECISIONS.md`’ye; cevap gelmezse varsayılan (b).
 
-- [ ] `src/data/make_kshot.py`: Yang & Katiyar (2020) açgözlü örnekleme.
-  1. Türleri havuzdaki sıklığa göre artan sırala (en seyrek tür önce).
-  2. Sıradaki tür için, o türden K’dan az örnek varken, o türü içeren rastgele bir cümle ekle. Eklenen cümle diğer türlerin sayacını da artırır.
-  3. Tüm türler ≥ K olunca dur. Bazı türler K’yı aşabilir; bu beklenir ve raporlanır.
-- [ ] K ∈ {1, 5, 10, 20, 50, 100}, tohum 1–5, iki veri seti (prospektüs havuzu, TLNER train). Çıktı: `experiments/splits/{veri}_K{K}_seed{s}.json`, içinde `{"ids": [...]}` (eğitim betiğinin `--subset` biçimi).
-- [ ] Doğrulama tablosu: her dosyada her tür için gerçek örnek sayısı; ≥ K değilse hata.
-- [ ] **TLNER’ı hemen yap:** TLNER etiketli olduğu için alt kümeleri prospektüs verisini beklemeden üret; C bunlarla deneylere başlar.
-- [ ] **Sözlük taban çizgisi:** katalogdaki 15.975 ürün adından `ILAC`, etkin madde adlarından `ETKIN_MADDE` sözlüğü; en uzun eşleşme; seqeval ile puan. Diğer türler için sözlük yok, sonuç tablosunda boş kalır.
+**Geçme ölçütü:** yayın biçimi yazılı olarak seçildi.
 
-**Geçme ölçütü:** iki veri seti için 6 K × 5 tohum = 60 alt küme dosyası, doğrulama tablosu temiz.
+## PR 4 · `a/inception` · Etiketleme altyapısı
 
-## Aşama 8 · Yayın
+- [ ] Altyapı kararı. Ortak sunucu (önerilen): tek INCEpTION, üç kullanıcı; uyum ve curation ekranı hazır. Üniversite sunucusu ya da ücretsiz bir bulut makinesi yeterli; INCEpTION tek bir Java dosyasıyla çalışır. Alternatif: herkes yerelde, dışa aktarımlar ekip klasöründe.
+- [ ] Proje: “Named entity” katmanı, 8 türlük etiket seti (`ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`). Roller: herkes annotator, B curator, A manager.
+- [ ] Bir dosyayı “CoNLL 2002” biçimiyle içe aktar, birkaç etiket koy, dışa aktar: biçim bozulmuyor mu?
+- [ ] `docs/inception.md`: kurulum, giriş adresi, içe aktarma, dışa aktarma adımları ekran görüntüleriyle. Sunucu parolaları depoya girmez.
 
-- [ ] Hugging Face veri kartı: amaç, kaynak, seçim yöntemi, etiket şeması, uyum, sınırlar, lisans. Datasheets for Datasets sorularını cevapla.
-- [ ] Lisans kararına göre: tam metinli veri seti ya da yalnız etiketler + kaynak URL + metni indirip hizalayan betiği yayınla.
-- [ ] Depoyu açık hale getirmeden önce: `git log` içinde metin içeren dosya ya da API anahtarı olmadığını kontrol et.
-- [ ] GitHub release + Zenodo DOI. Zenodo’nun GitHub entegrasyonu açıldıktan sonra her release arşivlenir ve DOI alır; `CITATION.cff` ekle.
+**Geçme ölçütü:** üç kişi INCEpTION’a girip aynı test dosyasını açıyor.
+
+## PR 5 · `a/ice-alma` · Etiketleri modele hazır veriye çevirme
+
+- [ ] `src/data/import_annotations.py`: dışa aktarılan CoNLL dosyalarını okur; `inception_manifest_v1.json` sırasıyla her bloğu birim kimliğine eşler; token sayısı tutmazsa hata verir.
+- [ ] Çıktı: `data/annotated/{pool,test}.jsonl`, her satır `{"id", "tokens", "tags"}`. Eğitim betiği tam bu yolu ve biçimi bekliyor.
+- [ ] BIO onarımı: `I-X` ile başlayan span’ı `B-X`’e çevir, sayısını raporla.
+- [ ] Birim testleri: sahte bir dışa aktarım dosyasıyla eşleme, eksik blok, fazla token.
+- [ ] Pilot dışa aktarımıyla uçtan uca deneme: `train_encoder.py --data prosp` çalışıyor mu?
+
+**Geçme ölçütü:** pilot etiketleri tek komutla jsonl’e dönüşüyor ve eğitim betiği bunu okuyor.
+
+## PR 6 · `a/uyum` · Uyum ve tutarlılık betikleri (B ile)
+
+- [ ] `src/eval/agreement.py`: iki etiketleyicinin aynı prospektüse verdiği etiketlerden çiftler arası katı span F1, tür bazında; anlaşmazlık listesi (birim kimliği, span, iki etiket).
+- [ ] `src/eval/consistency.py`: aynı yüzey biçimi (ör. “baş ağrısı”) farklı yerlerde farklı etiket aldıysa ya da bir yerde etiketli, başka yerde etiketsizse listeler.
+- [ ] Çıktılar B’nin gözden geçireceği CSV’ler; metin içerdiği için depoya değil ekip klasörüne.
+
+**Geçme ölçütü:** pilotta iki kişinin etiketlerinden F1 tablosu tek komutla çıkıyor.
+
+## PR 7 · `a/kshot-prosp` · Prospektüs az-veri alt kümeleri
+
+Alt küme betiği (`src/data/make_kshot.py`, Yang & Katiyar 2020) C tarafından TLNER için yazılıyor. A, prospektüs v1.0 donduktan sonra aynı betiği havuza uygular.
+
+- [ ] K ∈ {1, 5, 10, 20, 50, 100} × tohum 1–5 → `experiments/splits/prosp_K{K}_seed{s}.json`.
+- [ ] Doğrulama tablosu: her dosyada her tür ≥ K; seyrek türde K = 100 sağlanamıyorsa raporla.
+- [ ] Alt küme dosyaları yalnız birim kimliği içerir, depoya girer.
+
+**Geçme ölçütü:** 30 dosya, doğrulama tablosu temiz.
+
+## PR 8 · `a/sozluk` · Sözlük taban çizgisi
+
+- [ ] Katalogdaki 15.975 ürün adından `ILAC`, etkin madde adlarından `ETKIN_MADDE` sözlüğü (ruhsat listesi). Türkçe büyük/küçük harf ve ek ayrımı (`PLUS'ı` → `PLUS`) tokenizer zaten yapıyor.
+- [ ] En uzun eşleşme; seqeval ile puan; sonuç `experiments/runs/sozluk/metrics.json` (C’nin tablosuna girer).
+- [ ] Diğer türler için sözlük yok; tabloda boş kalır.
+
+**Geçme ölçütü:** sözlük tabanı test setinde puanlandı.
+
+## PR 9 · `a/yayin` · Yayın
+
+- [ ] Hugging Face veri kartı (`docs/dataset_card.md`): amaç, kaynak, seçim yöntemi, etiket şeması, uyum, sınırlar, lisans. Datasheets for Datasets sorularını cevapla.
+- [ ] Lisans kararına göre tam metin ya da etiketler + hizalama betiği.
+- [ ] Depoyu açmadan önce `git log` taraması: metin içeren dosya ya da API anahtarı yok.
+- [ ] `CITATION.cff`, `LICENSE` (kod ve veri ayrı), GitHub release + Zenodo DOI.
 - [ ] Makale: veri seti bölümü (kaynak, seçim, ön işleme, istatistikler).
+
+**Geçme ölçütü:** veri seti ve kod DOI ile atıf yapılabilir.
+
+## Etiketleme payı
+
+PR’lardan ayrı olarak A, pilotta ikinci etiketleyicidir (20 prospektüs, \~360 birim) ve ana etiketlemede kendi payını etiketler (\~48 prospektüs, \~870 birim).
 
 ## Kaynaklar
 
@@ -535,54 +572,85 @@ A, verinin ve ortak altyapının sahibidir: herkesin aynı veriyle, aynı araçl
 
 # B · Etiketleme ve kalite
 
-B, veri setinin kalitesinden sorumludur; makalenin asıl katkısı veri seti olduğu için bu rolün kararları projenin değerini belirler. İlk iş, kılavuzu v0’dan v1’e taşıyan pilottur.
+B, veri setinin kalitesinden sorumludur; makalenin asıl katkısı veri seti olduğu için bu rolün kararları projenin değerini belirler. B’nin işi çoğunlukla INCEpTION’da etiketleme ve toplantıdır; depoya giden çıktısı kılavuz, kararlar, listeler ve sayısal raporlardır.
 
 **Yöntem.** Etiketleme literatüründeki MAMA döngüsü izlenir (Pustejovsky & Stubbs): şema → küçük bir örnek etiketle → uyumu ölç → şemayı ya da kılavuzu düzelt → tekrar. Döngü uyum hedefi tutana kadar sürer, ama en çok iki tur.
 
-## Aşama 2 · Kılavuz ve pilot
+Her iş paketi ayrı bir branch ve PR’dır (`b/<konu>`). Kılavuzun her yeni sürümü ayrı PR’dır; PR açıklaması neyin neden değiştiğini anlatır, ekipten biri onaylar. Etiketli metin depoya girmez; yalnız birim kimliği ve sayılar girer.
 
-- [ ] `guidelines/kilavuz.md` (v0) dosyasını oku. Havuzdan, her ATC grubundan birer tane olacak şekilde 10 prospektüs seçip tek başına etiketle. Kuralların yetmediği her yeri “Zor örnekler” bölümüne yaz.
-- [ ] Açık şema sorularına karar taslağı hazırla, açılış toplantısında kesinleştir:
+## PR 1 · `b/kilavuz-v0.1` · Şema kararları ve ilk örnekler
+
+- [ ] `guidelines/kilavuz.md` (v0) dosyasını oku. Havuzdan, her ATC grubundan birer tane olacak şekilde 10 prospektüs seçip tek başına etiketle (A’nın INCEpTION altyapısı hazır değilse düz metin üzerinde).
+- [ ] Kuralların yetmediği her yeri “Zor örnekler” bölümüne yaz (birim kimliği + kısa açıklama).
+- [ ] Açık şema sorularına karar taslağı; açılış toplantısında kesinleştir:
   1. Yardımcı maddeler (sorbitol, metil paraben) `ETKIN_MADDE` mi, etiketsiz mi?
   2. Laboratuvar bulguları (“karaciğer enzimlerinde artış”) `YAN_ETKI` mi?
   3. Kısaltma ve açılımı (“KOAH (kronik tıkayıcı akciğer hastalığı)”) iki ayrı varlık mı?
   4. Organ başlıkları (“Kalp sorunları:”) etiketlenir mi?
   5. “Bu ilaç”, “ilacınız” gibi göndermeler `ILAC` değil (v0 kuralı), korunuyor mu?
-- [ ] Her tür için en az 5 olumlu ve 3 olumsuz gerçek örnek ekle. Örnekleri yalnız **havuz** prospektüslerinden al, test prospektüslerinden değil.
-- [ ] Pilot seti: havuzdan, ATC gruplarına yayılmış 20 prospektüs (\~360 birim). Listeyi `data/annotation/pilot_v1.txt` olarak kaydet.
+  6. Sıklık ifadeleri (“10 hastanın 1’inden fazla”) `SIKLIK_SURE` mi, etiketsiz mi?
+- [ ] Her tür için en az 5 olumlu ve 3 olumsuz gerçek örnek; yalnız **havuz** prospektüslerinden.
+- [ ] Kararlar `DECISIONS.md`’ye, kılavuz v0.1.
+
+**Geçme ölçütü:** altı şema sorusu yazılı karara bağlandı; her türün örnekleri var.
+
+## PR 2 · `b/pilot-plan` · Pilot seti ve atama
+
+- [ ] Pilot seti: havuzdan, ATC gruplarına yayılmış 20 prospektüs (\~360 birim), PR 1’de kullanılan 10’u dışında. Liste `data/annotation/pilot_v1.txt`.
 - [ ] A ve B pilotu bağımsız etiketler; C hakemdir. Birbirinizin etiketlerine bakmayın.
-- [ ] Uyum: çiftler arası katı span F1, tür bazında. NER’de “etiketsiz token” sayısı tanımsız olduğu için kappa yerine F1 kullanılır (Hripcsak & Rothschild, 2005).
-- [ ] Anlaşmazlık toplantısı: her anlaşmazlık türü kılavuza bir kural ya da örnek olarak girer. Kılavuz v1, sürüm geçmişiyle.
-- [ ] Hedef tutmazsa: 10 yeni prospektüsle ikinci pilot.
-- [ ] **Alan desteği:** Bir eczacılık ya da tıp öğrencisiyle bir saatlik oturum; zor örnekler listesini (özellikle `YAN_ETKI` – `HASTALIK` ayırımı) birlikte çözün. Makalede teşekkür bölümüne yazılır.
+- [ ] Takip tablosu `data/annotation/progress.csv` (prospektüs, etiketleyici, durum).
 
-**Geçme ölçütü:** pilotta katı span F1 ≥ 0,80; kılavuz v1 yayımlandı.
+**Geçme ölçütü:** pilot listesi ve atamalar depoda.
 
-## Aşama 3 · Ana etiketleme
+## PR 3 · `b/kilavuz-v1` · Pilot uyumu ve kılavuz v1
 
-- [ ] Atama tablosu `data/annotation/assignments.csv` (sütunlar: prospektüs, etiketleyici 1, etiketleyici 2, hakem). Pilot dışı 145 prospektüs; kişi başına \~48; %20’si (\~29 prospektüs) iki kişiye.
+- [ ] A’nın uyum betiğiyle (`src/eval/agreement.py`) pilotta çiftler arası katı span F1, tür bazında. NER’de “etiketsiz token” sayısı tanımsız olduğu için kappa yerine F1 kullanılır (Hripcsak & Rothschild, 2005).
+- [ ] Anlaşmazlıkları türlere ayır: sınır, tür, kaçırma. En sık 10 anlaşmazlık türü için kılavuza kural ya da örnek.
+- [ ] Anlaşmazlık toplantısı (A, B, C): her kural değişikliği kılavuza sürüm notuyla girer.
+- [ ] `reports/pilot_agreement.md`: tür bazında F1, anlaşmazlık türleri, yapılan değişiklikler.
+- [ ] Hedef tutmazsa: 10 yeni prospektüsle ikinci pilot ve v1.1.
+- [ ] **Alan desteği:** bir eczacılık ya da tıp öğrencisiyle bir saatlik oturum; zor örnekler listesi (özellikle `YAN_ETKI` – `HASTALIK`). Makalede teşekkür bölümüne yazılır.
+
+**Geçme ölçütü:** pilotta katı span F1 ≥ 0,80; kılavuz v1 main’de.
+
+## PR 4 · `b/atama` · Ana etiketleme planı
+
+- [ ] `data/annotation/assignments.csv` (prospektüs, etiketleyici 1, etiketleyici 2, hakem). Pilot dışı 145 prospektüs; kişi başına \~48; %20’si (\~29 prospektüs) iki kişiye, ağırlık test setinde.
 - [ ] Hakem rotasyonu: A–B çiftinin anlaşmazlığını C, B–C’ninkini A, A–C’ninkini B çözer. Kimse kendi etiketlediği metnin hakemi olmaz.
-- [ ] **Önce test seti:** 52 test prospektüsü önce bitirilir. Benchmark’ın çekirdeği test setidir; havuz geride kalırsa K alt kümeleri yine de üretilebilir.
-- [ ] **LLM ön etiketleme kararı:** Havuzda hız için kullanılacaksa hangi model, hangi prompt ve hangi prospektüsler olduğunu `DECISIONS.md`’ye yaz. Test prospektüslerinde kesinlikle kullanılmaz.
-- [ ] Haftalık 30 dakikalık toplantı: ilerleme tablosu, yeni zor örnekler, kılavuz sürümü.
-- [ ] Kendi payını etiketle (\~48 prospektüs, \~870 birim).
+- [ ] **Önce test seti:** 52 test prospektüsü önce bitirilir; benchmark’ın çekirdeği odur.
+- [ ] **LLM ön etiketleme kararı:** havuzda hız için kullanılacaksa hangi model, hangi prompt ve hangi prospektüsler olduğu `DECISIONS.md`’de. Test prospektüslerinde kesinlikle kullanılmaz.
 
-## Aşama 4 · Kalite ve dondurma
+**Geçme ölçütü:** atama tablosu main’de, herkes kendi listesini biliyor.
+
+## Ana etiketleme (PR değil, haftalık iş)
+
+- [ ] Kendi payını etiketle (\~48 prospektüs, \~870 birim).
+- [ ] Haftalık 30 dakikalık toplantı: `progress.csv`, yeni zor örnekler, kılavuz sürümü. Kılavuz değişirse küçük PR (`b/kilavuz-v1.x`) ve etkilenen eski etiketler için düzeltme listesi.
+
+## PR 5 · `b/kalite-v1` · Kalite ve dondurma
 
 - [ ] `reports/agreement.md`: çift etiketli prospektüslerde genel ve tür bazında F1. Karşılaştırma için SPL-ADR-200db’de uyum %74,9’dan %85,5’e çıkmıştı.
-- [ ] Tüm hakem kararları tamam.
-- [ ] A’nın tutarlılık listesini gözden geçir, düzelt.
-- [ ] Her türde en az 100 varlık var mı? Yoksa: türleri birleştir (ör. `YOL` ile `FORM`) ya da o türe yönelik ek etiketleme yap. Kararı yaz.
-- [ ] Dondurma: `v1.0` git etiketi, dışa aktarımların kopyası sabitlenir. Sonradan bulunan hata `v1.1` olarak ayrı yayımlanır.
+- [ ] Tüm hakem kararları tamam (INCEpTION curation).
+- [ ] A’nın tutarlılık listesini (`consistency.py`) gözden geçir, düzelt.
+- [ ] Her türde en az 100 varlık var mı? Yoksa türleri birleştir (ör. `YOL` ile `FORM`) ya da o türe yönelik ek etiketleme; karar yazılı.
+- [ ] `reports/label_stats.md`: tür başına varlık sayısı, ortalama uzunluk, bölüme göre dağılım.
+- [ ] Dondurma: `data-v1.0` git etiketi, dışa aktarımların kopyası sabitlenir. Sonradan bulunan hata `v1.1` olarak ayrı yayımlanır.
 
-**Geçme ölçütü:** test setinin çift etiketli kısmında F1 ≥ 0,80; her türde ≥ 100 varlık ya da yazılı birleştirme kararı.
+**Geçme ölçütü:** test setinin çift etiketli kısmında F1 ≥ 0,80; her türde ≥ 100 varlık ya da yazılı birleştirme kararı; `data-v1.0` etiketi var.
 
-## Aşama 7–8 · Analiz desteği
+## PR 6 · `b/kirlenme` · Kirlenme alt seti
 
-- [ ] **Kirlenme alt seti:** test prospektüslerinden ruhsat tarihi, kullanılan LLM’lerin eğitim kesim tarihinden sonra olanlar. Sayı küçük çıkabilir; sonuç “gösterge” olarak raporlanır.
+- [ ] Test prospektüslerinden ruhsat tarihi, kullanılan LLM’lerin eğitim kesim tarihinden sonra olanlar (A’nın ruhsat tarihi sütunu). Liste `data/splits/contamination_v1.json`.
+- [ ] Sayı küçük çıkabilir; sonuç “gösterge” olarak raporlanır.
+
+## PR 7 · `b/hata-analizi` · Hata analizi
+
 - [ ] **LLM çıktı denetimi (C ile):** 50 örnekte LLM çıktısının kaynak metne eşlenmesini elle kontrol et; eşleme kuralı adil mi?
-- [ ] **Hata analizi:** K = 10 ve tam veri için her model ailesinden 100’er hata. Kategoriler: sınır hatası, tür karışıklığı, kaçırma, uydurma (LLM). Prospektüs bölümüne göre dağılım.
+- [ ] K = 10 ve tam veri için her model ailesinden 100’er hata (C’nin tahmin dosyalarından). Kategoriler: sınır hatası, tür karışıklığı, kaçırma, uydurma (LLM). Prospektüs bölümüne göre dağılım.
+- [ ] `reports/error_analysis.md`: kategori tablosu, her kategoriden birkaç kısa örnek.
 - [ ] Makale: etiketleme süreci, uyum ve hata analizi bölümleri.
+
+**Geçme ölçütü:** her model ailesi için kategori tablosu; makale bölümleri taslak halinde.
 
 ## Kaynaklar
 
@@ -591,66 +659,90 @@ B, veri setinin kalitesinden sorumludur; makalenin asıl katkısı veri seti old
 - [SPL-ADR-200db (İngilizce ilaç etiketi örneği)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5789866) · [CADEC (süreksiz varlık tartışması)](https://researchdata.edu.au/cadec/3378330)
 - [INCEpTION kullanıcı kılavuzu: curation ve uyum](https://inception-project.github.io/releases/40.0/docs/user-guide.html)
 
-# C · Modeller ve değerlendirme
+# C · Modeller ve değerlendirme (Barış)
 
-C bugün başlayabilir: TLNER etiketli ve indirilmiş, eğitim betiği uçtan uca çalışıyor. Prospektüs verisi donana kadar C’nin işi dört model ailesinin hattını TLNER üzerinde kurup protokolü o veride tamamen çalıştırmaktır. Böylece prospektüs v1.0 geldiğinde yalnız veri yolu değişir.
+C, dört model ailesini (encoder, GLiNER, LLM, sözlük) aynı az-veri protokolüyle çalıştırır ve sonuçları istatistiksel olarak karşılaştırır. Prospektüs verisi etiketlenirken bütün hat TLNER üzerinde kurulur ve sınanır; prospektüs v1.0 geldiğinde yalnız `--data prosp` değişir.
 
-## Bugün başlamak için
+Her iş paketi ayrı bir branch ve PR’dır (`c/<konu>`). PR açıklamasında: ne değişti, nasıl çalıştırılır, hangi sonuç üretildi. main’e doğrudan kod girmez.
 
-1. **CUDA’lı PyTorch kur.** Barış’ın bilgisayarında şu an CPU sürümü kurulu (`torch 2.15.0+cpu`); RTX 4050 (6 GB) kullanılmıyor. Komutu pytorch.org/get-started/locally adresinden al, sonra `python -c "import torch; print(torch.cuda.is_available())"` çıktısının `True` olduğunu kontrol et.
-2. **Python sürümü.** Kurulu Python 3.14. GLiNER ya da vLLM gibi paketlerin 3.14 için hazır paketi yoksa 3.11/3.12 ile ayrı bir ortam aç. Ortamı OneDrive klasörünün dışında tut; OneDrive binlerce küçük dosyayı eşitlemeye çalışır.
-3. **İlk tam koşu:** `python src/models/train_encoder.py --data tlner --seed 1`. 6 GB bellekte batch 16 ve 512 uzunluk sığmazsa `--batch 8` kullan.
-4. Sonucu (mikro ve makro F1, süre) README’deki sonuç tablosuna ilk satır olarak yaz.
+## Ortam
 
-## Aşama 6a · Encoder hattı (TLNER üzerinde)
+- Python 3.12 sanal ortamı OneDrive dışında: `C:\Users\baris\venvs\trprospner`. Python 3.14’te GLiNER gibi paketlerin hazır sürümü olmayabilir; OneDrive binlerce küçük dosyayı eşitlemeye çalışır.
+- PyTorch CUDA sürümü (`--index-url https://download.pytorch.org/whl/cu130`). Doğrulama: `torch.cuda.is_available()` → `True`, cihaz RTX 4050 Laptop (6 GB).
+- 6 GB bellek sınırı: encoder’larda fp16 + batch 8 + gradient accumulation; 8–9B LLM’ler yalnız 4-bit (Ollama) ya da Colab/Kaggle GPU’da.
 
-- [ ] `train_encoder.py`’ye `--fp16` ve gradient accumulation seçenekleri ekle (6 GB bellek için).
-- [ ] **Uzun cümleler:** TLNER’da 396 kelimelik cümle var. 512 alt-parçayı aşan cümleleri say. Az ise kesme kalsın ve raporlansın; çoksa kayan pencere ekle.
-- [ ] **Hiperparametreleri sabitle:** Öğrenme oranı 5e-5, en az 200 adım, 10 epoch karşılığı, %10 ısınma. Yalnız TLNER validation setinde bir kez sağlama yap; test setine bakarak değiştirme. Değerleri `DECISIONS.md`’ye yaz.
-- [ ] Üç encoder’ı tam TLNER’da eğit: BERTurk, BioBERTurk (`hazal/BioBERTurkcased-con-trM-trR`), XLM-R base. Bu üç sayı “tam veri üst sınırı” olur.
-- [ ] BioBERTurk’ün model sayfasında lisans yok: yazarlara kullanım izni için e-posta gönder, cevabı `DECISIONS.md`’ye yaz.
+## PR 1 · `c/gpu-egitim` · Eğitim betiği ve ilk tam koşu
 
-## Aşama 6b · GLiNER
+- [ ] `train_encoder.py`’ye `--fp16`, `--grad-accum`, `--eval-batch` seçenekleri.
+- [ ] Uzun cümle raporu: 512 alt-parçayı aşan cümle sayısı ve kesilen token oranı `metrics.json`’a yazılır. Oran %1’in altındaysa kesme kalır; üstündeyse kayan pencere eklenir.
+- [ ] `requirements-gpu.txt` ve README’de ortam kurulumu.
+- [ ] TLNER tam train üzerinde BERTurk, tohum 1. Mikro/makro F1, tür bazında F1, süre.
 
-- [ ] `pip install "gliner[training]"`; model `urchade/gliner_multi-v2.1` (Apache-2.0).
-- [ ] **Zero-shot:** İki etiket adı seti: Türkçe (“yan etki”, “etken madde”, “mahkeme”) ve İngilizce (“side effect”, “active ingredient”, “court”). Eşik 0,5 sabit.
-- [ ] GLiNER karakter aralığı döndürür; bunu token düzeyinde BIO etiketlerine çeviren fonksiyonu yaz ve birim testiyle doğrula.
-- [ ] **Az-veri ince ayar:** Resmi eğitim betiği ve yapılandırma dosyası kullanılır. gliner sürümünü `requirements.txt`’te sabitle; eski örnek betikler belirli sürümlerde çalışıyor.
+**Geçme ölçütü:** GPU’da tam koşu bitiyor; F1 literatürdeki TLNER BERTurk sonucuyla aynı bantta (aşırı düşükse hata aranır).
 
-## Aşama 6c · LLM prompting
+## PR 2 · `c/kshot` · Az-veri alt kümeleri
 
-- [ ] **Modeller:** Bir açık Türkçe model (Turkish-Gemma-9b ya da Trendyol-LLM-8B-T1) ve bir kapalı API modeli. 8–9B bir modelin 4-bit hali 6 GB belleğe ancak sığar; yetmezse Colab ya da Kaggle GPU kullan.
-- [ ] **Prompt şablonu:** görev tanımı + kılavuzdan her türün bir satırlık tanımı + K örnek (cümle → JSON) + test cümlesi. Çıktı şeması: `{"varliklar": [{"metin": ..., "tur": ...}]}`; `tur` yalnız izin verilen türlerden. Ollama’da `format` parametresine JSON şeması verilerek çıktı bu şemaya zorlanır.
-- [ ] **Kaynak metne eşleme:** Her `metin`’i cümlede soldan sağa, çakışmasız ara; token sınırlarına hizala. Bulunamayan çıktı “uydurma” sayılır; oranı ayrı raporlanır. Kuralı B ile 50 örnekte denetle.
-- [ ] **K ≥ 20 için dinamik örnek seçimi:** Test cümlesine en benzer örnekleri getir (BM25 ya da cümle gömüleri). Örnekler yalnız o K alt kümesinden seçilir; tüm havuzdan seçmek K’yı ihlal eder.
-- [ ] Sıcaklık 0. Her çağrının girdisini ve çıktısını önbelleğe yaz; tekrar çalıştırma ücretsiz olsun. API anahtarı `.env` dosyasında kalır, depoya girmez.
-- [ ] Süre ve maliyeti ölç; kapalı model için tohum sayısını bütçeye göre belirle (gerekirse 1).
+Bu iş raporda A’nın Aşama 5’inde. TLNER kısmı C’nin deneylerini beklettiği için C yapar; prospektüs alt kümeleri v1.0 sonrası aynı betikle A tarafından üretilir.
 
-## Aşama 6d · Protokolü çalıştırma
+- [ ] `src/data/make_kshot.py`: Yang & Katiyar (2020) açgözlü örnekleme. Türler seyrekten sık olana; her tür ≥ K olana kadar o türü içeren rastgele cümle eklenir.
+- [ ] K ∈ {1, 5, 10, 20, 50, 100} × tohum 1–5 → `experiments/splits/tlner_K{K}_seed{s}.json` (`{"ids": [...], "counts": {...}}`).
+- [ ] Doğrulama tablosu (`experiments/splits/tlner_summary.csv`): her dosyada tür başına gerçek örnek sayısı, cümle sayısı. Her tür ≥ K değilse hata.
+- [ ] Birim testi: küçük sahte veriyle her türün ≥ K olduğu ve tohumla tekrarlanabilirlik.
 
-- [ ] A’nın TLNER alt kümeleri gelince tüm matrisi TLNER’da çalıştır: model × K ∈ {0, 1, 5, 10, 20, 50, 100, tam} × 5 tohum. Encoder’lar için K = 0 yoktur.
-- [ ] `src/eval/collect.py`: eksik kombinasyonları bulan ve tüm `metrics.json` dosyalarını tek tabloya toplayan betik.
-- [ ] Prospektüs v1.0 geldiğinde aynı matris `--data prosp` ile.
+**Geçme ölçütü:** 30 TLNER dosyası, doğrulama tablosu temiz, test geçiyor.
 
-**Geçme ölçütü:** iki veri setinde tüm kombinasyonlar tamam, eksik koşu yok.
+## PR 3 · `c/gliner` · GLiNER zero-shot
 
-## Aşama 7 · Değerlendirme
+- [ ] `src/models/run_gliner.py`: `urchade/gliner_multi-v2.1`, eşik 0,5 sabit, iki etiket adı seti (Türkçe / İngilizce) `configs/labels_tlner.json` içinde.
+- [ ] Karakter aralığı → token BIO çevirici (`src/eval/spans.py`) ve birim testleri: tam hizalı, kısmi hizalı, çakışan aralık.
+- [ ] TLNER test üzerinde zero-shot (K = 0) iki etiket setiyle; `metrics.json` aynı biçimde.
+- [ ] Az-veri ince ayar (K > 0) ayrı PR’da; gliner sürümü sabitlenir.
 
-- [ ] Ana ölçüt seqeval katı mikro F1 (betik zaten hesaplıyor). Ek: makro F1, tür bazında F1, kısmi eşleşme F1.
-- [ ] 5 tohumun ortalaması ± standart sapma. Model karşılaştırmalarında eşleştirilmiş bootstrap testi (Dror ve ark., 2018).
-- [ ] Çizimler: K’ya karşı F1 öğrenme eğrisi (K ekseni logaritmik, iki alan yan yana), “kesişme K’si” tablosu (encoder’ın LLM’i geçtiği ilk K), tür × K ısı haritası.
-- [ ] `python src/eval/make_report.py`: tüm tablo ve çizimleri ham tahminlerden tek komutla üretir.
+**Geçme ölçütü:** iki etiket setiyle K = 0 sonuçları tabloya girdi.
 
-## Aşama 8 · Makale
+## PR 4 · `c/llm` · LLM prompting
 
-- [ ] Deney düzeneği, sonuçlar ve tartışma bölümleri.
-- [ ] Hipotezlerin (H1–H3) durumunu yaz: doğrulandı, kısmen, doğrulanmadı.
+- [ ] `src/models/run_llm.py`: Ollama `/api/chat`, `format` = JSON şeması (`{"varliklar": [{"metin", "tur"}]}`, `tur` enum), sıcaklık 0.
+- [ ] Prompt: görev + her türün bir satırlık tanımı (`configs/`) + K alt kümesinden örnekler (cümle → JSON) + test cümlesi. K = 0 da çalışır.
+- [ ] K ≥ 20 için örnek seçimi: test cümlesine BM25 ile en benzer örnekler, yalnız o K alt kümesinden; bağlam sınırı için en çok 20 örnek.
+- [ ] Kaynak metne eşleme (`src/eval/spans.py`): soldan sağa, çakışmasız, token sınırına hizalı. Bulunamayan çıktı “uydurma”; oranı `metrics.json`’a.
+- [ ] Önbellek: her istek ve cevap `experiments/cache/` altında JSONL; aynı istek tekrar modele gitmez.
+- [ ] Kapalı API modeli için aynı arayüz; anahtar `.env`’de, depoya girmez. Bütçe kararı sonrası.
+
+**Geçme ölçütü:** yerel bir modelle TLNER testinin bir alt kümesinde K = 0 ve K = 5 koşusu; uydurma oranı raporlanıyor.
+
+## PR 5 · `c/eval` · Toplama ve anlamlılık
+
+- [ ] `src/eval/collect.py`: tüm `experiments/runs/*/metrics.json` → tek tablo (`reports/results_tlner.csv`); eksik model × K × tohum kombinasyonlarını listeler.
+- [ ] `src/eval/significance.py`: iki koşunun tahminleri üzerinde cümle düzeyinde eşleştirilmiş bootstrap (10.000 örnek); fark, %95 güven aralığı, p.
+- [ ] `src/eval/make_report.py`: K’ya karşı F1 öğrenme eğrisi (log eksen, ortalama ± std), tür × K ısı haritası, kesişme K’si tablosu.
+
+**Geçme ölçütü:** tek komutla tablo ve çizimler ham tahminlerden yeniden üretiliyor.
+
+## PR 6 · `c/tlner-matris` · TLNER protokol koşuları
+
+- [ ] BERTurk × K ∈ {1, 5, 10, 20, 50, 100, tam} × 5 tohum (35 koşu). Sonra XLM-R ve BioBERTurk (lisans cevabından sonra).
+- [ ] GLiNER ve LLM için K = 0, 5, 10 (bütçeye göre).
+- [ ] Sonuç özeti PR açıklamasında ve `reports/`’ta.
+
+**Geçme ölçütü:** BERTurk için 35 koşunun hepsi tamam, öğrenme eğrisi çizildi.
+
+## Prospektüs v1.0 sonrası
+
+- [ ] Aynı matris `--data prosp` ile; A’nın prospektüs alt kümeleri.
+- [ ] Sözlük tabanı A’dan, kirlenme alt seti B’den gelir; C ikisini de sonuç tablosuna ekler.
+- [ ] Hata analizi için B’ye K = 10 ve tam veri tahminleri verilir.
+- [ ] Makale: deney düzeneği, sonuçlar, tartışma; H1–H3’ün durumu.
+
+## Açık kararlar
+
+- BioBERTurk lisansı: yazarlara e-posta (Barış gönderir).
+- Kapalı API modeli ve bütçe.
+- Hangi açık LLM: Turkish-Gemma-9b mi, Trendyol-LLM-8B-T1 mi (6 GB’ta 4-bit, yavaşsa Colab).
 
 ## Kaynaklar
 
-- [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased) · [BioBERTurk](https://huggingface.co/hazal/BioBERTurkcased-con-trM-trR) · [GLiNER multi v2.1](https://huggingface.co/urchade/gliner_multi-v2.1)
-- [GLiNER eğitim kılavuzu](https://urchade.github.io/GLiNER/training.html)
-- [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
-- [RAG tabanlı dinamik prompting (biyomedikal NER)](https://arxiv.org/pdf/2508.06504)
-- [Dror ve ark., ACL 2018: NLP’de anlamlılık testi](https://aclanthology.org/P18-1128/)
-- [seqeval](https://pypi.org/project/seqeval) · [Perez ve ark., True Few-Shot Learning](https://arxiv.org/abs/2105.11447)
+- [BERTurk](https://huggingface.co/dbmdz/bert-base-turkish-cased) · [BioBERTurk](https://huggingface.co/hazal/BioBERTurkcased-con-trM-trR) · [GLiNER multi v2.1](https://huggingface.co/urchade/gliner_multi-v2.1) · [GLiNER eğitim kılavuzu](https://urchade.github.io/GLiNER/training.html)
+- [Yang & Katiyar, EMNLP 2020](https://aclanthology.org/2020.emnlp-main.516) · [Perez ve ark., True Few-Shot Learning](https://arxiv.org/abs/2105.11447)
+- [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs) · [RAG tabanlı dinamik prompting (biyomedikal NER)](https://arxiv.org/pdf/2508.06504)
+- [Dror ve ark., ACL 2018](https://aclanthology.org/P18-1128/) · [seqeval](https://pypi.org/project/seqeval)
