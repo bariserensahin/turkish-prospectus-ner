@@ -21,6 +21,21 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 
 `ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM` — tanımlar ve sınır kuralları `guidelines/kilavuz.md`.
 
+### Açık şema soruları — B'nin pilot karar taslakları (2026-12-21, açılış toplantısında kesinleşecek)
+
+Kaynak: 10 havuz prospektüsünde (KT0001, KT0014, KT0027, KT0040, KT0052, KT0076, KT0123,
+KT0136, KT0147, KT0159; 180 birim) tek etiketleyici pilotu; etiketler yerel, depoya girmiyor.
+
+1. Yardımcı maddeler (sorbitol, gliserol, parabenler…) → `O` (yalnız etkin madde `ETKIN_MADDE`).
+2. Laboratuvar bulguları ("karaciğer enzimlerinde artış") yan etki bağlamında → `YAN_ETKI`; izlem talimatında → `O`.
+3. Kısaltma ve açılımı ("KOAH (kronik tıkayıcı akciğer hastalığı)") → iki ayrı varlık, aynı tür.
+4. Genel organ/alan başlıkları ("Kalp sorunları:") → `O`; somut etki başlıkları → `YAN_ETKI`.
+5. Göndermeler ("bu ilaç", "ilacınız") → `O` (v0 kuralı korunuyor).
+6. Yan etki sıklığı ifadeleri ("10 hastanın 1'inde", "yaygın") → `O`; `SIKLIK_SURE` yalnız kullanım sıklığı/süresi.
+
+Ek: hastalık yapıcı organizmalar (Candida, Giardia, H. pylori) → `O`; tanım parantezleri → `O`;
+eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama → `I-TUR`.
+
 ## Deney
 
 - **K:** Tür başına K varlık örneği; Yang & Katiyar (2020) açgözlü örnekleme. K ∈ {0, 1, 5, 10, 20, 50, 100} + tam havuz; her K için 5 tohum.
