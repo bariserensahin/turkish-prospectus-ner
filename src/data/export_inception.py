@@ -30,7 +30,7 @@ def main() -> None:
                 f.write("\n".join(f"{t}\tO" for t in toks) + "\n\n")
     # Etiketli dosyalar geri alınırken her bloğun hangi birim olduğu bu sıradan bulunur (git içi)
     (SPLITS / f"inception_manifest_{units['version']}.json").write_text(
-        json.dumps(order, indent=1, sort_keys=True), encoding="utf-8")
+        json.dumps(order, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
     print(f"{len(docs)} KT dosyası -> {ANNOT_IN}")
 
 

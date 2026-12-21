@@ -46,6 +46,12 @@ def latest(pattern_dir: Path, pattern: str) -> Path:
     return files[-1]
 
 
+def load_skip(splits: Path = SPLITS) -> set[str]:
+    """data/splits/skip_units.json'daki birimler (e-imza altbilgisi, bozuk metin): etiketlenmez, çıktıya girmez."""
+    f = splits / "skip_units.json"
+    return set(json.loads(f.read_text(encoding="utf-8"))["units"]) if f.exists() else set()
+
+
 def parse_conll(path: Path) -> list[list[tuple[str, str]]]:
     """CoNLL dosyasını blok listesine çevirir. Her blok [(token, ham_etiket), ...]."""
     blocks, cur = [], []
@@ -122,7 +128,8 @@ def main() -> None:
 
     rows = {"test": [], "pool": []}
     seen_units = set()
-    n_files = n_blocks = n_fixed = 0
+    skip = load_skip(manifest_p.parent)
+    n_files = n_blocks = n_fixed = n_skipped = 0
     files = sorted(a.exports.rglob("*.conll"))
     if not files:
         raise SystemExit(f"{a.exports} içinde .conll dosyası yok")
@@ -152,9 +159,12 @@ def main() -> None:
             bad = [t for t in tags if t not in KNOWN_TAGS]
             if bad:
                 raise SystemExit(f"{uid}: bilinmeyen etiket(ler): {sorted(set(bad))}")
+            seen_units.add(uid)
+            if uid in skip:
+                n_skipped += 1
+                continue
             tags, fixed = repair_bio(tags)
             n_fixed += fixed
-            seen_units.add(uid)
             rows[kt_part[kid]].append({"id": uid, "tokens": gold, "tags": tags})
             n_blocks += 1
 
@@ -170,7 +180,7 @@ def main() -> None:
             for r in rs:
                 fo.write(json.dumps(r, ensure_ascii=False) + "\n")
         print(f"{part}.jsonl: {len(rs)} birim -> {a.out / (part + '.jsonl')}")
-    print(f"toplam {n_blocks} birim, {n_files} dosya; BIO onarımı: {n_fixed} etiket")
+    print(f"toplam {n_blocks} birim, {n_files} dosya; BIO onarımı: {n_fixed} etiket; atlanan: {n_skipped} birim")
 
 
 if __name__ == "__main__":
