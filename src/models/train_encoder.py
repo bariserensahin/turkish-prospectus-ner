@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from pathlib import Path
 
 import numpy as np
+import torch
 from datasets import Dataset
 from seqeval.metrics import classification_report, f1_score
 from seqeval.scheme import IOB2
@@ -43,7 +45,10 @@ def main() -> None:
     ap.add_argument("--epochs", type=float, default=10)
     ap.add_argument("--min-steps", type=int, default=200, help="küçük K'da en az bu kadar adım eğit")
     ap.add_argument("--lr", type=float, default=5e-5)
-    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--batch", type=int, default=16, help="etkin batch = batch x grad-accum")
+    ap.add_argument("--grad-accum", type=int, default=1, help="6 GB GPU'da --batch 8 --grad-accum 2 = etkin 16")
+    ap.add_argument("--eval-batch", type=int, default=32)
+    ap.add_argument("--no-fp16", action="store_true", help="CUDA varken de fp32 kullan")
     ap.add_argument("--max-len", type=int, default=512)
     ap.add_argument("--limit-test", type=int, help="yalnız hızlı deneme için: test setini kısalt")
     ap.add_argument("--out", help="çıktı klasörü adı")
@@ -62,6 +67,21 @@ def main() -> None:
     l2i = {l: i for i, l in enumerate(labels)}
 
     tok = AutoTokenizer.from_pretrained(a.model)
+
+    def truncation_stats(rows):
+        """max_len yüzünden modele hiç girmeyen kelimeleri sayar (bunlar tahminde 'O' olur)."""
+        n_sent, n_words, n_lost = 0, 0, 0
+        for i in range(0, len(rows), 256):
+            chunk = rows[i:i + 256]
+            enc = tok([r["tokens"] for r in chunk], is_split_into_words=True, truncation=True, max_length=a.max_len)
+            for j, r in enumerate(chunk):
+                seen = max((w for w in enc.word_ids(j) if w is not None), default=-1) + 1
+                lost = len(r["tokens"]) - seen
+                n_words += len(r["tokens"])
+                n_lost += lost
+                n_sent += lost > 0
+        return {"truncated_sentences": n_sent, "truncated_words": n_lost,
+                "truncated_word_ratio": n_lost / max(1, n_words)}
 
     def encode(batch):
         enc = tok(batch["tokens"], is_split_into_words=True, truncation=True, max_length=a.max_len)
@@ -82,17 +102,20 @@ def main() -> None:
 
     model = AutoModelForTokenClassification.from_pretrained(
         a.model, num_labels=len(labels), id2label=dict(enumerate(labels)), label2id=l2i)
-    steps_per_epoch = max(1, int(np.ceil(len(ds_tr) / a.batch)))
+    steps_per_epoch = max(1, int(np.ceil(len(ds_tr) / (a.batch * a.grad_accum))))
     max_steps = max(a.min_steps, int(a.epochs * steps_per_epoch))
     name = a.out or f"{a.data}_{a.model.split('/')[-1]}_{Path(a.subset).stem if a.subset else 'full'}_s{a.seed}"
     out_dir = ROOT / "experiments/runs" / name
     args = TrainingArguments(output_dir=str(out_dir), per_device_train_batch_size=a.batch,
-                             per_device_eval_batch_size=32, learning_rate=a.lr, max_steps=max_steps,
+                             gradient_accumulation_steps=a.grad_accum, per_device_eval_batch_size=a.eval_batch,
+                             fp16=torch.cuda.is_available() and not a.no_fp16, learning_rate=a.lr, max_steps=max_steps,
                              warmup_steps=int(0.1 * max_steps), weight_decay=0.01, save_strategy="no", logging_steps=50,
                              seed=a.seed, report_to=[])
     trainer = Trainer(model=model, args=args, train_dataset=ds_tr,
                       data_collator=DataCollatorForTokenClassification(tok))
+    t0 = time.time()
     trainer.train()
+    train_sec = time.time() - t0
 
     logits = trainer.predict(ds_te).predictions
     pred_ids = logits.argmax(-1)
@@ -107,7 +130,9 @@ def main() -> None:
     metrics = {
         "micro_f1": f1_score(y_true, y_pred, mode="strict", scheme=IOB2, average="micro"),
         "macro_f1": f1_score(y_true, y_pred, mode="strict", scheme=IOB2, average="macro"),
-        "n_train": len(train), "n_test": len(test), "max_steps": max_steps, **vars(a),
+        "n_train": len(train), "n_test": len(test), "max_steps": max_steps, "train_seconds": round(train_sec, 1),
+        "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
+        "test_truncation": truncation_stats(test), **vars(a),
     }
     report = classification_report(y_true, y_pred, mode="strict", scheme=IOB2, output_dict=True)
     metrics["per_type"] = {k: v for k, v in report.items() if not k.endswith("avg")}

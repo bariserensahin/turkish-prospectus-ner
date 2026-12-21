@@ -1,0 +1,20 @@
+{
+ "data": "tlner",
+ "k": 1,
+ "seed": 3,
+ "method": "yang_katiyar_2020_greedy",
+ "n_sentences": 2,
+ "counts": {
+  "CA": 2,
+  "COU": 2,
+  "DATE": 3,
+  "DEC": 1,
+  "LEG": 1,
+  "PER": 3,
+  "ROLE": 4
+ },
+ "ids": [
+  "train-1182",
+  "train-366"
+ ]
+}

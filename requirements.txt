@@ -14,3 +14,4 @@ seqeval>=1.2.2
 scikit-learn>=1.4
 gliner==0.2.30       # sürüm sabit: eğitim/çıkarım API'si sürümler arasında değişiyor
 sentencepiece        # GLiNER (mDeBERTa) tokenizer'ı
+pytest               # testler: python -m pytest -q tests
