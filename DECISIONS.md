@@ -36,6 +36,32 @@ KT0136, KT0147, KT0159; 180 birim) tek etiketleyici pilotu; etiketler yerel, dep
 Ek: hastalık yapıcı organizmalar (Candida, Giardia, H. pylori) → `O`; tanım parantezleri → `O`;
 eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama → `I-TUR`.
 
+## Veri hattı düzeltmeleri (2026-12-21, A)
+
+- **Bölüm kalıbı düzeltmesi:** İki başlık varyantı eklendi — "nedir ve niçin"
+  (KT0146) ve "nasıl kullanır" (KT0003, ek eksik). Derlem yeniden üretildi;
+  birim sayısı aynı (24.833) ama KT0003 ve KT0146'nın birim kimlikleri
+  değişti. Örneklem `annotation_units_v2.json` + `split_v2.json` +
+  `inception_manifest_v2.json` olarak yeniden üretildi; **v1 dosyaları
+  donmuş kalır**. Pilot ve atama KT düzeyinde olduğu için etkilenmez.
+- **Kalan eksik bölümler (7 KT):** KT0048, KT0051, KT0106, KT0117, KT0130,
+  KT0134, KT0143. Nedenler: kaynak belgedeki numaralandırma hatası
+  (KT0134: bölümler 1,1,2,4,5 diye numaralanmış), başlıksız/gezinme metni
+  biçimi (KT0048, KT0106), bozuk karakter kodlaması (KT0117, KT0130,
+  KT0143), OCR hatası (KT0051). Karar: bu KT'ler v2'de kalır; birimlerin
+  metni etiketlenebilir, yalnız `section` alanı kısmen yanlış olabilir.
+  `audit_units.py` denetiminde bu KT'lerde yoğun hata çıkarsa v3 ile
+  çıkarılırlar. Gerekçe: 7 KT'nin örneklemde toplam ~7 birimi var; yeniden
+  örnekleme maliyeti faydasından büyük.
+- **Taranmış PDF'ler:** KT0037, KT0053, KT0066, KT0072, KT0131 metin katmanı
+  taşımıyor (5–14 karakter); OCR uygulanmadı, derlem dışı bırakıldılar.
+  `extract_report.csv`'de `short` olarak işaretliler.
+- **Ruhsat tarihi:** `selected_kt.csv`'ye `date_ruhsat` sütunu eklendi
+  (`src/data/license_dates.py`). Ürün adı birebir eşleşmediği için ruhsat
+  listesinde etkin madde + ATC ile aday bulunup ürün adı token örtüşmesine
+  göre en iyi eşleşme seçildi; 106/170 dolu, 64 boş. Kesin alan `date_kt`
+  (KT onay tarihi); B kirlenme alt setini ikisini birlikte kullanmalı.
+
 ## Deney
 
 - **K:** Tür başına K varlık örneği; Yang & Katiyar (2020) açgözlü örnekleme. K ∈ {0, 1, 5, 10, 20, 50, 100} + tam havuz; her K için 5 tohum.
