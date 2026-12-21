@@ -11,29 +11,30 @@ veri setinde de tekrarlanır.
 
 ## Kurulum
 
-Önerilen Python **3.12**'dir (planlanan sürüm); 3.14'te `torch`/`gliner` gibi
-paketlerin hazır tekerlekleri gecikebilir. Sanal ortamı OneDrive dışında kurun
-(OneDrive binlerce küçük dosyayı eşitlemeye çalışır):
-
-```powershell
-python -m venv C:\Users\<kullanici>\venvs\trprospner
-C:\Users\<kullanici>\venvs\trprospner\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
-
-GPU ile eğitim için PyTorch'un CUDA sürümü gerekir; `pip` varsayılan olarak CPU sürümünü kurar. Sanal ortamı
-OneDrive dışında tutun (OneDrive binlerce küçük dosyayı eşitlemeye çalışır) ve Python 3.12 kullanın (GLiNER gibi
-paketlerin 3.14 sürümü olmayabilir). RTX 40xx ve güncel sürücüde örnek kurulum:
+Python **3.12** kullanın (3.14'te `torch`/`gliner` gibi paketlerin hazır sürümü olmayabilir). Sanal ortamı
+OneDrive dışında kurun (OneDrive binlerce küçük dosyayı eşitlemeye çalışır):
 
 ```powershell
 py -3.12 -m venv $HOME\venvs\trprospner
 & $HOME\venvs\trprospner\Scripts\Activate.ps1
-python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
-python -m pip install -r requirements.txt
-python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 ```
 
-Başka bir CUDA sürümü için komutu https://pytorch.org/get-started/locally/ adresinden alın.
+GPU ile eğitim için PyTorch'un CUDA sürümü gerekir; `pip` varsayılan olarak CPU sürümünü kurar ve sonradan CUDA
+sürümünü "zaten kurulu" diye atlar. Bu yüzden torch'u `requirements.txt`'ten **önce** kurun (RTX 40xx, güncel sürücü):
+
+```powershell
+python -m pip install torch --index-url https://download.pytorch.org/whl/cu130
+```
+
+Sonra:
+
+```powershell
+python -m pip install -r requirements.txt
+python -c "import torch; print(torch.cuda.is_available())"   # GPU'lu kurulumda True
+```
+
+Başka bir CUDA sürümü için komutu https://pytorch.org/get-started/locally/ adresinden alın. Yalnız etiketleme ve
+veri hattı için GPU gerekmez.
 
 ### pdftotext (poppler) kurulumu
 
@@ -53,7 +54,7 @@ Sürümü `pdftotext -v` ile not edin. Kurulumdan sonra:
 ```powershell
 pdftotext -v    # kurulu mu?
 python run_data_pipeline.py --from download   # ~5-10 dk (170 PDF)
-git status      # temiz olmalı: annotation_units_v1.json ve inception_manifest_v1.json değişmemeli
+git status      # temiz olmalı: data/splits/ altındaki v1 ve v2 dosyaları değişmemeli
 ```
 
 ### Sorun giderme
@@ -62,8 +63,9 @@ git status      # temiz olmalı: annotation_units_v1.json ve inception_manifest_
   (veri hattının son adımı TLNER için gerekir).
 - TİTCK bağlantı/SSL hatası → `truststore` zaten `requirements.txt`'te;
   kurulu olduğundan emin olun.
-- `pdftotext` yoksa betik `pypdf`'e düşer; metin farklılaşabilir ve
-  `annotation_units_v1.json` farklı kimlikler üretir. Çıkan dosya depodakiyle
+- `pdftotext` yoksa ya da sürümü farklıysa metin farklılaşır ve birim kimlikleri
+  `annotation_units_v2.json` ile tutmaz; INCEpTION dosyalarında blok eksik çıkar.
+  Kontrol: `pdftotext -v` → 4.06 (xpdf). Çıkan dosya depodakiyle
   uyuşmuyorsa `pdftotext` kurup `--from extract` ile yeniden çalıştırın.
 - `split` ve `sample` adımları dondurulmuş dosya varken atlanır; yeniden
   üretmek için dosyayı silip `python src/data/make_split.py` /
@@ -85,12 +87,23 @@ python run_data_pipeline.py
 | download | `src/data/download_kt.py` | `data/raw/kt/*.pdf` | hayır |
 | extract | `src/data/extract_text.py` | `data/interim/text/*.txt`, `extract_report.csv` | hayır |
 | corpus | `src/data/build_corpus.py` | `data/processed/corpus.jsonl` (~25 bin birim) | hayır |
-| split | `src/data/make_split.py` | `data/splits/split_v1.json` (52 test / 113 havuz KT, dondurulmuş) | evet |
-| sample | `src/data/sample_units.py` | `data/splits/annotation_units_v1.json` (936 test / 2.034 havuz birim) | evet |
+| split | `src/data/make_split.py` | `data/splits/split_v2.json` (52 test / 113 havuz KT, dondurulmuş; v1 ile aynı) | evet |
+| sample | `src/data/sample_units.py` | `data/splits/annotation_units_v2.json` (936 test / 2.034 havuz birim, dondurulmuş) | evet |
 | inception | `src/data/export_inception.py` | `data/annotation/inception_import/{test,pool}/*.conll` | hayır |
 | tlner | `src/data/fetch_tlner.py` | `data/external/tlner/*.jsonl` | hayır |
 
 Yalnız bir adımdan başlamak için: `python run_data_pipeline.py --from corpus`.
+
+**Geçerli sürüm v2.** v1 dosyaları donmuş kalır ama kullanılmaz (bölüm kalıbı düzeltmesi KT0003 ve KT0146'nın
+birim kimliklerini değiştirdi; `DECISIONS.md`). Betikler `data/splits/` içindeki en son sürümü okur.
+
+**main'i çektikten sonra** veri hattı betiklerinde değişiklik varsa korpusu ve INCEpTION dosyalarını yeniden
+üretin: `python run_data_pipeline.py --from corpus`. Eski korpusla içe aktarma "corpus'ta yok" ya da "blok
+sayısı" hatası verir.
+
+**Atlanan birimler:** `data/splits/skip_units.json`'daki birimler (PDF'in e-imza altbilgisi ve bozuk metin)
+INCEpTION dosyalarında durur, böylece blok sırası manifestle aynı kalır; etiketlenmez ve `import_annotations.py`
+bunları çıktıya almaz.
 TİTCK listeleri her hafta güncellenir; `select` adımının sonucu depodaki `selected_kt.csv` ile sabitlenmiştir,
 ekip üyeleri `--from download` ile başlayarak aynı 170 KT'yi indirir.
 

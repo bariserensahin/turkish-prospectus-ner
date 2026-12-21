@@ -96,7 +96,9 @@ def main() -> None:
 
     units_p = a.units or latest(SPLITS, "annotation_units_*.json")
     units = json.loads(units_p.read_text(encoding="utf-8"))
-    test_ids = set(units["test"])
+    skip_f = SPLITS / "skip_units.json"
+    skip = set(json.loads(skip_f.read_text(encoding="utf-8"))["units"]) if skip_f.exists() else set()
+    test_ids = set(units["test"]) - skip
 
     corpus = {}
     for line in a.corpus.open(encoding="utf-8"):

@@ -53,6 +53,12 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
   `audit_units.py` denetiminde bu KT'lerde yoğun hata çıkarsa v3 ile
   çıkarılırlar. Gerekçe: 7 KT'nin örneklemde toplam ~7 birimi var; yeniden
   örnekleme maliyeti faydasından büyük.
+- **E-imza altbilgisi (2026-12-21):** PDF'lerin "Bu belge güvenli elektronik imza ile
+  imzalanmıştır … ebs.titck.gov.tr … kontrol edilebilir" altbilgisi 42 korpus birimine,
+  bunların 8'i örnekleme girmiş (6'sı test). Korpus yeniden üretilmez (birim kimlikleri
+  değişirdi). Yalnız altbilgiden oluşan 5 birim `data/splits/skip_units.json`'da: INCEpTION
+  dosyasında kalır, etiketlenmez, içe aktarmada atlanır (test 936 → 932 birim). Altbilgisi
+  gerçek bir cümleye yapışmış 3 birimde gerçek kısım etiketlenir, altbilgi token'ları `O`.
 - **Taranmış PDF'ler:** KT0037, KT0053, KT0066, KT0072, KT0131 metin katmanı
   taşımıyor (5–14 karakter); OCR uygulanmadı, derlem dışı bırakıldılar.
   `extract_report.csv`'de `short` olarak işaretliler.

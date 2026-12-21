@@ -1,0 +1,12 @@
+{
+ "version": "v2",
+ "tarih": "2026-12-21",
+ "aciklama": "Etiketlenmeyen birimler. INCEpTION dosyalarında kalır (blok sırası manifestle aynı kalsın diye); import_annotations.py ve run_dictionary.py bunları atlar. Altbilgisi gerçek bir cümleye yapışmış birimler (KT0036-s4-d78230bd, KT0069-s1-46d5c90d, KT0111-s1-ebe0b61b) listede değil: gerçek kısım etiketlenir, altbilgi token'ları O.",
+ "units": {
+  "KT0010-s2-d1dc3983": "e-imza altbilgisi",
+  "KT0111-s2-b374a05e": "e-imza altbilgisi (doğrulama adresi)",
+  "KT0111-s4-51e6cf5f": "e-imza altbilgisi",
+  "KT0111-s5-b374a05e": "e-imza altbilgisi (doğrulama adresi)",
+  "KT0136-s3-c7b51048": "bozuk metin: e-imza altbilgisi karışık karakterlerle"
+ }
+}

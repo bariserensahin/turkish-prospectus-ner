@@ -103,6 +103,15 @@ class ImportTest(unittest.TestCase):
         self.assertIn("KT8888", err.getvalue())
         self.assertEqual(len(self.read_out("test")), 2)
 
+    def test_skip_units_are_dropped(self):
+        # skip_units.json'daki birim dosyada durur (blok sırası korunur) ama çıktıya girmez
+        Path(self.tmp.name, "splits", "skip_units.json").write_text(
+            json.dumps({"units": {UIDS[1]: "e-imza altbilgisi"}}), encoding="utf-8")
+        self.run_main("Aspirin\tB-ILAC\nağrı\tO\niçin\tO\n\n"
+                      "Günde\tO\n1\tO\ntablet\tO\n")
+        rows = self.read_out("test")
+        self.assertEqual([r["id"] for r in rows], [UIDS[0]])
+
 
 if __name__ == "__main__":
     unittest.main()
