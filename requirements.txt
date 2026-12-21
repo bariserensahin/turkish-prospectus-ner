@@ -14,3 +14,4 @@ seqeval>=1.2.2
 gliner>=0.2
 scikit-learn>=1.4
 pytest               # testler: python -m pytest -q tests
+matplotlib           # çizimler (src/eval/make_report.py)
