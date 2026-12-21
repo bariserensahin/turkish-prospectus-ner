@@ -8,6 +8,7 @@ data/annotation/inception_import/
 data/annotation/exports/
 data/annotation/agreement/
 data/annotation/consistency/
+data/annotated/
 
 # Model ve deney çıktıları
 experiments/runs/
