@@ -6,6 +6,8 @@ data/processed/
 data/external/
 data/annotation/inception_import/
 data/annotation/exports/
+data/annotation/agreement/
+data/annotation/consistency/
 
 # Model ve deney çıktıları
 experiments/runs/
