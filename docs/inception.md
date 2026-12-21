@@ -71,6 +71,11 @@ Kaynak dosyalar: `data/annotation/inception_import/{test,pool}/<kt_id>.conll`
    - Tek katmanlı projede her doküman için bir `<ad>.conll` çıkar;
      çok katmanlı kurulumda katman başına ayrı dosya çıkabilir — o durumda
      dosya adından katmanı ayırt etmek gerekir (kurulum tek katman olacak).
+   - **Uyum ölçümü için** (`agreement.py --a/--b`) her etiketleyicinin
+     katmanı ayrı klasöre dışa aktarılmalıdır: Export iletişim kutusunda
+     yalnız ilgili annotator'ın layer'ı seçilir, çıktılar
+     `exports/A/` ve `exports/B/` gibi iki ayrı klasöre kaydedilir.
+     Curation sonrası birleşik sonuç değil, kişisel katmanlar gerekir.
 3. `python src/data/import_annotations.py` dışa aktarımları
    `data/annotated/{pool,test}.jsonl`'e çevirir; token sayısı
    uyuşmazsa hata verir, BIO onarım sayısını raporlar.

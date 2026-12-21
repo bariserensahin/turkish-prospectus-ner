@@ -92,6 +92,21 @@ python src/models/train_encoder.py --data tlner --model dbmdz/bert-base-turkish-
 
 Sonuçlar `experiments/runs/<ad>/metrics.json` (katı span mikro/makro F1, tür bazında) ve `predictions.jsonl`.
 
+## Etiketleme sonrası betikler
+
+| Betik | İş |
+| --- | --- |
+| `src/data/import_annotations.py` | INCEpTION CoNLL dışa aktarımlarını `data/annotated/{pool,test}.jsonl`'e çevirir (token doğrulama + BIO onarımı) |
+| `src/eval/agreement.py` | İki etiketleyicinin dışa aktarımından çiftler arası katı span F1 + anlaşmazlık CSV'si |
+| `src/eval/consistency.py` | Aynı yüzey biçiminin farklı etiketlenmesini listeler |
+| `src/models/run_dictionary.py` | Sözlük taban çizgisi (ILAC/ETKIN_MADDE); `--gold` ile F1 |
+| `src/data/audit_units.py` | Rastgele 50 birimi yazdırır; hatalar `reports/unit_audit_v1.csv`'ye |
+| `src/data/corpus_stats.py` | `reports/corpus_stats.md` üretir |
+| `src/data/license_dates.py` | `selected_kt.csv`'ye yaklaşık ruhsat tarihi ekler (katalog gerekir) |
+
+Çıktıların çoğu metin içerir; `data/annotation/agreement|consistency`,
+`data/annotated`, `experiments/runs` git dışıdır.
+
 ## Klasörler
 
 ```
