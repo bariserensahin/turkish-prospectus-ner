@@ -41,7 +41,7 @@ SPLITS = DATA / "splits"
 PROCESSED = DATA / "processed"
 DEFAULT_OUT = DATA / "annotation" / "agreement"
 sys.path.insert(0, str(ROOT / "src" / "data"))
-from import_annotations import load_skip  # noqa: E402
+from import_annotations import load_skip, parse_conll as read_conll  # noqa: E402
 
 
 def latest(pattern_dir: Path, pattern: str) -> Path:
@@ -52,25 +52,8 @@ def latest(pattern_dir: Path, pattern: str) -> Path:
 
 
 def parse_conll(path: Path) -> list[list[str]]:
-    """CoNLL dosyasını etiket dizileri listesine çevirir (tokenları yok sayar;
-    hizalama corpus tokenlarıyla yapılır)."""
-    blocks, cur = [], []
-    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
-            if cur:
-                blocks.append(cur)
-                cur = []
-            continue
-        if line.startswith("#") and "\t" not in line:
-            # Yorum satırı. Korpusta yalın "#" token'ı var ("#\tO" satırı); sekme içeren satır token'dır.
-            continue
-        parts = line.split("\t")
-        if len(parts) < 2:
-            raise ValueError(f"{path.name}:{lineno} etiket sütunu yok: {line!r}")
-        cur.append(parts[1].strip())
-    if cur:
-        blocks.append(cur)
-    return blocks
+    """CoNLL dosyasını etiket dizileri listesine çevirir. Okuyucu import_annotations.py ile ortaktır."""
+    return [[tag for _, tag in block] for block in read_conll(path)]
 
 
 def bio_spans(tags: list[str]) -> set[tuple[int, int, str]]:
