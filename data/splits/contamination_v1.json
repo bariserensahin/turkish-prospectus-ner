@@ -1,0 +1,538 @@
+{
+ "version": "v1",
+ "ureten": "B",
+ "tarih": "2026-12-22",
+ "aciklama": "Test KTlerinde LLM egitim kesimi (2024-01-01) ile tarih kiyaslamasi. Kesim sonrasi ruhsat tarihi -> temiz_ruhsat (dokuman model egitiminde olamaz). Ruhsat kesim oncesi/bos ama KT onay tarihi kesim sonrasi -> temiz_sadece_kt_tarihi. Iki tarih de kesim oncesi ya da bilinmiyor -> supheli (kirlenme acisindan riskli). date_ruhsat license_dates.py ile yaklasik eslesme; kesin alan KT onay tarihidir.",
+ "kesim_tarihi": "2024-01-01",
+ "kesim_notu": "Kesim tarihi secilen LLMlere gore degisebilir (GPT-4o sinifi ~2023, Turkish-Gemma-9b/Trendyol-8B daha yeni olabilir); C son modeli secince esigi guncellemeli.",
+ "test_sayisi": 52,
+ "date_ruhsat_dolu": 30,
+ "temiz_ruhsat": [
+  "KT0097",
+  "KT0109",
+  "KT0157",
+  "KT0160"
+ ],
+ "temiz_sadece_kt_tarihi": [
+  "KT0007",
+  "KT0016",
+  "KT0021",
+  "KT0033",
+  "KT0035",
+  "KT0039",
+  "KT0042",
+  "KT0046",
+  "KT0050",
+  "KT0069",
+  "KT0071",
+  "KT0078",
+  "KT0086",
+  "KT0087",
+  "KT0088",
+  "KT0098",
+  "KT0103",
+  "KT0106",
+  "KT0107",
+  "KT0114",
+  "KT0116",
+  "KT0119",
+  "KT0125",
+  "KT0132",
+  "KT0134",
+  "KT0144",
+  "KT0150",
+  "KT0154",
+  "KT0164"
+ ],
+ "supheli": [
+  "KT0003",
+  "KT0008",
+  "KT0010",
+  "KT0019",
+  "KT0022",
+  "KT0028",
+  "KT0051",
+  "KT0055",
+  "KT0059",
+  "KT0068",
+  "KT0075",
+  "KT0085",
+  "KT0111",
+  "KT0135",
+  "KT0140",
+  "KT0142",
+  "KT0156",
+  "KT0162",
+  "KT0165"
+ ],
+ "kayitlar": [
+  {
+   "kt_id": "KT0003",
+   "ilac": "Magnesie Calcinee Saba Toz",
+   "atc1": "A",
+   "date_ruhsat": "2000-10-12",
+   "date_kt": "17/01/2018",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0007",
+   "ilac": "HUMALOG KWIKPEN 200 U/ML S.C. ENJEKSİYONLUK ÇÖZELTİ İÇEREN KULLANIMA HAZIR KALEM",
+   "atc1": "A",
+   "date_ruhsat": "2011-06-06",
+   "date_kt": "30/07/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0008",
+   "ilac": "TRESİBA® PENFILL® 100 U/ML ENJEKSIYONLUK ÇöZELTI İçEREN KARTUş",
+   "atc1": "A",
+   "date_ruhsat": "2016-09-09",
+   "date_kt": "23/05/2022",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0010",
+   "ilac": "GLİFİX 30 MG TABLET",
+   "atc1": "A",
+   "date_ruhsat": "",
+   "date_kt": "03/05/2023",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0016",
+   "ilac": "XARELTO 20 MG FILM KAPLI TABLET",
+   "atc1": "B",
+   "date_ruhsat": "",
+   "date_kt": "05/12/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0019",
+   "ilac": "SELOVITA-K1 2 MG/0,2 ML PEDIATRIK ÇöZELTI",
+   "atc1": "B",
+   "date_ruhsat": "2022-11-28",
+   "date_kt": "28/11/2022",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0021",
+   "ilac": "FERROVEN 100 MG/ 5 ML I.V. ENJEKSİYONLUK ÇÖZELTİ",
+   "atc1": "B",
+   "date_ruhsat": "",
+   "date_kt": "20/09/2025",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0022",
+   "ilac": "OLİGOFER 40MG/15ML ORAL çöZELTI",
+   "atc1": "B",
+   "date_ruhsat": "1993-10-07",
+   "date_kt": "07/04/2020",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0028",
+   "ilac": "EFEDRİN ARSAN TABLET",
+   "atc1": "C",
+   "date_ruhsat": "",
+   "date_kt": "30/09/2022",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0033",
+   "ilac": "İSOPTIN 40MG FILM TABLET",
+   "atc1": "C",
+   "date_ruhsat": "",
+   "date_kt": "25/08/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0035",
+   "ilac": "ZOPROTEC 30 MG FİLM KAPLI TABLET",
+   "atc1": "C",
+   "date_ruhsat": "",
+   "date_kt": "10/12/2025",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0039",
+   "ilac": "CANOLEN %1 VAJINAL KREM",
+   "atc1": "D",
+   "date_ruhsat": "",
+   "date_kt": "22/08/2024",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0042",
+   "ilac": "REXTENOL 500MG/2 ML ENJEKSIYONLUK ÇÖZELTI",
+   "atc1": "D",
+   "date_ruhsat": "",
+   "date_kt": "14/02/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0046",
+   "ilac": "ACLOREM %0,05 KREM",
+   "atc1": "D",
+   "date_ruhsat": "2019-09-10",
+   "date_kt": "06/03/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0050",
+   "ilac": "MINOXIL    FORTE    %5    DERI    SPREYI,    ÇöZELTI",
+   "atc1": "D",
+   "date_ruhsat": "2008-09-25",
+   "date_kt": "17/12/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0051",
+   "ilac": "MİKO-PENOTRAN 1200 MG OVÜL ISTANBUL",
+   "atc1": "G",
+   "date_ruhsat": "2000-08-11",
+   "date_kt": "30/01/2015",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0055",
+   "ilac": "TRACTOCILE 7.5 MG/ML ENJEKSIYONLUK SOLÜSYON",
+   "atc1": "G",
+   "date_ruhsat": "2006-05-24",
+   "date_kt": "15/02/2012",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0059",
+   "ilac": "MENOPUR 150 IU IM VE SC ENJEKSİYON İÇİN TOZ İÇEREN FLAKON",
+   "atc1": "G",
+   "date_ruhsat": "2016-06-06",
+   "date_kt": "06/06/2016",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0068",
+   "ilac": "OXOTİDE 250 MCG ENJEKSİYONLUK ÇÖZELTİ HAZIRLAMAK İÇİN TOZ VE ÇÖZÜCÜ",
+   "atc1": "H",
+   "date_ruhsat": "2021-12-25",
+   "date_kt": "25/12/2021",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0069",
+   "ilac": "ASTONIN-H  0.1 MG TABLET",
+   "atc1": "H",
+   "date_ruhsat": "2018-07-09",
+   "date_kt": "26/02/2024",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0071",
+   "ilac": "DEPO MEDROL 40 MG/ML ENJEKSIYONLUK SüSPANSIYON",
+   "atc1": "H",
+   "date_ruhsat": "2010-01-28",
+   "date_kt": "04/07/2025",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0075",
+   "ilac": "BENZAPEN LA 2.400.000 IU IM ENJEKSİYONLUK TOZ",
+   "atc1": "J",
+   "date_ruhsat": "",
+   "date_kt": "19/08/2019",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0078",
+   "ilac": "DESEFİN 1 G I.M. ENJEKSIYONLUK çöZELTI HAZıRLAMAK IçIN TOZ VE çöZüCü",
+   "atc1": "J",
+   "date_ruhsat": "1996-09-10",
+   "date_kt": "06/11/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0085",
+   "ilac": "NETURONE GRANÜL",
+   "atc1": "J",
+   "date_ruhsat": "1980-09-22",
+   "date_kt": "25/04/2015",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0086",
+   "ilac": "ZIAGEN 300 MG FİLM KAPLI TABLET",
+   "atc1": "J",
+   "date_ruhsat": "",
+   "date_kt": "27/09/2024",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0087",
+   "ilac": "DAKARBAZ 100 MG IV İNFÜZYONLUK ÇÖZELTİ HAZIRLAMAK İÇİN LİYOFİLİZE TOZ VE ÇÖZÜCÜ",
+   "atc1": "L",
+   "date_ruhsat": "2013-07-29",
+   "date_kt": "07/05/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0088",
+   "ilac": "VİNCRİSTİNE - KOÇAK 1 MG/ 1 ML I.V. ENJEKSİYONLUK ÇÖZELTİ",
+   "atc1": "L",
+   "date_ruhsat": "2005-07-20",
+   "date_kt": "27/01/2025",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0097",
+   "ilac": "TREMFYA 200 MG/20 ML İNFüZYONLUK ÇöZELTİ HAZıRLAMAK İÇİN KONSANTRE",
+   "atc1": "L",
+   "date_ruhsat": "2026-07-31",
+   "date_kt": "26/11/2026",
+   "temiz_ruhsat": true,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0098",
+   "ilac": "VELSİPİTY 2 MG FİLM KAPLI TABLET",
+   "atc1": "L",
+   "date_ruhsat": "",
+   "date_kt": "25/03/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0103",
+   "ilac": "ROCUREX 50 MG/5 ML ENJEKSIYONLUK ÇöZELTI",
+   "atc1": "M",
+   "date_ruhsat": "2021-06-18",
+   "date_kt": "05/04/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0106",
+   "ilac": "VYXTRA 50 MG FILM KAPLı TABLET",
+   "atc1": "M",
+   "date_ruhsat": "",
+   "date_kt": "02/10/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0107",
+   "ilac": "COLCHICUM DISPERT  0,5 MG FILM KAPLI TABLET",
+   "atc1": "M",
+   "date_ruhsat": "",
+   "date_kt": "30/11/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0109",
+   "ilac": "VOXZOGO 0,4 MG ENJEKSIYONLUK ÇöZELTI HAZıRLAMAK İçIN TOZ VE ÇöZüCü",
+   "atc1": "M",
+   "date_ruhsat": "2026-03-31",
+   "date_kt": "09/04/2026",
+   "temiz_ruhsat": true,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0111",
+   "ilac": "ENFLURANE USP İNHALASYON İÇİN SOLÜSYON",
+   "atc1": "N",
+   "date_ruhsat": "2002-05-07",
+   "date_kt": "02/07/2019",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0114",
+   "ilac": "FERADON 120 MG FİLM KAPLI TABLET",
+   "atc1": "N",
+   "date_ruhsat": "",
+   "date_kt": "02/11/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0116",
+   "ilac": "RIXPER 1 MG FILM KAPLI TABLET",
+   "atc1": "N",
+   "date_ruhsat": "",
+   "date_kt": "06/05/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0119",
+   "ilac": "PREXODİN 200 MCG/2 ML IV  İNFÜZYON İÇİN KONSANTRE ÇÖZELTİ İÇEREN FLAKON",
+   "atc1": "N",
+   "date_ruhsat": "2016-04-20",
+   "date_kt": "05/08/2024",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0125",
+   "ilac": "ENTAMEZOL 500 MG FİLM KAPLI TABLET",
+   "atc1": "P",
+   "date_ruhsat": "",
+   "date_kt": "09/03/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0132",
+   "ilac": "İVERCID 3 MG TABLET",
+   "atc1": "P",
+   "date_ruhsat": "",
+   "date_kt": "23/02/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0134",
+   "ilac": "BENZOGALE %25 EMüLSIYON",
+   "atc1": "P",
+   "date_ruhsat": "",
+   "date_kt": "15/03/2024",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0135",
+   "ilac": "BEKLAZON FORTE KREM",
+   "atc1": "R",
+   "date_ruhsat": "",
+   "date_kt": "14/10/2020",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0140",
+   "ilac": "OPSİS 6.666 MG/5 ML+100 MG/5 ML şURUP",
+   "atc1": "R",
+   "date_ruhsat": "1994-02-02",
+   "date_kt": "20/02/2015",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0142",
+   "ilac": "BROMEK 4 MG/ 5 ML ŞURUP",
+   "atc1": "R",
+   "date_ruhsat": "",
+   "date_kt": "10/01/2018",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0144",
+   "ilac": "TUSSIR 30MG/5ML ŞURUP",
+   "atc1": "R",
+   "date_ruhsat": "",
+   "date_kt": "09/12/2026",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0150",
+   "ilac": "DİAZOMİD 250 MG TABLET",
+   "atc1": "S",
+   "date_ruhsat": "",
+   "date_kt": "28/02/2025",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0154",
+   "ilac": "EYE-VİSOL %0,05 GÖZ DAMLASI, ÇÖZELTİ",
+   "atc1": "S",
+   "date_ruhsat": "1989-02-03",
+   "date_kt": "18/10/2024",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0156",
+   "ilac": "ALOMIDE % 0.1 STERIL GöZ DAMLASı, ÇöZELTI",
+   "atc1": "S",
+   "date_ruhsat": "2017-10-12",
+   "date_kt": "11/06/2021",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0157",
+   "ilac": "PAVBLU 40 MG/ML İNTRAVITREAL ENJEKSIYONLUK  ÇöZELTI İçEREN KULLANıMA HAZıR  ENJEKTöR",
+   "atc1": "S",
+   "date_ruhsat": "2025-12-23",
+   "date_kt": "23/12/2025",
+   "temiz_ruhsat": true,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0160",
+   "ilac": "GENMADEX 200 MG/2 ML I.V. ENJEKSIYONLUK ÇöZELTİ",
+   "atc1": "V",
+   "date_ruhsat": "2026-09-03",
+   "date_kt": "03/09/2026",
+   "temiz_ruhsat": true,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0162",
+   "ilac": "ANTI-POTASIUM GRANÜL",
+   "atc1": "V",
+   "date_ruhsat": "2018-04-27",
+   "date_kt": "28/12/2018",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  },
+  {
+   "kt_id": "KT0164",
+   "ilac": "KOPAQ 300 MGI/ML ENJEKSİYONLUK ÇÖZELTİ",
+   "atc1": "V",
+   "date_ruhsat": "2016-06-21",
+   "date_kt": "24/02/2025",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": true
+  },
+  {
+   "kt_id": "KT0165",
+   "ilac": "XENETIX 350 (350 MG İYOT/ML) ENJEKSIYONLUK SOLÜSYON",
+   "atc1": "V",
+   "date_ruhsat": "1997-05-07",
+   "date_kt": "04/04/2014",
+   "temiz_ruhsat": false,
+   "temiz_sadece_kt_tarihi": false
+  }
+ ]
+}
