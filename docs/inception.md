@@ -1,5 +1,8 @@
 # INCEpTION kurulum ve kullanım notları
 
+> **Eski yöntem.** Etiketleme artık yerel sayfayla ve 10 türle yapılıyor: [etiketleme rehberi](etiketleme_rehberi.md),
+> [güncel plan](pr_plani.md). Bu dosya INCEpTION'a dönülürse diye duruyor.
+
 Sahibi: B (2026-12-22'de A'dan devralındı; PR `b/inception-v2`). Ekran görüntüleri ilk kurulumda eklenecek;
 parola ve sunucu adresi gibi bilgiler **depoya girmez**.
 
