@@ -50,7 +50,9 @@ Bilgisayarında ham PDF'ler yoksa son komut yerine `python run_data_pipeline.py 
 - Adı değil cümleyi seçmek: "yüksek ateşi düşürmek için kullanılır" → yalnız "yüksek ateşi", `HASTALIK`.
 - `TEDAVI`'yi ilacın ne işe yaradığını anlatan cümleye vermek. Yalnız ilaç grubu ya da yöntem adıdır.
 - "Hamileyseniz", "emzirme", "böbrek yetmezliği" gibi durumları atlamak: `HASTALIK`.
-- Parantezdeki eş adı birleştirmek: ayrı etikettir. Tek istisna doz: "1 tablet (5 mg)".
+- Parantezdeki eş adı birleştirmek: ayrı etikettir. İki istisna: doz ("1 tablet (5 mg)") ve parantezden sonra süren
+  ifade ("karaciğer enzimlerinde (AST, ALT) artış") baştan sona tek etikettir.
+- Sodyum, laktoz gibi yardımcı maddenin miktarına `DOZ` vermek: miktar boş kalır.
 - Şişe, kutu, kapak gibi ambalajı `FORM` yapmak: boş kalır.
 
 ## 6. Farkları çözme
