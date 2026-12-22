@@ -155,7 +155,7 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 
 | # | Branch | Sahibi | İçerik | Bekler | Geçme ölçütü |
 | --- | --- | --- | --- | --- | --- |
-| 7 | İş: pilot etiketleme | A, B | Bölüm 2.3 adım 1–2, süre kaydıyla | 1–5 | 2 × 360 birim, içe aktarma hatasız |
+| 7 | İş: pilot etiketleme | A, B | Bölüm 2.3 adım 1–2, süre kaydıyla | 2, 4 | 2 × 360 birim, içe aktarma hatasız |
 | 8 | `b/kilavuz-v1` | B | Bölüm 2.3 adım 3–5; `reports/pilot_agreement.md`; kılavuz v1; alan uzmanıyla bir saatlik oturum (`YAN_ETKI`–`HASTALIK`) | 7 | F1 ≥ 0,80 (yoksa ikinci pilot, v1.1) |
 | 9 | Karar: açık LLM | C | Turkish-Gemma-9b mi, Trendyol-LLM-8B mi; eğitim kesim tarihi B'ye (#1) | — | `DECISIONS.md`'de |
 
