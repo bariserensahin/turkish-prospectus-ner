@@ -209,10 +209,14 @@ def load_store(kisi: str, gorev: str, out: Path) -> Store:
     return Store(out / kisi, units, {r["kt_id"]: r["ilac"] for r in mine}, load_skip())
 
 
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"  # Windows'ta True, iki sunucunun aynı portu paylaşmasına izin verir
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--kisi", required=True, choices=["A", "B", "C"])
-    ap.add_argument("--gorev", default="alistirma", choices=["alistirma", "test"])
+    ap.add_argument("--gorev", default="alistirma", choices=["alistirma", "olcum", "olcum2", "test"])
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--cikti", type=Path, default=DEFAULT_EXPORTS)
     ap.add_argument("--ozet", action="store_true", help="ilerlemeyi yazıp çıkar")
@@ -230,7 +234,7 @@ def main() -> None:
             print(f"KT başına ortalama {avg:.1f} dk; kalan {len(rows) - len(done)} KT ≈ {avg * (len(rows) - len(done)) / 60:.1f} saat")
         return
     try:
-        srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(store, f"{a.kisi} · {a.gorev}"))
+        srv = Server(("127.0.0.1", a.port), make_handler(store, f"{a.kisi} · {a.gorev}"))
     except OSError:
         raise SystemExit(f"{a.port} portu dolu. Sayfa zaten açık olabilir; değilse --port 8771 dene.")
     url = f"http://localhost:{a.port}/"

@@ -23,8 +23,9 @@ bir benchmark üretir.
 - **Örnekleme:** her KT'den bölüm kotalarına göre 18 birim
   (`annotation_units_v2.json`): ~936 test / ~2.034 havuz birimi. Test/havuz
   bölmesi KT düzeyindedir (`split_v2.json`), dondurulmuştur.
-- **Etiketler:** 8 tür, BIO (IOB2): `ILAC`, `ETKIN_MADDE`, `HASTALIK`,
-  `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`. Kılavuz:
+- **Etiketler:** 10 tür, BIO (IOB2): `ILAC`, `ETKIN_MADDE`, `HASTALIK`,
+  `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`,
+  `YARDIMCI_MADDE`, `TEDAVI`. Kılavuz:
   `guidelines/kilavuz.md` (sürümlü).
 - **Boyut:** ~2.970 etiketlenecek birim (tam korpus ~24.800 birim; yalnız
   örneklenenler etiketlenir).

@@ -6,9 +6,9 @@
 <title>Etiketleme</title>
 <style>
 :root{color-scheme:light dark;--bg:#fbfbf9;--fg:#1d2328;--mut:#5f6b73;--line:#d9dedd;--panel:#f1f3f1;--acc:#0b6b5d;--sel:#ffe08a;--err:#a8261c;
---ILAC:#1f5fbf;--ETKIN_MADDE:#7a3fb0;--HASTALIK:#b3401f;--YAN_ETKI:#b01e62;--DOZ:#2b7a2f;--SIKLIK_SURE:#8a6100;--YOL:#0d7285;--FORM:#59636b}
+--ILAC:#1f5fbf;--ETKIN_MADDE:#7a3fb0;--HASTALIK:#b3401f;--YAN_ETKI:#b01e62;--DOZ:#2b7a2f;--SIKLIK_SURE:#8a6100;--YOL:#0d7285;--FORM:#59636b;--YARDIMCI_MADDE:#5c6b00;--TEDAVI:#4a4fc4}
 @media(prefers-color-scheme:dark){:root{--bg:#15191b;--fg:#e4e8e6;--mut:#9aa6ab;--line:#30383b;--panel:#1d2325;--acc:#5cc7b4;--sel:#6b5410;--err:#ff9a8d;
---ILAC:#86b4ff;--ETKIN_MADDE:#cda0f5;--HASTALIK:#ff9f7d;--YAN_ETKI:#ff8fbd;--DOZ:#8bd58f;--SIKLIK_SURE:#e6bd55;--YOL:#6fd0e3;--FORM:#b7c1c7}}
+--ILAC:#86b4ff;--ETKIN_MADDE:#cda0f5;--HASTALIK:#ff9f7d;--YAN_ETKI:#ff8fbd;--DOZ:#8bd58f;--SIKLIK_SURE:#e6bd55;--YOL:#6fd0e3;--FORM:#b7c1c7;--YARDIMCI_MADDE:#c3d25a;--TEDAVI:#a9adff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:250px minmax(0,1fr);height:100vh}
 button,textarea{font:inherit;color:inherit}
@@ -39,6 +39,9 @@ h3{font-size:13px;color:var(--mut);font-weight:600;margin:26px 0 6px;border-bott
 .t{padding:3px 0;border-radius:3px}.t.s{background:var(--sel)}
 .ent{position:relative;border-bottom:3px solid var(--c);padding-bottom:1px}
 .ent::after{content:attr(data-n);font:700 10px/1 "Segoe UI",sans-serif;color:var(--c);position:absolute;left:0;top:-8px;white-space:nowrap;pointer-events:none}
+.ent.odd{border-bottom-style:dashed}
+#kural{padding:6px 24px;border-bottom:1px solid var(--line);font-size:14px;max-height:45vh;overflow:auto;flex-shrink:0}#kural summary{cursor:pointer;color:var(--acc);font-weight:600}
+#kural table{border-collapse:collapse;margin-top:6px}#kural th,#kural td{text-align:left;vertical-align:top;padding:3px 14px 3px 0;font-weight:400}#kural th{white-space:nowrap;font-weight:600}#kural p{margin:6px 0;color:var(--mut)}
 .skip{opacity:.5}.skip .toks{cursor:default}
 #note{max-width:80ch;margin-top:28px}#note label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 #note textarea{width:100%;min-height:80px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:15px}
@@ -52,12 +55,13 @@ kbd{font-family:Consolas,monospace}
 <main>
 <header><h2 id="name">Soldan bir prospektüs seç</h2><span id="info" role="status"></span><button id="done" hidden>Bitti</button></header>
 <div id="bar" role="toolbar" aria-label="Etiketler"></div>
+<details id="kural"><summary>Kılavuz özeti</summary><table><tr><th>Tür</th><td><b>Etiketle</b></td><td><b>Boş bırak</b></td></tr><tr><th>1 · İlaç</th><td>ticari ad: PAROL</td><td>“bu ilaç”, firma adı, güneş kremi</td></tr><tr><th>2 · Etkin madde</th><td>parasetamol, varfarin</td><td>yardımcı madde, ilaç grubu</td></tr><tr><th>3 · Hastalık</th><td>astım, yüksek ateş, hamile, emzirme, böbrek yetmezliği</td><td>ilacın yol açtığı etki, mikrop adı</td></tr><tr><th>4 · Yan etki</th><td>bulantı, deri döküntüsü</td><td>“yaygın”, “seyrek”</td></tr><tr><th>5 · Doz</th><td>500 mg, 2 tablet, iki damla, çift doz, 1 tablet (5 mg)</td><td>ilaç olmayan şeyin miktarı, “yüksek doz”</td></tr><tr><th>6 · Sıklık / süre</th><td>günde 3 kez, 7 gün boyunca, yemeklerden önce</td><td>ilacın kullanımı dışındaki süreler</td></tr><tr><th>7 · Yol</th><td>ağızdan, damar yoluyla, kulağa</td><td>“uygulanır”, “kullanılır”</td></tr><tr><th>8 · Form</th><td>film kaplı tablet, şurup, krem</td><td>şişe, kutu, tüp, kapak</td></tr><tr><th>9 · Yardımcı madde</th><td>laktoz, sorbitol, parabenler</td><td>“yardımcı maddeler” sözü</td></tr><tr><th>0 · İlaç grubu / yöntem</th><td>ağrı kesici, antibiyotik, ameliyat</td><td>ne işe yaradığını anlatan cümle, tanı yöntemi</td></tr></table><p>Cümleyi değil adı seç. Parantezdeki eş ad ayrı etikettir (Doz hariç).</p></details>
 <div id="doc"></div>
-<div id="help">Fareyle seç, <kbd>1</kbd>–<kbd>8</kbd> ile tür ver · etikete tıklayıp türünü değiştir · <kbd>Del</kbd> sil · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seçimin sonunu kaydır · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Esc</kbd> vazgeç</div>
+<div id="help">Fareyle seç, <kbd>1</kbd>–<kbd>9</kbd> ve <kbd>0</kbd> ile tür ver · etikete tıklayıp türünü değiştir · <kbd>Del</kbd> sil · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seçimin sonunu kaydır · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Esc</kbd> vazgeç · kesik çizgi: parantez ya da uzunluk, bir daha bak</div>
 </main>
 <script>
 "use strict";
-const NAMES={ILAC:"İlaç",ETKIN_MADDE:"Etkin madde",HASTALIK:"Hastalık",YAN_ETKI:"Yan etki",DOZ:"Doz",SIKLIK_SURE:"Sıklık / süre",YOL:"Yol",FORM:"Form"};
+const NAMES={ILAC:"İlaç",ETKIN_MADDE:"Etkin madde",HASTALIK:"Hastalık",YAN_ETKI:"Yan etki",DOZ:"Doz",SIKLIK_SURE:"Sıklık / süre",YOL:"Yol",FORM:"Form",YARDIMCI_MADDE:"Yardımcı madde",TEDAVI:"İlaç grubu / yöntem"};
 const SECT=["Giriş","1 · Nedir ve ne için kullanılır","2 · Kullanmadan önce dikkat edilmesi gerekenler","3 · Nasıl kullanılır","4 · Olası yan etkiler","5 · Saklanması"];
 const IDLE=60000; // bu kadar süre hareket yoksa sayaç durur
 const $=id=>document.getElementById(id);
@@ -99,7 +103,7 @@ function draw(i){
   const tok=(k,end)=>{const t=document.createElement("span");t.className="t"+(sel&&sel.u===i&&k>=sel.s&&k<sel.e?" s":"");t.dataset.k=k;t.textContent=u.tokens[k]+(end||k===u.tokens.length-1?"":" ");return t;};
   for(let k=0;k<u.tokens.length;){
     const s=at[k]; if(!s){el.append(tok(k++));continue;}
-    const w=document.createElement("span");w.className="ent";w.style.setProperty("--c",`var(--${s[2]})`);w.dataset.n=NAMES[s[2]];
+    const w=document.createElement("span");const o=odd(u.tokens,s);w.className="ent"+(o?" odd":"");if(o)w.title="Kontrol et: parantez ya da çok uzun seçim";w.style.setProperty("--c",`var(--${s[2]})`);w.dataset.n=NAMES[s[2]];
     while(k<s[1]){w.append(tok(k,k===s[1]-1));k++;} el.append(w," ");
   }
 }
@@ -113,8 +117,22 @@ function edit(u,spans){
   undo.push([u,JSON.stringify(D.birimler[u].spans)]);D.birimler[u].spans=spans.sort((a,b)=>a[0]-b[0]);
   if(D.durum==="yeni")D.durum="suruyor"; pick(null);draw(u);change(0);
 }
+// Kılavuz kural 7: varlığın başında/sonunda noktalama olmaz. Eşi içeride olan parantez kalır.
+function trim(tk,s,e){
+  const P=/^[,.;:®™“”"]$/;
+  while(e-s>1){
+    const a=tk[s],b=tk[e-1],has=c=>tk.slice(s+1,e-1).includes(c);
+    if(P.test(a)||a===")"||(a==="("&&b!==")"&&!has(")")))s++;
+    else if(P.test(b)||b==="("||(b===")"&&a!=="("&&!has("(")))e--;
+    else if(a==="("&&b===")"&&!has("(")){s++;e--;}
+    else break;
+  }
+  return [s,e];
+}
+// Yalnız biçim uyarısı: parantezi içine alan ya da çok uzun seçim. Doğru etiketi söylemez.
+const odd=(tk,[s,e,t])=>(t!=="DOZ"&&tk.slice(s,e).some(x=>x==="("||x===")"))||(e-s>6&&!["HASTALIK","YAN_ETKI","SIKLIK_SURE","DOZ"].includes(t));
 function label(t){
-  if(!sel)return;const {u,s,e,old}=sel;
+  if(!sel)return;const {u,old}=sel,[s,e]=trim(D.birimler[u].tokens,sel.s,sel.e);
   edit(u,D.birimler[u].spans.filter(x=>x!==old&&(x[1]<=s||x[0]>=e)).concat([[s,e,t]]));
 }
 function remove(){if(sel&&sel.old)edit(sel.u,D.birimler[sel.u].spans.filter(x=>x!==sel.old));}
@@ -139,8 +157,8 @@ addEventListener("keydown",ev=>{
   touch();if(!D||ev.target.id==="nt")return;
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"){ev.preventDefault();const p=undo.pop();if(p){D.birimler[p[0]].spans=JSON.parse(p[1]);pick(null);draw(p[0]);change(0);}return;}
   if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
-  const m=/^(?:Digit|Numpad)([1-8])$/.exec(ev.code);
-  if(m&&!ev.shiftKey&&sel){ev.preventDefault();label(types[m[1]-1]);}
+  const m=/^(?:Digit|Numpad)([0-9])$/.exec(ev.code);
+  if(m&&!ev.shiftKey&&sel){ev.preventDefault();label(types[(+m[1]+9)%10]);}
   else if((ev.key==="Delete"||ev.key==="Backspace")&&sel){ev.preventDefault();remove();}
   else if(ev.key==="Escape")pick(null);
   else if(ev.shiftKey&&sel&&(ev.key==="ArrowRight"||ev.key==="ArrowLeft")){ev.preventDefault();
@@ -152,7 +170,7 @@ setInterval(()=>{const now=Date.now(),dt=Math.min(now-tick,2000);tick=now;
   if(D&&D.durum!=="bitti"&&!document.hidden&&now-last<IDLE){D.saniye+=dt/1000;if(D.durum==="suruyor"&&Math.floor(D.saniye/30)!==Math.floor((D.saniye-dt/1000)/30))change(0);}info();},1000);
 addEventListener("beforeunload",ev=>{if(dirty||saving)ev.preventDefault();});
 (async()=>{try{const r=await api("/api/liste");types=r.turler;kts=r.kts;$("title").textContent=document.title="Etiketleme · "+r.baslik;
-  types.forEach((t,i)=>{const b=document.createElement("button"),k=document.createElement("kbd");k.textContent=i+1;b.append(k,NAMES[t]);b.style.setProperty("--c",`var(--${t})`);b.onclick=()=>label(t);$("bar").append(b);});
+  types.forEach((t,i)=>{const b=document.createElement("button"),k=document.createElement("kbd");k.textContent=(i+1)%10;b.append(k,NAMES[t]);b.style.setProperty("--c",`var(--${t})`);b.onclick=()=>label(t);$("bar").append(b);});
   const x=document.createElement("button"),k=document.createElement("kbd");k.textContent="Del";x.append(k,"Sil");x.onclick=remove;$("bar").append(x);state();list();
 }catch(e){fail(e);}})();
 </script>

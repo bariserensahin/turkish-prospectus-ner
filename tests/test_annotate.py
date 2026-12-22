@@ -80,3 +80,12 @@ def test_other_sites_cannot_read_or_write(store):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_second_server_on_same_port_is_refused(store):
+    first = sv.Server(("127.0.0.1", 0), sv.make_handler(store, "t"))
+    try:
+        with pytest.raises(OSError):
+            sv.Server(first.server_address, sv.make_handler(store, "t"))
+    finally:
+        first.server_close()

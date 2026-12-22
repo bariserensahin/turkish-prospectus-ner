@@ -17,21 +17,36 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 - **Tokenizasyon:** Boşluk + noktalama; kesme işaretli ek ayrı token (`PLUS'ı` → `PLUS` `'ı`) ve her zaman `O`.
 - **Depoya girmeyen:** PDF'ler, çıkarılan metin, `corpus.jsonl`, TLNER kopyası. TİTCK metinlerinin yeniden dağıtım koşulu doğrulanana kadar depoda yalnız kimlik listeleri ve betikler tutulur. Herkes veriyi `python run_data_pipeline.py` ile kendi bilgisayarında üretir.
 
-## Etiket şeması (taslak, pilotla kesinleşir)
+## Alıştırma uyumu ve ön etiket (2026-12-22)
 
-`ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM` — tanımlar ve sınır kuralları `guidelines/kilavuz.md`.
+- Barış ve Koç (Claude Opus 5.6) 4 alıştırma KT'sini (KT0006, KT0023, KT0038, KT0047) birbirinden habersiz etiketledi:
+  katı span F1 **0,56** (72 birim, 113 ve 135 varlık). Hedef 0,80 idi. Sınır ve eksik etiketler farkın çoğu;
+  bazı kurallar etiketlemeden sonra yazıldı.
+- Kalan 6 KT'yi Barış'ın isteğiyle Koç ön etiketledi, Barış denetledi. Sonra Barış'ın onayıyla Koç 10 KT'de
+  kılavuza aykırı kalan parçaları düzeltti. 10 KT'nin hepsi `kaynak = denetlenmis`; uyum ölçümünde kullanılmaz.
+- Uyum 3 yeni havuz KT'siyle (`gorev = olcum`) yeniden ölçülür: iki kişi birbirini görmeden etiketler.
+  F1 ≥ 0,80 değilse havuza ön etiket konmaz.
+- 1. ölçüm (KT0048, KT0151, KT0167): F1 **0,73** (54 birim, 99 ve 104 varlık; `ILAC` dışında 0,59). Kapı geçilmedi.
+  Kararlar 17–20 eklendi. 2. ve son ölçüm başka 3 KT ile yapılır (`gorev = olcum2`); iki sonuç da raporlanır.
+  Ölçüm KT'leri denetim payından alındı (40 → 34).
+- Ön etiketleyen model (Claude Opus 5.6) karşılaştırılan modeller arasında yer almaz.
 
-### Açık şema soruları — B'nin pilot karar taslakları (2026-12-21, açılış toplantısında kesinleşecek)
+## Etiket şeması (10 tür, 2026-12-22)
 
-Kaynak: 10 havuz prospektüsünde (KT0001, KT0014, KT0027, KT0040, KT0052, KT0076, KT0123,
-KT0136, KT0147, KT0159; 180 birim) tek etiketleyici pilotu; etiketler yerel, depoya girmiyor.
+`ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`, `YARDIMCI_MADDE`, `TEDAVI` — tanımlar ve sınır kuralları `guidelines/kilavuz.md`.
 
-1. Yardımcı maddeler (sorbitol, gliserol, parabenler…) → `O` (yalnız etkin madde `ETKIN_MADDE`).
-2. Laboratuvar bulguları ("karaciğer enzimlerinde artış") yan etki bağlamında → `YAN_ETKI`; izlem talimatında → `O`.
-3. Kısaltma ve açılımı ("KOAH (kronik tıkayıcı akciğer hastalığı)") → iki ayrı varlık, aynı tür.
-4. Genel organ/alan başlıkları ("Kalp sorunları:") → `O`; somut etki başlıkları → `YAN_ETKI`.
-5. Göndermeler ("bu ilaç", "ilacınız") → `O` (v0 kuralı korunuyor).
-6. Yan etki sıklığı ifadeleri ("10 hastanın 1'inde", "yaygın") → `O`; `SIKLIK_SURE` yalnız kullanım sıklığı/süresi.
+### Şema kararları (Barış, 2026-12-22; B'nin 2026-12-21 taslaklarının yerine)
+
+1. Parantezdeki eş ad ve kısaltma açılımı iki ayrı varlık.
+2. Yardımcı maddeler → yeni tür `YARDIMCI_MADDE`.
+3. İlaç işlevi ve sınıfı ("ağrı kesici", "antibiyotik") → yeni tür `TEDAVI`; tedavi yöntemleri (ameliyat, diyaliz) de buraya.
+4. Laboratuvar bulguları yan etki bağlamında `YAN_ETKI`, izlem talimatında `O`.
+5. Genel sorun başlıkları ("Kalp sorunları:") bağlama göre `HASTALIK` ya da `YAN_ETKI`.
+6. Göndermeler ve yan etki sıklığı ifadeleri → `O`.
+7. Yan yana süre ve sıklık tek `SIKLIK_SURE`; dozun parantezli karşılığı tek `DOZ`; "8 saatte bir tablet" → "8 saatte bir" `SIKLIK_SURE`, "tablet" `FORM`.
+8. "Günde bir tablet" → "günde" `SIKLIK_SURE`, "bir tablet" `DOZ`; "… içeren ilaçlar"da yalnız madde adı; ilaç sınıfının sıfatı dahil; ortak sözcüklü sıralama ("kas ağrısı veya güçsüzlüğü") tek varlık.
+9. Yemeğe göre alma zamanı `SIKLIK_SURE`; ilaç olmayan ürünler `O`; tedavi gerektiren temas durumu `HASTALIK`.
+10. `DOZ` yalnız ilacın miktarı ("tek/çift doz" dahil); kullanıma ait olmayan süre `O`; uygulama yeri `YOL`; `TEDAVI` cümle değil ad.
 
 Ek: hastalık yapıcı organizmalar (Candida, Giardia, H. pylori) → `O`; tanım parantezleri → `O`;
 eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama → `I-TUR`.

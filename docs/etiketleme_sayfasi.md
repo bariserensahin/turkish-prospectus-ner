@@ -16,6 +16,7 @@ Tarayıcı kendiliğinden açılır. Etiketlerken terminal açık kalır; kapatm
 | Komut eki | İşlevi |
 | --- | --- |
 | (yok) | 10 alıştırma KT'si |
+| `--gorev olcum`, `--gorev olcum2` | Uyum ölçümleri, 3'er KT |
 | `--gorev test` | 52 test KT'si (kılavuz v1'den sonra) |
 | `--ozet` | Kaç KT bitti, KT başına kaç dakika |
 | `--kisi A`, `--kisi B` | Sonradan katılanlar; yalnız kendilerine atanan KT'ler gelir |
@@ -23,14 +24,17 @@ Tarayıcı kendiliğinden açılır. Etiketlerken terminal açık kalır; kapatm
 ## Kullanma
 
 1. Soldan KT'yi seç, parçayı baştan sona oku.
-2. Varlığı fareyle seç (tek kelime için tıkla), `1`–`8` ile türünü ver.
+2. Varlığı fareyle seç (tek kelime için tıkla), `1`–`9` ve `0` ile türünü ver.
 3. Değiştirmek için etikete tıkla ve yeni rakama bas; silmek için `Del`.
 4. Seçimin sonunu kaydırmak için `Shift+←/→`, geri almak için `Ctrl+Z`.
 5. Kararsız kaldığın yeri en alttaki nota yaz. KT bitince **Bitti**'ye bas.
 
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| İlaç | Etkin madde | Hastalık | Yan etki | Doz | Sıklık / süre | Yol | Form |
+Seçimin başındaki ve sonundaki noktalama kendiliğinden atılır. Kesik çizgili etiket parantez içeriyor ya da çok
+uzundur; yanlış olduğu anlamına gelmez, bir daha bakılır.
+
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| İlaç | Etkin madde | Hastalık | Yan etki | Doz | Sıklık / süre | Yol | Form | Yardımcı madde | İlaç grubu / yöntem (`TEDAVI`) |
 
 Soluk görünen parçalar etiketlenmez (`skip_units.json`). Süre, 60 saniye hareket olmayınca ve başka sekmeye geçince
 durur.
