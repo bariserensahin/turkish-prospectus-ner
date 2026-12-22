@@ -1,19 +1,19 @@
 {
  "version": "v1",
  "ureten": "B",
- "tarih": "2026-12-21",
- "aciklama": "Test KTlerinde ruhsat tarihi LLM egitim kesiminden sonra olanlar (kirlenme gostergesi). date_ruhsat bos olanlarda date_kt ayri isaretlendi; kesin alan date_ruhsat (license_dates.py yaklasik eslesme).",
+ "tarih": "2026-12-22",
+ "aciklama": "Test KTlerinde LLM egitim kesimi (2024-01-01) ile tarih kiyaslamasi. Kesim sonrasi ruhsat tarihi -> temiz_ruhsat (dokuman model egitiminde olamaz). Ruhsat kesim oncesi/bos ama KT onay tarihi kesim sonrasi -> temiz_sadece_kt_tarihi. Iki tarih de kesim oncesi ya da bilinmiyor -> supheli (kirlenme acisindan riskli). date_ruhsat license_dates.py ile yaklasik eslesme; kesin alan KT onay tarihidir.",
  "kesim_tarihi": "2024-01-01",
  "kesim_notu": "Kesim tarihi secilen LLMlere gore degisebilir (GPT-4o sinifi ~2023, Turkish-Gemma-9b/Trendyol-8B daha yeni olabilir); C son modeli secince esigi guncellemeli.",
  "test_sayisi": 52,
  "date_ruhsat_dolu": 30,
- "supheli": [
+ "temiz_ruhsat": [
   "KT0097",
   "KT0109",
   "KT0157",
   "KT0160"
  ],
- "supheli_sadece_kt_tarihi": [
+ "temiz_sadece_kt_tarihi": [
   "KT0007",
   "KT0016",
   "KT0021",
@@ -44,6 +44,27 @@
   "KT0154",
   "KT0164"
  ],
+ "supheli": [
+  "KT0003",
+  "KT0008",
+  "KT0010",
+  "KT0019",
+  "KT0022",
+  "KT0028",
+  "KT0051",
+  "KT0055",
+  "KT0059",
+  "KT0068",
+  "KT0075",
+  "KT0085",
+  "KT0111",
+  "KT0135",
+  "KT0140",
+  "KT0142",
+  "KT0156",
+  "KT0162",
+  "KT0165"
+ ],
  "kayitlar": [
   {
    "kt_id": "KT0003",
@@ -51,8 +72,8 @@
    "atc1": "A",
    "date_ruhsat": "2000-10-12",
    "date_kt": "17/01/2018",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0007",
@@ -60,8 +81,8 @@
    "atc1": "A",
    "date_ruhsat": "2011-06-06",
    "date_kt": "30/07/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0008",
@@ -69,8 +90,8 @@
    "atc1": "A",
    "date_ruhsat": "2016-09-09",
    "date_kt": "23/05/2022",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0010",
@@ -78,8 +99,8 @@
    "atc1": "A",
    "date_ruhsat": "",
    "date_kt": "03/05/2023",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0016",
@@ -87,8 +108,8 @@
    "atc1": "B",
    "date_ruhsat": "",
    "date_kt": "05/12/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0019",
@@ -96,8 +117,8 @@
    "atc1": "B",
    "date_ruhsat": "2022-11-28",
    "date_kt": "28/11/2022",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0021",
@@ -105,8 +126,8 @@
    "atc1": "B",
    "date_ruhsat": "",
    "date_kt": "20/09/2025",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0022",
@@ -114,8 +135,8 @@
    "atc1": "B",
    "date_ruhsat": "1993-10-07",
    "date_kt": "07/04/2020",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0028",
@@ -123,8 +144,8 @@
    "atc1": "C",
    "date_ruhsat": "",
    "date_kt": "30/09/2022",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0033",
@@ -132,8 +153,8 @@
    "atc1": "C",
    "date_ruhsat": "",
    "date_kt": "25/08/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0035",
@@ -141,8 +162,8 @@
    "atc1": "C",
    "date_ruhsat": "",
    "date_kt": "10/12/2025",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0039",
@@ -150,8 +171,8 @@
    "atc1": "D",
    "date_ruhsat": "",
    "date_kt": "22/08/2024",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0042",
@@ -159,8 +180,8 @@
    "atc1": "D",
    "date_ruhsat": "",
    "date_kt": "14/02/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0046",
@@ -168,8 +189,8 @@
    "atc1": "D",
    "date_ruhsat": "2019-09-10",
    "date_kt": "06/03/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0050",
@@ -177,8 +198,8 @@
    "atc1": "D",
    "date_ruhsat": "2008-09-25",
    "date_kt": "17/12/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0051",
@@ -186,8 +207,8 @@
    "atc1": "G",
    "date_ruhsat": "2000-08-11",
    "date_kt": "30/01/2015",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0055",
@@ -195,8 +216,8 @@
    "atc1": "G",
    "date_ruhsat": "2006-05-24",
    "date_kt": "15/02/2012",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0059",
@@ -204,8 +225,8 @@
    "atc1": "G",
    "date_ruhsat": "2016-06-06",
    "date_kt": "06/06/2016",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0068",
@@ -213,8 +234,8 @@
    "atc1": "H",
    "date_ruhsat": "2021-12-25",
    "date_kt": "25/12/2021",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0069",
@@ -222,8 +243,8 @@
    "atc1": "H",
    "date_ruhsat": "2018-07-09",
    "date_kt": "26/02/2024",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0071",
@@ -231,8 +252,8 @@
    "atc1": "H",
    "date_ruhsat": "2010-01-28",
    "date_kt": "04/07/2025",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0075",
@@ -240,8 +261,8 @@
    "atc1": "J",
    "date_ruhsat": "",
    "date_kt": "19/08/2019",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0078",
@@ -249,8 +270,8 @@
    "atc1": "J",
    "date_ruhsat": "1996-09-10",
    "date_kt": "06/11/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0085",
@@ -258,8 +279,8 @@
    "atc1": "J",
    "date_ruhsat": "1980-09-22",
    "date_kt": "25/04/2015",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0086",
@@ -267,8 +288,8 @@
    "atc1": "J",
    "date_ruhsat": "",
    "date_kt": "27/09/2024",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0087",
@@ -276,8 +297,8 @@
    "atc1": "L",
    "date_ruhsat": "2013-07-29",
    "date_kt": "07/05/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0088",
@@ -285,8 +306,8 @@
    "atc1": "L",
    "date_ruhsat": "2005-07-20",
    "date_kt": "27/01/2025",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0097",
@@ -294,8 +315,8 @@
    "atc1": "L",
    "date_ruhsat": "2026-07-31",
    "date_kt": "26/11/2026",
-   "supheli_ruhsat": true,
-   "supheli_kt": true
+   "temiz_ruhsat": true,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0098",
@@ -303,8 +324,8 @@
    "atc1": "L",
    "date_ruhsat": "",
    "date_kt": "25/03/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0103",
@@ -312,8 +333,8 @@
    "atc1": "M",
    "date_ruhsat": "2021-06-18",
    "date_kt": "05/04/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0106",
@@ -321,8 +342,8 @@
    "atc1": "M",
    "date_ruhsat": "",
    "date_kt": "02/10/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0107",
@@ -330,8 +351,8 @@
    "atc1": "M",
    "date_ruhsat": "",
    "date_kt": "30/11/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0109",
@@ -339,8 +360,8 @@
    "atc1": "M",
    "date_ruhsat": "2026-03-31",
    "date_kt": "09/04/2026",
-   "supheli_ruhsat": true,
-   "supheli_kt": true
+   "temiz_ruhsat": true,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0111",
@@ -348,8 +369,8 @@
    "atc1": "N",
    "date_ruhsat": "2002-05-07",
    "date_kt": "02/07/2019",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0114",
@@ -357,8 +378,8 @@
    "atc1": "N",
    "date_ruhsat": "",
    "date_kt": "02/11/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0116",
@@ -366,8 +387,8 @@
    "atc1": "N",
    "date_ruhsat": "",
    "date_kt": "06/05/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0119",
@@ -375,8 +396,8 @@
    "atc1": "N",
    "date_ruhsat": "2016-04-20",
    "date_kt": "05/08/2024",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0125",
@@ -384,8 +405,8 @@
    "atc1": "P",
    "date_ruhsat": "",
    "date_kt": "09/03/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0132",
@@ -393,8 +414,8 @@
    "atc1": "P",
    "date_ruhsat": "",
    "date_kt": "23/02/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0134",
@@ -402,8 +423,8 @@
    "atc1": "P",
    "date_ruhsat": "",
    "date_kt": "15/03/2024",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0135",
@@ -411,8 +432,8 @@
    "atc1": "R",
    "date_ruhsat": "",
    "date_kt": "14/10/2020",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0140",
@@ -420,8 +441,8 @@
    "atc1": "R",
    "date_ruhsat": "1994-02-02",
    "date_kt": "20/02/2015",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0142",
@@ -429,8 +450,8 @@
    "atc1": "R",
    "date_ruhsat": "",
    "date_kt": "10/01/2018",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0144",
@@ -438,8 +459,8 @@
    "atc1": "R",
    "date_ruhsat": "",
    "date_kt": "09/12/2026",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0150",
@@ -447,8 +468,8 @@
    "atc1": "S",
    "date_ruhsat": "",
    "date_kt": "28/02/2025",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0154",
@@ -456,8 +477,8 @@
    "atc1": "S",
    "date_ruhsat": "1989-02-03",
    "date_kt": "18/10/2024",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0156",
@@ -465,8 +486,8 @@
    "atc1": "S",
    "date_ruhsat": "2017-10-12",
    "date_kt": "11/06/2021",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0157",
@@ -474,8 +495,8 @@
    "atc1": "S",
    "date_ruhsat": "2025-12-23",
    "date_kt": "23/12/2025",
-   "supheli_ruhsat": true,
-   "supheli_kt": true
+   "temiz_ruhsat": true,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0160",
@@ -483,8 +504,8 @@
    "atc1": "V",
    "date_ruhsat": "2026-09-03",
    "date_kt": "03/09/2026",
-   "supheli_ruhsat": true,
-   "supheli_kt": true
+   "temiz_ruhsat": true,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0162",
@@ -492,8 +513,8 @@
    "atc1": "V",
    "date_ruhsat": "2018-04-27",
    "date_kt": "28/12/2018",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   },
   {
    "kt_id": "KT0164",
@@ -501,8 +522,8 @@
    "atc1": "V",
    "date_ruhsat": "2016-06-21",
    "date_kt": "24/02/2025",
-   "supheli_ruhsat": false,
-   "supheli_kt": true
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": true
   },
   {
    "kt_id": "KT0165",
@@ -510,8 +531,8 @@
    "atc1": "V",
    "date_ruhsat": "1997-05-07",
    "date_kt": "04/04/2014",
-   "supheli_ruhsat": false,
-   "supheli_kt": false
+   "temiz_ruhsat": false,
+   "temiz_kt_tarihi": false
   }
  ]
 }
