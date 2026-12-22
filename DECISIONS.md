@@ -17,6 +17,15 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 - **Tokenizasyon:** Boşluk + noktalama; kesme işaretli ek ayrı token (`PLUS'ı` → `PLUS` `'ı`) ve her zaman `O`.
 - **Depoya girmeyen:** PDF'ler, çıkarılan metin, `corpus.jsonl`, TLNER kopyası. TİTCK metinlerinin yeniden dağıtım koşulu doğrulanana kadar depoda yalnız kimlik listeleri ve betikler tutulur. Herkes veriyi `python run_data_pipeline.py` ile kendi bilgisayarında üretir.
 
+## Alıştırma uyumu ve ön etiket (2026-12-22)
+
+- Barış ve Koç (Claude Opus 5.6) 4 alıştırma KT'sini (KT0006, KT0023, KT0038, KT0047) birbirinden habersiz etiketledi:
+  katı span F1 **0,56** (72 birim, 113 ve 135 varlık). Hedef 0,80 idi. Sınır ve eksik etiketler farkın çoğu;
+  bazı kurallar etiketlemeden sonra yazıldı.
+- Kalan 6 alıştırma KT'sini Barış'ın isteğiyle Koç ön etiketledi, Barış denetliyor (`kaynak = denetlenmis`).
+  Bu 6 KT uyum ölçümünde kullanılmaz.
+- Ön etiketleyen model (Claude Opus 5.6) karşılaştırılan modeller arasında yer almaz.
+
 ## Etiket şeması (10 tür, 2026-12-22)
 
 `ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`, `YARDIMCI_MADDE`, `TEDAVI` — tanımlar ve sınır kuralları `guidelines/kilavuz.md`.

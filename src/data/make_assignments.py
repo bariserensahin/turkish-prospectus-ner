@@ -5,7 +5,7 @@ Girdi : data/annotation/assignments_v1.csv (üç kişilik ilk atama), data/split
 Çıktı : data/annotation/assignments.csv, data/annotation/alistirma_v1.txt
 
 Görevler:
-  alistirma     10 havuz KT'si; elle. Her yeni etiketleyici önce bunları yapar.
+  alistirma     10 havuz KT'si; 4'ü elle, 6'sı ön etiket + insan denetimi (ON_ETIKETLI). Her yeni etiketleyici önce bunları yapar.
   test          52 test KT'si; elle. 29'unun ikinci etiketleyicisi var (A ve B katılınca).
   havuz_denetim 40 havuz KT'si; ön etiket + insan denetimi.
   havuz_model   63 havuz KT'si; yalnız ön etiket, ana deneylere girmez.
@@ -26,6 +26,8 @@ SEED = 13
 N_PRACTICE, N_REVIEW = 10, 40
 GUIDELINE_KTS = {"KT0001", "KT0014", "KT0027", "KT0040", "KT0052", "KT0076", "KT0123", "KT0136", "KT0147", "KT0159"}
 KAYNAK = {"alistirma": "elle", "test": "elle", "havuz_denetim": "denetlenmis", "havuz_model": "model"}
+# 2026-12-22: Barış'ın isteğiyle bu alıştırma KT'lerini Koç ön etiketledi, Barış denetliyor.
+ON_ETIKETLI = {"KT0073", "KT0083", "KT0092", "KT0108", "KT0120", "KT0155"}
 COLS = ["kt_id", "ilac", "atc1", "bolum", "gorev", "kaynak", "etiketleyici1", "etiketleyici2", "hakem"]
 
 
@@ -75,7 +77,7 @@ def build(v1: list[dict], drugs: dict[str, dict], split: dict, pilot: set[str]) 
                  else "havuz_denetim" if k in review else "havuz_model")
         e2, h = second.get(k, ("", ""))
         rows.append({"kt_id": k, "ilac": drugs[k]["ilac"], "atc1": atc[k], "bolum": "pool" if k in pool else "test",
-                     "gorev": gorev, "kaynak": KAYNAK[gorev],
+                     "gorev": gorev, "kaynak": "denetlenmis" if k in ON_ETIKETLI else KAYNAK[gorev],
                      "etiketleyici1": "" if gorev == "havuz_model" else "C", "etiketleyici2": e2, "hakem": h})
     return rows
 
