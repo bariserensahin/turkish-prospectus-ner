@@ -1,7 +1,8 @@
 # TrProspNER · Türkçe ilaç prospektüslerinde az veriyle NER
 
 Proje raporu ve kişi bazında aşama planları: [docs/proje_raporu.md](docs/proje_raporu.md)  
-Etiketleme süreci ve sıralı branch/PR planı: [docs/etiketleme_plani.md](docs/etiketleme_plani.md)
+**Güncel sıra ve görevler:** [docs/pr_plani.md](docs/pr_plani.md)  
+Etiketleme kuralları ve yöntemi: [docs/etiketleme_plani.md](docs/etiketleme_plani.md)
 
 TİTCK onaylı Türkçe ilaç kullanma talimatlarından (prospektüs) BIO formatında etiketli bir NER veri seti ve
 az veriyle (few-shot) varlık tanıma benchmark'ı. Aynı protokol hukuk alanında hazır [TLNER](https://huggingface.co/datasets/incidelen/TLNER)
