@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiketleme</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfbf9;--fg:#1d2328;--mut:#5f6b73;--line:#d9dedd;--panel:#f1f3f1;--acc:#0b6b5d;--sel:#ffe08a;--err:#a8261c;
+--ILAC:#1f5fbf;--ETKIN_MADDE:#7a3fb0;--HASTALIK:#b3401f;--YAN_ETKI:#b01e62;--DOZ:#2b7a2f;--SIKLIK_SURE:#8a6100;--YOL:#0d7285;--FORM:#59636b}
+@media(prefers-color-scheme:dark){:root{--bg:#15191b;--fg:#e4e8e6;--mut:#9aa6ab;--line:#30383b;--panel:#1d2325;--acc:#5cc7b4;--sel:#6b5410;--err:#ff9a8d;
+--ILAC:#86b4ff;--ETKIN_MADDE:#cda0f5;--HASTALIK:#ff9f7d;--YAN_ETKI:#ff8fbd;--DOZ:#8bd58f;--SIKLIK_SURE:#e6bd55;--YOL:#6fd0e3;--FORM:#b7c1c7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:250px minmax(0,1fr);height:100vh}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:16px 10px}
+nav h1{font-size:15px;margin:0 8px 2px}nav p{margin:0 8px 12px;color:var(--mut);font-size:13px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:6px;font-size:14px}
+nav button small{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button:hover{background:var(--line)}nav button[aria-current=true]{background:var(--bg);box-shadow:inset 3px 0 var(--acc)}
+main{display:flex;flex-direction:column;min-width:0;height:100vh}
+header{border-bottom:1px solid var(--line);padding:10px 24px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+header h2{font-size:17px;margin:0;flex:1 1 260px}
+#info{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+#info.err{color:var(--err);font-weight:600}
+#done{border:1px solid var(--acc);background:none;color:var(--acc);border-radius:6px;padding:5px 12px;font-weight:600}
+#done.on{background:var(--acc);color:var(--bg)}
+#bar{padding:8px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+#bar button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 9px;font-size:13px;color:var(--c,var(--fg));font-weight:600}
+#bar button kbd{font:600 12px Consolas,monospace;color:var(--mut);margin-right:5px}
+#bar button:disabled{opacity:.45;cursor:default}
+#doc{overflow:auto;flex:1;padding:8px 24px 120px}
+#doc>div{max-width:80ch}
+h3{font-size:13px;color:var(--mut);font-weight:600;margin:26px 0 6px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.unit{display:grid;grid-template-columns:28px minmax(0,1fr);padding:7px 0;font-size:18px;line-height:2.05}
+.unit>span{color:var(--mut);font-size:12px;user-select:none;font-variant-numeric:tabular-nums}
+.toks{user-select:none;cursor:text;overflow-wrap:anywhere}
+.t{padding:3px 0;border-radius:3px}.t.s{background:var(--sel)}
+.ent{position:relative;border-bottom:3px solid var(--c);padding-bottom:1px}
+.ent::after{content:attr(data-n);font:700 10px/1 "Segoe UI",sans-serif;color:var(--c);position:absolute;left:0;top:-8px;white-space:nowrap;pointer-events:none}
+.skip{opacity:.5}.skip .toks{cursor:default}
+#note{max-width:80ch;margin-top:28px}#note label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+#note textarea{width:100%;min-height:80px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:15px}
+#help{color:var(--mut);font-size:13px;padding:6px 24px;border-top:1px solid var(--line)}
+kbd{font-family:Consolas,monospace}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{max-height:24vh;border-right:0}main{height:76vh}}
+</style>
+</head>
+<body>
+<nav aria-label="Prospektüsler"><h1 id="title">Etiketleme</h1><p id="prog"></p><div id="list"></div></nav>
+<main>
+<header><h2 id="name">Soldan bir prospektüs seç</h2><span id="info" role="status"></span><button id="done" hidden>Bitti</button></header>
+<div id="bar" role="toolbar" aria-label="Etiketler"></div>
+<div id="doc"></div>
+<div id="help">Fareyle seç, <kbd>1</kbd>–<kbd>8</kbd> ile tür ver · etikete tıklayıp türünü değiştir · <kbd>Del</kbd> sil · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seçimin sonunu kaydır · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Esc</kbd> vazgeç</div>
+</main>
+<script>
+"use strict";
+const NAMES={ILAC:"İlaç",ETKIN_MADDE:"Etkin madde",HASTALIK:"Hastalık",YAN_ETKI:"Yan etki",DOZ:"Doz",SIKLIK_SURE:"Sıklık / süre",YOL:"Yol",FORM:"Form"};
+const SECT=["Giriş","1 · Nedir ve ne için kullanılır","2 · Kullanmadan önce dikkat edilmesi gerekenler","3 · Nasıl kullanılır","4 · Olası yan etkiler","5 · Saklanması"];
+const IDLE=60000; // bu kadar süre hareket yoksa sayaç durur
+const $=id=>document.getElementById(id);
+let types=[],kts=[],D=null,sel=null,drag=null,undo=[],last=Date.now(),tick=Date.now(),dirty=false,saving=null,timer=0,failed=false;
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+  const j=await r.json(); if(!r.ok)throw new Error(j.hata||r.status); return j;
+}
+const mins=s=>Math.floor(s/60)+" dk "+String(Math.floor(s%60)).padStart(2,"0")+" sn";
+function info(){
+  if(!D||failed)return; const n=D.birimler.reduce((a,u)=>a+u.spans.length,0);
+  $("info").className=""; $("info").textContent=`${n} etiket · ${mins(D.saniye)}${Date.now()-last>IDLE?" (durdu)":""} · ${dirty||saving?"kaydediliyor…":"kaydedildi"}`;
+}
+function fail(e){failed=true;$("info").className="err";$("info").textContent="KAYDEDİLMEDİ: "+(e.message==="Failed to fetch"?"program kapalı. Terminalde yeniden başlat; bu sekmeyi kapatma.":e.message);}
+function list(){
+  $("prog").textContent=`${kts.filter(k=>k.durum==="bitti").length} / ${kts.length} bitti`;
+  $("list").replaceChildren(...kts.map(k=>{
+    const b=document.createElement("button"),s=document.createElement("small");
+    b.textContent=`${k.durum==="bitti"?"✓":k.durum==="suruyor"?"◐":"○"} ${k.kt}`; s.textContent=k.ilac; s.title=k.ilac; b.append(s);
+    b.setAttribute("aria-current",!!D&&D.kt===k.kt); b.onclick=()=>open(k.kt); return b;}));
+}
+async function open(kt){
+  try{ if(D&&!await flush())return; const d=await api("/api/kt/"+kt); D=d; }catch(e){return fail(e);}
+  sel=null;undo=[];failed=false;last=tick=Date.now(); $("name").textContent=`${D.kt} · ${D.ilac}`; $("done").hidden=false;
+  const box=document.createElement("div"); let sec=null;
+  D.birimler.forEach((u,i)=>{
+    if(u.bolum!==sec){sec=u.bolum;const h=document.createElement("h3");h.textContent=SECT[sec]||"Bölüm "+sec;box.append(h);}
+    const r=document.createElement("div");r.className="unit"+(u.atla?" skip":"");r.dataset.u=i;
+    const n=document.createElement("span");n.textContent=i+1;const t=document.createElement("div");t.className="toks";if(u.atla)t.title="Bu parça etiketlenmez";
+    r.append(n,t);box.append(r);
+  });
+  const nb=document.createElement("div");nb.id="note";const l=document.createElement("label");l.htmlFor="nt";l.textContent="Kararsız kaldığın yerler (isteğe bağlı)";
+  const ta=document.createElement("textarea");ta.id="nt";ta.value=D.not;ta.oninput=()=>{D.not=ta.value;touch();change(600);};nb.append(l,ta);box.append(nb);
+  $("doc").replaceChildren(box);$("doc").scrollTop=0; D.birimler.forEach((_,i)=>draw(i)); state();list();info();
+}
+function draw(i){
+  const u=D.birimler[i],el=$("doc").querySelector(`[data-u="${i}"] .toks`),at={};u.spans.forEach(s=>at[s[0]]=s);el.replaceChildren();
+  const tok=(k,end)=>{const t=document.createElement("span");t.className="t"+(sel&&sel.u===i&&k>=sel.s&&k<sel.e?" s":"");t.dataset.k=k;t.textContent=u.tokens[k]+(end||k===u.tokens.length-1?"":" ");return t;};
+  for(let k=0;k<u.tokens.length;){
+    const s=at[k]; if(!s){el.append(tok(k++));continue;}
+    const w=document.createElement("span");w.className="ent";w.style.setProperty("--c",`var(--${s[2]})`);w.dataset.n=NAMES[s[2]];
+    while(k<s[1]){w.append(tok(k,k===s[1]-1));k++;} el.append(w," ");
+  }
+}
+function state(){
+  const f=D&&D.durum==="bitti";$("done").textContent=f?"✓ Bitti (geri aç)":"Bitti";$("done").className=f?"on":"";
+  [...$("bar").children].forEach((b,i)=>b.disabled=!sel||(i===types.length&&!sel.old));
+}
+function pick(s){const p=sel;sel=s;if(p)draw(p.u);if(sel&&(!p||p.u!==sel.u))draw(sel.u);state();}
+function touch(){last=Date.now();}
+function edit(u,spans){
+  undo.push([u,JSON.stringify(D.birimler[u].spans)]);D.birimler[u].spans=spans.sort((a,b)=>a[0]-b[0]);
+  if(D.durum==="yeni")D.durum="suruyor"; pick(null);draw(u);change(0);
+}
+function label(t){
+  if(!sel)return;const {u,s,e,old}=sel;
+  edit(u,D.birimler[u].spans.filter(x=>x!==old&&(x[1]<=s||x[0]>=e)).concat([[s,e,t]]));
+}
+function remove(){if(sel&&sel.old)edit(sel.u,D.birimler[sel.u].spans.filter(x=>x!==sel.old));}
+function change(ms){dirty=true;info();clearTimeout(timer);timer=setTimeout(flush,ms);}
+async function flush(){
+  clearTimeout(timer); if(saving)await saving; if(!dirty)return true; const d=D;dirty=false;
+  saving=(async()=>{try{
+    const r=await api("/api/kt/"+d.kt,{spans:d.birimler.map(u=>u.spans),durum:d.durum,saniye:Math.round(d.saniye),not:d.not,surum:d.surum});
+    d.surum=r.surum;failed=false;const k=kts.find(k=>k.kt===d.kt);k.durum=d.durum;k.saniye=d.saniye;list();return true;
+  }catch(e){dirty=true;fail(e);timer=setTimeout(flush,3000);return false;}})();
+  const ok=await saving;saving=null;info();return ok;
+}
+const hit=ev=>{const t=ev.target.closest&&ev.target.closest(".t");if(!t)return null;const u=+t.closest(".unit").dataset.u;return D.birimler[u].atla?null:{u,k:+t.dataset.k};};
+$("doc").addEventListener("mousedown",ev=>{
+  if(ev.button||!D||ev.target.closest("#note"))return;touch();if(document.activeElement.id==="nt")document.activeElement.blur();
+  const h=hit(ev);if(!h){pick(null);return;}ev.preventDefault();drag={...h,moved:false};pick({u:h.u,s:h.k,e:h.k+1});});
+$("doc").addEventListener("mouseover",ev=>{if(!drag)return;const h=hit(ev);if(!h||h.u!==drag.u)return;if(h.k!==drag.k)drag.moved=true;
+  pick({u:h.u,s:Math.min(h.k,drag.k),e:Math.max(h.k,drag.k)+1});});
+addEventListener("mouseup",()=>{if(!drag)return;const d=drag;drag=null;
+  if(!d.moved){const old=D.birimler[d.u].spans.find(x=>x[0]<=d.k&&d.k<x[1]);if(old)pick({u:d.u,s:old[0],e:old[1],old});}});
+addEventListener("keydown",ev=>{
+  touch();if(!D||ev.target.id==="nt")return;
+  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"){ev.preventDefault();const p=undo.pop();if(p){D.birimler[p[0]].spans=JSON.parse(p[1]);pick(null);draw(p[0]);change(0);}return;}
+  if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
+  const m=/^(?:Digit|Numpad)([1-8])$/.exec(ev.code);
+  if(m&&!ev.shiftKey&&sel){ev.preventDefault();label(types[m[1]-1]);}
+  else if((ev.key==="Delete"||ev.key==="Backspace")&&sel){ev.preventDefault();remove();}
+  else if(ev.key==="Escape")pick(null);
+  else if(ev.shiftKey&&sel&&(ev.key==="ArrowRight"||ev.key==="ArrowLeft")){ev.preventDefault();
+    const e=sel.e+(ev.key==="ArrowRight"?1:-1);if(e>sel.s&&e<=D.birimler[sel.u].tokens.length)pick({...sel,e});}
+});
+["mousemove","wheel"].forEach(n=>addEventListener(n,touch,{passive:true}));
+$("done").onclick=()=>{D.durum=D.durum==="bitti"?"suruyor":"bitti";state();change(0);};
+setInterval(()=>{const now=Date.now(),dt=Math.min(now-tick,2000);tick=now;
+  if(D&&D.durum!=="bitti"&&!document.hidden&&now-last<IDLE){D.saniye+=dt/1000;if(D.durum==="suruyor"&&Math.floor(D.saniye/30)!==Math.floor((D.saniye-dt/1000)/30))change(0);}info();},1000);
+addEventListener("beforeunload",ev=>{if(dirty||saving)ev.preventDefault();});
+(async()=>{try{const r=await api("/api/liste");types=r.turler;kts=r.kts;$("title").textContent=document.title="Etiketleme · "+r.baslik;
+  types.forEach((t,i)=>{const b=document.createElement("button"),k=document.createElement("kbd");k.textContent=i+1;b.append(k,NAMES[t]);b.style.setProperty("--c",`var(--${t})`);b.onclick=()=>label(t);$("bar").append(b);});
+  const x=document.createElement("button"),k=document.createElement("kbd");k.textContent="Del";x.append(k,"Sil");x.onclick=remove;$("bar").append(x);state();list();
+}catch(e){fail(e);}})();
+</script>
+</body>
+</html>
