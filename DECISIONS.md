@@ -80,8 +80,6 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 
 - **Görev devri (2026-12-22):** INCEpTION yönetimi, ön etiket betiği, K alt kümeleri, yayın, TİTCK yazışması ve makalenin veri seti bölümü A'dan B'ye geçti; B hem manager hem curator. A pilotta ikinci etiketleyici, ana etiketlemede kendi payı ve B–C hakemliğiyle devam eder (pilotta A yapamazsa C). Pilotun iki kopyası aynı kişiye verilmez: uyum ölçümü iki bağımsız etiketleyici ister.
 
-- **Yeni çalışma düzeni (2026-12-22, C):** A ve B şu an çalışamıyor; işi Barış ve yapay zekâ asistanı Koç (Claude) yürütüyor, A ve B KT aşamasına sonradan katılacak. Test seti yalnız insan eliyle etiketlenir. Koç yalnız havuza ön etiket koyar; KT başına kaynak (`elle`, `denetlenmis`, `model`) tutulur, ana deneyler `model` KT'lerini kullanmaz. Sıra: `docs/pr_plani.md`.
-
 ## Açık sorular
 
 - [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (B; 2026-12-22'de A'dan devralındı) — araştırma yapıldı, yazılı teyit bekleniyor (aşağıya bak)
@@ -95,3 +93,7 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 - ÜTS lisans sözleşmesi içeriğin izinsiz kopyalanmasını yasaklıyor → kurumun tutumu kısıtlayıcı.
 - KT metni MAH (ruhsat sahibi) tarafından yazılır; kamuya açık olması yasal zorunluluk ama telif durumu gri.
 - **Karar:** Yazılı teyit gelene kadar varsayılan yayın biçimi (b): yalnız etiketler + URL + metni indirip hizalayan betik. Tam metinli biçim (a) yalnız yazılı onayla. Ayrıntı ve CİMER soru taslağı: `docs/yayin_secenekleri.md`.
+
+## Çalışma düzeni (2026-12-22)
+
+- **Yeni çalışma düzeni (2026-12-22, C):** A ve B şu an çalışamıyor; işi Barış ve yapay zekâ asistanı Koç (Claude) yürütüyor, A ve B KT aşamasına sonradan katılacak. Test seti yalnız insan eliyle etiketlenir. Koç yalnız havuza ön etiket koyar; KT başına kaynak (`elle`, `denetlenmis`, `model`) tutulur, ana deneyler `model` KT'lerini kullanmaz. Sıra: `docs/pr_plani.md`.
