@@ -17,21 +17,18 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 - **Tokenizasyon:** Boşluk + noktalama; kesme işaretli ek ayrı token (`PLUS'ı` → `PLUS` `'ı`) ve her zaman `O`.
 - **Depoya girmeyen:** PDF'ler, çıkarılan metin, `corpus.jsonl`, TLNER kopyası. TİTCK metinlerinin yeniden dağıtım koşulu doğrulanana kadar depoda yalnız kimlik listeleri ve betikler tutulur. Herkes veriyi `python run_data_pipeline.py` ile kendi bilgisayarında üretir.
 
-## Etiket şeması (taslak, pilotla kesinleşir)
+## Etiket şeması (10 tür, 2026-12-22)
 
-`ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM` — tanımlar ve sınır kuralları `guidelines/kilavuz.md`.
+`ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`, `YARDIMCI_MADDE`, `TEDAVI` — tanımlar ve sınır kuralları `guidelines/kilavuz.md`.
 
-### Açık şema soruları — B'nin pilot karar taslakları (2026-12-21, açılış toplantısında kesinleşecek)
+### Şema kararları (Barış, 2026-12-22; B'nin 2026-12-21 taslaklarının yerine)
 
-Kaynak: 10 havuz prospektüsünde (KT0001, KT0014, KT0027, KT0040, KT0052, KT0076, KT0123,
-KT0136, KT0147, KT0159; 180 birim) tek etiketleyici pilotu; etiketler yerel, depoya girmiyor.
-
-1. Yardımcı maddeler (sorbitol, gliserol, parabenler…) → `O` (yalnız etkin madde `ETKIN_MADDE`).
-2. Laboratuvar bulguları ("karaciğer enzimlerinde artış") yan etki bağlamında → `YAN_ETKI`; izlem talimatında → `O`.
-3. Kısaltma ve açılımı ("KOAH (kronik tıkayıcı akciğer hastalığı)") → iki ayrı varlık, aynı tür.
-4. Genel organ/alan başlıkları ("Kalp sorunları:") → `O`; somut etki başlıkları → `YAN_ETKI`.
-5. Göndermeler ("bu ilaç", "ilacınız") → `O` (v0 kuralı korunuyor).
-6. Yan etki sıklığı ifadeleri ("10 hastanın 1'inde", "yaygın") → `O`; `SIKLIK_SURE` yalnız kullanım sıklığı/süresi.
+1. Parantezdeki eş ad ve kısaltma açılımı iki ayrı varlık.
+2. Yardımcı maddeler → yeni tür `YARDIMCI_MADDE`.
+3. İlaç işlevi ve sınıfı ("ağrı kesici", "antibiyotik") → yeni tür `TEDAVI`; tedavi yöntemleri (ameliyat, diyaliz) de buraya.
+4. Laboratuvar bulguları yan etki bağlamında `YAN_ETKI`, izlem talimatında `O`.
+5. Genel sorun başlıkları ("Kalp sorunları:") bağlama göre `HASTALIK` ya da `YAN_ETKI`.
+6. Göndermeler ve yan etki sıklığı ifadeleri → `O`.
 
 Ek: hastalık yapıcı organizmalar (Candida, Giardia, H. pylori) → `O`; tanım parantezleri → `O`;
 eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama → `I-TUR`.

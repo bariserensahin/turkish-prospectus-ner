@@ -1,10 +1,12 @@
-# Etiketleme kılavuzu · v0.1
+# Etiketleme kılavuzu · v0.2
 
-Sahibi: Kişi B. Pilot etiketlemeden sonra v1 olur. Her değişiklik en alttaki sürüm geçmişine yazılır.
+10 alıştırma KT'sinden sonra v1 olur. Her değişiklik en alttaki sürüm geçmişine yazılır.
 
 v0.1: 10 havuz prospektüsünün (ATC başına birer tane: KT0001, KT0014, KT0027, KT0040, KT0052,
 KT0076, KT0123, KT0136, KT0147, KT0159 — 180 birim) tek etiketleyici pilotu. Açık şema
-sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantısında kesinleşecek.
+sorularına karar taslağı ve gerçek örnekler eklendi.
+
+v0.2: şema soruları karara bağlandı; `YARDIMCI_MADDE` ve `TEDAVI` türleri eklendi (toplam 10 tür).
 
 ## Genel kurallar
 
@@ -26,7 +28,8 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
 8. Sıklık kelimeleri ("yaygın", "seyrek", "çok seyrek", "çok yaygın") etiketlenmez.
 9. **Göndermeler** ("bu ilaç", "ilacınız", "bu ürün") `ILAC` değildir → `O`.
 10. **İlaç sınıfları ve grupları** ("antibiyotikler", "diüretikler", "beta blokör ilaçlar",
-    "florokinolon grubu") etkin madde ya da ilaç adı değildir → `O`.
+    "florokinolon grubu") ve ilaç işlevleri ("ağrı kesici", "idrar söktürücü") → `TEDAVI`.
+    İçlerindeki hastalık ya da belirti adı ("ağrı kesici"deki "ağrı") ayrıca etiketlenmez.
 11. **Hastalık yapıcı organizmalar** ("Candida albicans", "Giardia lamblia",
     "helicobacter pylori", "mantar türü") varlık türü değildir → `O`.
     Hastalığın kendisi ("giardiyaz", "enfeksiyonları") etiketlenir.
@@ -39,13 +42,15 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
 | Tür | Tanım | Etiketlenmez |
 | --- | --- | --- |
 | `ILAC` | Ticari ürün adı (güç ve form hariç) | "bu ilaç", "ilacınız", firma/kurum adları |
-| `ETKIN_MADDE` | Etkin (etken) madde adı; metinde geçen **herhangi bir ilacın** etkin maddesi ("varfarin", "heparin", "furosemid" gibi etkileşim metinlerindeki isimler dahil) | yardımcı maddeler (gliserol, mannitol, parabenler…), ilaç sınıfları, organizmalar |
-| `HASTALIK` | Tedavi edilen ya da dikkat gerektiren hastalık, durum, belirti; gebelik, böbrek yetmezliği gibi durumlar | ilaca bağlı istenmeyen etki (→ `YAN_ETKI`), organizmalar, tıbbi yöntem/teknik adları |
+| `ETKIN_MADDE` | Etkin (etken) madde adı; metinde geçen **herhangi bir ilacın** etkin maddesi ("varfarin", "heparin", "furosemid" gibi etkileşim metinlerindeki isimler dahil) | yardımcı maddeler (→ `YARDIMCI_MADDE`), ilaç sınıfları (→ `TEDAVI`), organizmalar |
+| `HASTALIK` | Tedavi edilen ya da dikkat gerektiren hastalık, durum, belirti; gebelik, böbrek yetmezliği gibi durumlar | ilaca bağlı istenmeyen etki (→ `YAN_ETKI`), organizmalar, tedavi yöntemleri (→ `TEDAVI`), tanı yöntemleri |
 | `YAN_ETKI` | İlaca bağlı istenmeyen etki; bölümler 2–4'te "görülebilir", "olabilir" ile anılan bulgular; laboratuvar değeri değişiklikleri ("karaciğer enzimlerinde artış") | tedavi edilen durum (→ `HASTALIK`), sıklık dereceleri |
 | `DOZ` | Miktar ve güç; tablet/kapsül sayısı doz ifadesinin parçası | tarih, telefon, yaş, "doz miktarı" gibi rakamsız ifadeler |
 | `SIKLIK_SURE` | Kullanım sıklığı ve süresi; "2-3 saat önce", "48 saat sonraya kadar" gibi zaman ifadeleri | yan etki sıklığı ("10 hastanın 1'inde", "yaygın") — bunlar `O` |
 | `YOL` | Uygulama yolu; olumsuz kullanımdaki yol ifadesi de etiketlenir ("göz içine enjekte edilmez" → `göz içine` `YOL`) | uygulama fiili ("enjekte edecektir"), genel "uygulama yolu" ifadesi |
 | `FORM` | Farmasötik form | ambalaj, kap, cihaz, alet |
+| `YARDIMCI_MADDE` | İlacın içindeki, etkin olmayan madde: "Yardımcı maddeler" listesi ve içerik uyarılarındaki adlar (laktoz, sodyum, sorbitol…) | "yardımcı madde" sözünün kendisi; aynı madde etkin madde olarak geçiyorsa `ETKIN_MADDE`; "laktoz intoleransı" → `HASTALIK` |
+| `TEDAVI` | İlacın işlevi ya da sınıfı ("ağrı kesici", "diüretik", "antibiyotik") ve tedavi yöntemi ("ameliyat", "diyaliz", "kemoterapi") | tek başına "tedavi", "ilaç"; tanı yöntemleri ("kan testi"); belirli etkin madde adı (→ `ETKIN_MADDE`) |
 
 ## Örnekler (yalnız havuz prospektüslerinden)
 
@@ -62,8 +67,8 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
   `levosalbutamol sülfat` (KT0136), `besifloksasin` (KT0147), `protamin sülfat`
   (KT0159), `norepinefrin` (KT0027), `varfarin`, `asenokumerol`, `furosemid`,
   `allopurinol`, `penisilin`, `ampisilin`, `sulbaktam`, `heparin`
-- − `gliserol`, `mannitol`, `sodyum etil paraben`, `sodyum propil paraben` (yardımcı),
-  `antibiyotikler`, `diüretikler`, `beta blokör ilaçlar` (sınıf),
+- − `gliserol`, `mannitol`, `sodyum etil paraben`, `sodyum propil paraben` (→ `YARDIMCI_MADDE`),
+  `antibiyotikler`, `diüretikler`, `beta blokör ilaçlar` (→ `TEDAVI`),
   `Candida albicans`, `Giardia lamblia` (organizma)
 
 ### `HASTALIK`
@@ -72,9 +77,9 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
   (KT0052), `giardiyaz` (KT0123), `Gonore` (KT0076), `Astım` (KT0136), `gut` (KT0076),
   `Hamilelik` (KT0052), `yüksek tansiyon`, `kronik kalp hastalığı` (KT0136),
   `enfeksiyonların` (KT0123), `kan pıhtılaşması` (KT0014)
-- − `Pozitron Emisyon Tomografi` (yöntem), `idrar söktürücü` (ilaç sınıfı),
+- − `Pozitron Emisyon Tomografi` (yöntem), `idrar söktürücü` (→ `TEDAVI`),
   `helicobacter pylori`, `Candida`, `Giardia lamblia` (organizma),
-  `doğum kontrol yöntemleri`, `kan testi`, `diyaliz` (işlem/ad)
+  `doğum kontrol yöntemleri`, `kan testi` (yöntem), `diyaliz` (→ `TEDAVI`)
 
 ### `YAN_ETKI`
 - + `karaciğer yetmezliği` (KT0040, KT0040'da bildirim), `deri döküntüsü`, `kaşıntı`,
@@ -120,6 +125,18 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
 - − `ampul`, `şişe`, `kutu`, `blister ambalaj`, `ambalaj` (ambalaj),
   `inhalasyon cihazı`, `enjektör`, `damlalık` (alet/ambalaj)
 
+### `YARDIMCI_MADDE`
+- + `Povidon K - 30`, `mikrokristalin selüloz` (KT0017), `Sodyum klorür` (yardımcı madde listesinde, KT0015),
+  `Benzil alkol`, `Trietanolamin` (KT0041), `sodyum` ("23 mg'dan daha az sodyum", KT0027),
+  `laktoz` ("içeriğinde bulunan laktoz", KT0032)
+- − `Yardımcı maddeler` (başlık), `etil selüloz , laktoz` (virgülle ayrılanlar tek varlık değil, ayrı ayrı)
+
+### `TEDAVI`
+- + `ağrı kesici` ve `analjezik` (iki varlık, KT0002), `idrar söktürücü` (KT0001),
+  `antikoagülanlar`, `kan sulandırıcı` (KT0017), `diüretikler` (KT0027), `Kortikosteroidler` (KT0070),
+  `antibiyotiklere` (KT0076), `guatr ameliyatı` (KT0074), `Hemodiyaliz` (KT0024)
+- − `tedavi`, `ilaç` (tek başına), `kan testi` (tanı), `furosemid` (→ `ETKIN_MADDE`)
+
 ## YAN_ETKI ile HASTALIK ayrımı
 
 - Bölüm 4'te (olası yan etkiler) geçen etki → `YAN_ETKI`.
@@ -132,22 +149,17 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
   (bölüm 4'te); "pankreatit", "kandidiyazis" gibi tanı → bağlama göre
   `YAN_ETKI` (yan etki olarak) ya da `HASTALIK` (tedavi edilen).
 
-## Açık şema soruları — pilot karar taslakları (açılış toplantısında kesinleşir)
+## Şema kararları (Barış, 2026-12-22)
 
-1. **Yardımcı maddeler** (sorbitol, metil paraben, gliserol…): `ETKIN_MADDE` **değil**, `O`.
-   Gerekçe: şema yalnız etkin maddeyi kapsıyor; yardımcı madde listeleri her KT'de var
-   ve etiketlemek gürültü üretir. Gerekirse ileride ayrı tür açılır.
-2. **Laboratuvar bulguları** ("karaciğer enzimlerinde artış"): yan etki listesinde →
-   `YAN_ETKI`; izlem/talimat bağlamında → `O`.
-3. **Kısaltma ve açılımı** ("KOAH (kronik tıkayıcı akciğer hastalığı)"): **iki ayrı varlık**,
-   her biri kendi türüyle. Eş anlamli parantez adlar da ayrı varlık (kural 5).
-   Pilot birimlerinde temiz örnek az; pilot aşamasında eczacı görüşüyle doğrulanacak.
-4. **Organ/alan başlıkları** ("Kalp sorunları:", "Sindirim ile ilgili sorunlar"):
-   genel kategori başlığı → `O`; somut etki bildiren başlık ("Gözde kaşınma veya tahriş")
-   → `YAN_ETKI`.
-5. **Göndermeler** ("bu ilaç", "ilacınız"): `ILAC` değil → `O` (v0 kuralı korunuyor).
-6. **Sıklık ifadeleri** ("10 hastanın 1'inden fazla"): `SIKLIK_SURE` **değil** → `O`.
-   `SIKLIK_SURE` yalnız ilacın kullanım sıklığı/süresini anlatır.
+1. **Parantezdeki eş ad ya da kısaltma** iki ayrı varlıktır: `KOAH` ve `kronik tıkayıcı akciğer hastalığı`,
+   `şişlik` ve `anjiyoödem`. Parantez işaretleri `O` (kural 5).
+2. **Yardımcı maddeler** (sorbitol, gliserol, parabenler…) → `YARDIMCI_MADDE`.
+3. **İlaç işlevi ve ilaç sınıfı** ("ağrı kesici", "idrar söktürücü", "antibiyotik") → `TEDAVI`.
+4. **Laboratuvar bulguları:** yan etki olarak anlatılıyorsa `YAN_ETKI`; izlem talimatında `O`.
+5. **Genel sorun başlıkları** ("Kalp sorunları:") bağlama göre `HASTALIK` ya da `YAN_ETKI`.
+   Sorun bildirmeyen başlık ("Sindirim sistemi:", "Yaygın:") → `O`.
+6. **Göndermeler** ("bu ilaç", "ilacınız") → `O`.
+7. **Yan etki sıklığı** ("10 hastanın 1'inden fazla") → `O`.
 
 Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
 varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
@@ -159,9 +171,9 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
 | KT0001-s1-8576d6c2 | `MON . NaF ( 18F )` | tek `ILAC` (0-5) | Tescilli adın içindeki nokta/parantez/izotop ada dahil; `’ı` ayrı token `O` |
 | KT0014-s0-a1685bc6 | `10.000 Uluslararası Ünite ( IU )` | tek `DOZ` | Birim ifadesinin parantezli kısaltması dozun parçası |
 | KT0014-s0-a1685bc6 | `( anti Faktör Xa )` | `O` | Tanım/sınıf betimlemesi; eş anlam ad değil |
-| KT0040-s1-f88ef9f5 | `... tinea ( Mantar ) ( Atlet ayağı ) enfeksiyonlarının` | tek `HASTALIK` (15-35) | Parantezler aynı hastalığın eş adları; kesintisiz tek öbek sayıldı, parantez içi de `HASTALIK` (tür aynı) |
+| KT0040-s1-f88ef9f5 | `... tinea ( Mantar ) ( Atlet ayağı ) enfeksiyonlarının` | dört `HASTALIK`: `kafa derisi … tinea`, `Mantar`, `Atlet ayağı`, `enfeksiyonlarının` | Eş adlar ayrı varlık (şema kararı 1); parantez öbeği böldüğü için sondaki sözcük de ayrı (kural 6) |
 | KT0052-s1-bd898ea3 | `vulvavajinal kandidiyazis ( Candida albicans ... enfeksiyonu )` | `kandidiyazis` `HASTALIK`; paren içi belirti adları `HASTALIK`, `Candida albicans` `O` | Organizma adı varlık değil; paren içi belirtiler ayrı varlık (kural 5) |
-| KT0076-s1-39aebadf | `IM / IV ( kas veya damar içine uygulanan ilaç ) yolla` | `IM / IV` ve `kas veya damar içine` ayrı `YOL` | Kısaltma ve parantez açılımı iki ayrı varlık (karar 3); `yolla` edat `O` |
+| KT0076-s1-39aebadf | `IM / IV ( kas veya damar içine uygulanan ilaç ) yolla` | `IM / IV` ve `kas veya damar içine` ayrı `YOL` | Kısaltma ve parantez açılımı iki ayrı varlık (şema kararı 1); `yolla` edat `O` |
 | KT0123-s1-5557b77e | `helicobacter pylori (...) enfeksiyonlarının` | yalnız `enfeksiyonlarının` `HASTALIK` | Parantez öbeği böldüğü için süreksiz varlık kurulamaz (kural 6) |
 | KT0123-s4-e617dea3 | `karaciğer enzimlerinde ( AST , ALT , alkalin fosfat ) artış` | `karaciğer enzimlerinde` ve `artış` ayrı `YAN_ETKI` | Parantez laboratuvar kısaltmaları içeriyor, varlık değil; öbek ikiye bölündü |
 | KT0136-s3-c7b51048 | bozuk metin (`belkgue 5ll0a70nsaacyıalığ...`) | tümü `O` | PDF metin katmanı bozuk; birim örneklemi dışı kalabilir — A ile görüşülecek |
@@ -173,3 +185,5 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
 - v0.1 · 10 prospektüslük tek etiketleyici pilotu (180 birim): organizmalar, tanım
   parantezleri, sınıf adları, göndermeler, sıklık ifadeleri `O` kararı; 6 açık şema
   sorusuna karar taslağı; tür başına gerçek örnekler; zor örnekler tablosu.
+- v0.2 (2026-12-22) · şema kararları kesinleşti: eş ad parantezi iki varlık; yeni türler `YARDIMCI_MADDE` ve
+  `TEDAVI`; genel sorun başlıkları bağlama göre etiketlenir. Kural 10 ve KT0040 örneği buna göre değişti.

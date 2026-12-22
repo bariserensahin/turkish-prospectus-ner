@@ -6,9 +6,9 @@
 <title>Etiketleme</title>
 <style>
 :root{color-scheme:light dark;--bg:#fbfbf9;--fg:#1d2328;--mut:#5f6b73;--line:#d9dedd;--panel:#f1f3f1;--acc:#0b6b5d;--sel:#ffe08a;--err:#a8261c;
---ILAC:#1f5fbf;--ETKIN_MADDE:#7a3fb0;--HASTALIK:#b3401f;--YAN_ETKI:#b01e62;--DOZ:#2b7a2f;--SIKLIK_SURE:#8a6100;--YOL:#0d7285;--FORM:#59636b}
+--ILAC:#1f5fbf;--ETKIN_MADDE:#7a3fb0;--HASTALIK:#b3401f;--YAN_ETKI:#b01e62;--DOZ:#2b7a2f;--SIKLIK_SURE:#8a6100;--YOL:#0d7285;--FORM:#59636b;--YARDIMCI_MADDE:#5c6b00;--TEDAVI:#4a4fc4}
 @media(prefers-color-scheme:dark){:root{--bg:#15191b;--fg:#e4e8e6;--mut:#9aa6ab;--line:#30383b;--panel:#1d2325;--acc:#5cc7b4;--sel:#6b5410;--err:#ff9a8d;
---ILAC:#86b4ff;--ETKIN_MADDE:#cda0f5;--HASTALIK:#ff9f7d;--YAN_ETKI:#ff8fbd;--DOZ:#8bd58f;--SIKLIK_SURE:#e6bd55;--YOL:#6fd0e3;--FORM:#b7c1c7}}
+--ILAC:#86b4ff;--ETKIN_MADDE:#cda0f5;--HASTALIK:#ff9f7d;--YAN_ETKI:#ff8fbd;--DOZ:#8bd58f;--SIKLIK_SURE:#e6bd55;--YOL:#6fd0e3;--FORM:#b7c1c7;--YARDIMCI_MADDE:#c3d25a;--TEDAVI:#a9adff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:250px minmax(0,1fr);height:100vh}
 button,textarea{font:inherit;color:inherit}
@@ -53,11 +53,11 @@ kbd{font-family:Consolas,monospace}
 <header><h2 id="name">Soldan bir prospektüs seç</h2><span id="info" role="status"></span><button id="done" hidden>Bitti</button></header>
 <div id="bar" role="toolbar" aria-label="Etiketler"></div>
 <div id="doc"></div>
-<div id="help">Fareyle seç, <kbd>1</kbd>–<kbd>8</kbd> ile tür ver · etikete tıklayıp türünü değiştir · <kbd>Del</kbd> sil · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seçimin sonunu kaydır · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Esc</kbd> vazgeç</div>
+<div id="help">Fareyle seç, <kbd>1</kbd>–<kbd>9</kbd> ve <kbd>0</kbd> ile tür ver · etikete tıklayıp türünü değiştir · <kbd>Del</kbd> sil · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seçimin sonunu kaydır · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Esc</kbd> vazgeç</div>
 </main>
 <script>
 "use strict";
-const NAMES={ILAC:"İlaç",ETKIN_MADDE:"Etkin madde",HASTALIK:"Hastalık",YAN_ETKI:"Yan etki",DOZ:"Doz",SIKLIK_SURE:"Sıklık / süre",YOL:"Yol",FORM:"Form"};
+const NAMES={ILAC:"İlaç",ETKIN_MADDE:"Etkin madde",HASTALIK:"Hastalık",YAN_ETKI:"Yan etki",DOZ:"Doz",SIKLIK_SURE:"Sıklık / süre",YOL:"Yol",FORM:"Form",YARDIMCI_MADDE:"Yardımcı madde",TEDAVI:"Tedavi"};
 const SECT=["Giriş","1 · Nedir ve ne için kullanılır","2 · Kullanmadan önce dikkat edilmesi gerekenler","3 · Nasıl kullanılır","4 · Olası yan etkiler","5 · Saklanması"];
 const IDLE=60000; // bu kadar süre hareket yoksa sayaç durur
 const $=id=>document.getElementById(id);
@@ -139,8 +139,8 @@ addEventListener("keydown",ev=>{
   touch();if(!D||ev.target.id==="nt")return;
   if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"){ev.preventDefault();const p=undo.pop();if(p){D.birimler[p[0]].spans=JSON.parse(p[1]);pick(null);draw(p[0]);change(0);}return;}
   if(ev.ctrlKey||ev.metaKey||ev.altKey)return;
-  const m=/^(?:Digit|Numpad)([1-8])$/.exec(ev.code);
-  if(m&&!ev.shiftKey&&sel){ev.preventDefault();label(types[m[1]-1]);}
+  const m=/^(?:Digit|Numpad)([0-9])$/.exec(ev.code);
+  if(m&&!ev.shiftKey&&sel){ev.preventDefault();label(types[(+m[1]+9)%10]);}
   else if((ev.key==="Delete"||ev.key==="Backspace")&&sel){ev.preventDefault();remove();}
   else if(ev.key==="Escape")pick(null);
   else if(ev.shiftKey&&sel&&(ev.key==="ArrowRight"||ev.key==="ArrowLeft")){ev.preventDefault();
@@ -152,7 +152,7 @@ setInterval(()=>{const now=Date.now(),dt=Math.min(now-tick,2000);tick=now;
   if(D&&D.durum!=="bitti"&&!document.hidden&&now-last<IDLE){D.saniye+=dt/1000;if(D.durum==="suruyor"&&Math.floor(D.saniye/30)!==Math.floor((D.saniye-dt/1000)/30))change(0);}info();},1000);
 addEventListener("beforeunload",ev=>{if(dirty||saving)ev.preventDefault();});
 (async()=>{try{const r=await api("/api/liste");types=r.turler;kts=r.kts;$("title").textContent=document.title="Etiketleme · "+r.baslik;
-  types.forEach((t,i)=>{const b=document.createElement("button"),k=document.createElement("kbd");k.textContent=i+1;b.append(k,NAMES[t]);b.style.setProperty("--c",`var(--${t})`);b.onclick=()=>label(t);$("bar").append(b);});
+  types.forEach((t,i)=>{const b=document.createElement("button"),k=document.createElement("kbd");k.textContent=(i+1)%10;b.append(k,NAMES[t]);b.style.setProperty("--c",`var(--${t})`);b.onclick=()=>label(t);$("bar").append(b);});
   const x=document.createElement("button"),k=document.createElement("kbd");k.textContent="Del";x.append(k,"Sil");x.onclick=remove;$("bar").append(x);state();list();
 }catch(e){fail(e);}})();
 </script>

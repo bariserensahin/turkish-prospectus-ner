@@ -23,14 +23,14 @@ Tarayıcı kendiliğinden açılır. Etiketlerken terminal açık kalır; kapatm
 ## Kullanma
 
 1. Soldan KT'yi seç, parçayı baştan sona oku.
-2. Varlığı fareyle seç (tek kelime için tıkla), `1`–`8` ile türünü ver.
+2. Varlığı fareyle seç (tek kelime için tıkla), `1`–`9` ve `0` ile türünü ver.
 3. Değiştirmek için etikete tıkla ve yeni rakama bas; silmek için `Del`.
 4. Seçimin sonunu kaydırmak için `Shift+←/→`, geri almak için `Ctrl+Z`.
 5. Kararsız kaldığın yeri en alttaki nota yaz. KT bitince **Bitti**'ye bas.
 
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| İlaç | Etkin madde | Hastalık | Yan etki | Doz | Sıklık / süre | Yol | Form |
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| İlaç | Etkin madde | Hastalık | Yan etki | Doz | Sıklık / süre | Yol | Form | Yardımcı madde | Tedavi |
 
 Soluk görünen parçalar etiketlenmez (`skip_units.json`). Süre, 60 saniye hareket olmayınca ve başka sekmeye geçince
 durur.

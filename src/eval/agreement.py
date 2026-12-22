@@ -77,7 +77,8 @@ def bio_spans(tags: list[str]) -> set[tuple[int, int, str]]:
     """BIO etiketlerinden (start, end_exclusive, type) kümeleri. IOB2 varsayılır;
     span başı olmayan I- yeni span sayılır (onarım değil, değerlendirme)."""
     spans, start, cur = set(), None, None
-    types = {"ILAC", "ETKIN_MADDE", "HASTALIK", "YAN_ETKI", "DOZ", "SIKLIK_SURE", "YOL", "FORM"}
+    types = {"ILAC", "ETKIN_MADDE", "HASTALIK", "YAN_ETKI", "DOZ", "SIKLIK_SURE", "YOL", "FORM",
+             "YARDIMCI_MADDE", "TEDAVI"}
     for i, raw in enumerate(tags):
         t = f"B-{raw}" if raw in types else raw  # öneksiz tür adı span başı sayılır
         if t.startswith("B-") or (t.startswith("I-") and t[2:] != cur):

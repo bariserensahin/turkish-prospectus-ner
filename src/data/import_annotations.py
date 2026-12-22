@@ -35,7 +35,8 @@ PROCESSED = DATA / "processed"
 DEFAULT_EXPORTS = DATA / "annotation" / "exports"
 DEFAULT_OUT = DATA / "annotated"
 
-LABEL_TYPES = ["ILAC", "ETKIN_MADDE", "HASTALIK", "YAN_ETKI", "DOZ", "SIKLIK_SURE", "YOL", "FORM"]
+LABEL_TYPES = ["ILAC", "ETKIN_MADDE", "HASTALIK", "YAN_ETKI", "DOZ", "SIKLIK_SURE", "YOL", "FORM",
+               "YARDIMCI_MADDE", "TEDAVI"]
 KNOWN_TAGS = {"O"} | {f"{p}-{t}" for p in ("B", "I") for t in LABEL_TYPES} | set(LABEL_TYPES)
 
 
