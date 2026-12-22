@@ -1,5 +1,7 @@
 # TrProspNER · Türkçe ilaç prospektüslerinde az veriyle NER
 
+**Güncel sıra ve görevler: [docs/pr_plani.md](docs/pr_plani.md)**
+
 Proje raporu ve kişi bazında aşama planları: [docs/proje_raporu.md](docs/proje_raporu.md)  
 Etiketleme süreci ve sıralı branch/PR planı: [docs/etiketleme_plani.md](docs/etiketleme_plani.md)  
 Elle etiketleme, adım adım: [docs/etiketleme_rehberi.md](docs/etiketleme_rehberi.md)
