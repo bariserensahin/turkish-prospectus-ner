@@ -80,7 +80,7 @@ ile aynı). B'nin korpusunda 57 kimlik uyuşmazlığı bildirildi; B bu adımı 
    harcanan dakika `data/annotation/progress.csv`'ye yazılır; ana etiketleme takvimi bu ölçümle kurulur.
 2. Dışa aktarım iki ayrı klasöre: `data/annotation/exports/a_pilot/`, `.../b_pilot/` (git dışı).
 3. Uyum: `python src/eval/agreement.py --a data/annotation/exports/a_pilot --b data/annotation/exports/b_pilot`
-   → `agreement_summary.md` (genel ve tür bazında F1) ve `disagreements.csv`.
+   → `agreement_summary.md` (F1, güven aralığı, anlaşmazlık kategorileri) ve `disagreements.csv`.
 4. Anlaşmazlıklar üç türe ayrılır: **sınır** (aynı tür, farklı uçlar), **tür** (aynı uçlar, farklı tür),
    **kaçırma** (yalnız bir tarafta). En sık 10 anlaşmazlık için kılavuza kural ya da örnek eklenir.
 5. Üç kişilik anlaşmazlık toplantısı; kararlar kılavuz v1'e sürüm notuyla. Kısaltma, gönderme, sınıf adları gibi
@@ -148,7 +148,7 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 | 2 | İş: B'nin ortamı | B (A yardım) | Bölüm 2.1 | — | Manifest v2 ile 0 uyuşmazlık |
 | 3 | `b/pilot-etiket` (#20, yeniden) | B | Etiketlerin kaynağı PR açıklamasında. Model üretimiyse kapatılır; insan eliyle etiketlenen pilot yeni PR'la gelir. Hacim tablosu içe aktarılmış dosyadan; etiketler `.py` içinde değil, yalnız CoNLL dışa aktarımında | 2 | Etiketler insan eliyle; tablo `import_annotations.py` çıktısıyla tutuyor |
 | 4 | `a/inception-v2` | A | `docs/inception.md`: sunucu kararı, sabit sürüm, recommender'lar kapalı, statik atama adımları, kişisel dışa aktarımın nasıl alındığı (pilotta doğrulanır); `DECISIONS.md` | — | Üç kişi giriş yapıp kendi listesini görüyor; deneme dışa aktarımı içe aktarmadan geçiyor |
-| 5 | `c/uyum-raporu` | C | `agreement.py`'ye birim düzeyinde bootstrap güven aralığı ve `disagreements.csv`'ye anlaşmazlık türü sütunu (sınır / tür / kaçırma) | — | Testler; örnek dışa aktarımda CI ve tür sayıları |
+| 5 | `c/uyum-raporu` | C | `agreement.py`'ye KT düzeyinde bootstrap güven aralığı ve `disagreements.csv`'ye anlaşmazlık türü sütunu (sınır / tür / kaçırma) | — | Testler; örnek dışa aktarımda CI ve tür sayıları |
 | 6 | `c/labels-prosp` | C | `configs/labels_prosp.json`: 8 türün Türkçe/İngilizce adı ve bir satırlık tanımı (önce v0.1'den, kılavuz v1'den sonra güncellenir) | — | GLiNER ve LLM `--data prosp` ile çalışıyor |
 
 ### Aşama 2 · Pilot uyumu

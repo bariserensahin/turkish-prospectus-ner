@@ -134,7 +134,7 @@ Sonuç `experiments/runs/tlner_gliner-multi-v2.1-<dil>_K0_s0/` altına `train_en
 | Betik | İş |
 | --- | --- |
 | `src/data/import_annotations.py` | INCEpTION CoNLL dışa aktarımlarını `data/annotated/{pool,test}.jsonl`'e çevirir (token doğrulama + BIO onarımı) |
-| `src/eval/agreement.py` | İki etiketleyicinin dışa aktarımından çiftler arası katı span F1 + anlaşmazlık CSV'si |
+| `src/eval/agreement.py` | İki etiketleyicinin dışa aktarımından çiftler arası katı span F1, %95 güven aralığı, sınır/tür/kaçırma sayıları + anlaşmazlık CSV'si |
 | `src/eval/consistency.py` | Aynı yüzey biçiminin farklı etiketlenmesini listeler |
 | `src/models/run_dictionary.py` | Sözlük taban çizgisi (ILAC/ETKIN_MADDE); `--gold` ile F1 |
 | `src/data/audit_units.py` | Rastgele 50 birimi yazdırır; hatalar `reports/unit_audit_v1.csv`'ye |

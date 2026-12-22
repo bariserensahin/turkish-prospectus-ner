@@ -26,3 +26,31 @@ def test_hash_token_is_not_a_comment(tmp_path):
     f.write_text("#Text=yorum satırı\nDoz\tO\n#\tO\n2\tB-DOZ\n\nİkinci\tO\n", encoding="utf-8")
     assert ag.parse_conll(f) == [["O", "O", "B-DOZ"], ["O"]]
     assert ia.parse_conll(f) == [[("Doz", "O"), ("#", "O"), ("2", "B-DOZ")], [("İkinci", "O")]]
+
+
+def test_classify_disagreements():
+    a = {(0, 1, "ILAC"), (2, 4, "YAN_ETKI"), (5, 7, "HASTALIK"), (8, 9, "DOZ"), (10, 12, "FORM")}
+    b = {(0, 1, "ILAC"), (2, 4, "HASTALIK"), (5, 6, "HASTALIK"), (10, 11, "YOL"), (13, 14, "DOZ")}
+    assert ag.classify(a, b) == [
+        ("tur", (2, 4, "YAN_ETKI"), (2, 4, "HASTALIK")),
+        ("sinir", (5, 7, "HASTALIK"), (5, 6, "HASTALIK")),
+        ("kacirma", (8, 9, "DOZ"), None),
+        ("sinir+tur", (10, 12, "FORM"), (10, 11, "YOL")),
+        ("kacirma", None, (13, 14, "DOZ")),
+    ]
+
+
+def test_classify_pairs_each_span_once():
+    # A'nın tek uzun span'ini B ikiye bölmüş: bir sınır farkı + bir kaçırma
+    out = ag.classify({(0, 5, "YAN_ETKI")}, {(0, 3, "YAN_ETKI"), (4, 5, "YAN_ETKI")})
+    assert [c for c, _, _ in out] == ["sinir", "kacirma"]
+
+
+def test_bootstrap_ci():
+    same = {f"KT{i:04d}-s1-x": {(0, 1, "ILAC")} for i in range(12)}
+    assert ag.bootstrap_ci(same, same, list(same), n=500) == (1.0, 1.0)
+    # KT'lerin yarısında B hiç etiketlememiş: F1 = 2*6/(12+6) = 0,667 aralığın içinde
+    half = {u: (v if i % 2 else set()) for i, (u, v) in enumerate(same.items())}
+    lo, hi = ag.bootstrap_ci(same, half, list(same), n=2000)
+    assert lo < 2 / 3 < hi
+    assert ag.bootstrap_ci(same, half, list(same), typ="ILAC", n=2000) == (lo, hi)
