@@ -27,14 +27,14 @@ bir benchmark üretir.
   `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`,
   `YARDIMCI_MADDE`, `TEDAVI`. Kılavuz:
   `guidelines/kilavuz.md` (sürümlü).
-- **Boyut:** ~2.970 etiketlenecek birim (tam korpus ~24.800 birim; yalnız
-  örneklenenler etiketlenir).
+- **Boyut:** 102 KT, ~1.836 birim etiketlenir: 52 test KT'si (936 birim) ve 50 havuz KT'si (900 birim).
+  Kalan 63 havuz KT'si yedektir. Tam korpus ~24.800 birim.
 
 ## Toplama süreci
 
-İki etiketleyici bağımsız etiketler (INCEpTION); KT'lerin ~%20'si çift
-etiketlenir, anlaşmazlıklar rotasyonla üçüncü kişi (hakem) tarafından
-çözülür. Test KT'leri LLM ön etiketlemesi **olmadan** elle etiketlenir.
+Etiketleme yerel bir sayfada yapılır (`src/annotate/`). 52 test KT'sinin 29'unu iki kişi bağımsız etiketler;
+farkları o KT'yi etiketlemeyen üçüncü kişi çözer. Kalan 23'ü tek kişinin etiketidir. Test KT'leri ve 37 havuz
+KT'si LLM ön etiketlemesi **olmadan** elle etiketlenir; 10 alıştırma KT'si `denetlenmis`tir (`assignments.csv`).
 Uyum: çiftler arası katı span F1 (hedef ≥ 0,80, `reports/agreement.md`).
 
 ## Ön işleme / temizlik
@@ -73,4 +73,4 @@ indirme betiği).
 ## Etik değerlendirme
 
 Hasta verisi yok; kamuya açık ilaç belgeleri. Kişisel veri içermez.
-Etiketleyiciler akademik gönüllülerdir; INCEpTION çelişki çözümü kayıtlıdır.
+Etiketleyiciler akademik gönüllülerdir; hakem kararları kayıtlıdır.

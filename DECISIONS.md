@@ -112,6 +112,9 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
   hatasıyla açılmıyor; ayrıntı `docs/inception.md`. Ortak sunucu
   çıkarsa aynı sürüm ve proje dışa aktarımlarıyla taşınır.
 
+- **INCEpTION bırakıldı (Barış, 2026-12-22):** etiketleme `src/annotate/` altındaki yerel sayfayla yapılır; kurulum, ortak
+  sunucu ve hesap gerekmez. INCEpTION belgeleri ve betikleri yedek olarak durur.
+
 ## Açık sorular
 
 - [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (B; 2026-12-22'de A'dan devralındı) — araştırma yapıldı, yazılı teyit bekleniyor (aşağıya bak)

@@ -2,9 +2,9 @@
 
 **Güncel sıra ve görevler: [docs/pr_plani.md](docs/pr_plani.md)**
 
-Proje raporu ve kişi bazında aşama planları: [docs/proje_raporu.md](docs/proje_raporu.md)  
-Etiketleme süreci ve sıralı branch/PR planı: [docs/etiketleme_plani.md](docs/etiketleme_plani.md)  
-Elle etiketleme, adım adım: [docs/etiketleme_rehberi.md](docs/etiketleme_rehberi.md)
+Elle etiketleme, adım adım: [docs/etiketleme_rehberi.md](docs/etiketleme_rehberi.md)  
+Etiketleme sayfası: [docs/etiketleme_sayfasi.md](docs/etiketleme_sayfasi.md)  
+Eski belgeler (ilk rapor ve INCEpTION planı): [docs/proje_raporu.md](docs/proje_raporu.md), [docs/etiketleme_plani.md](docs/etiketleme_plani.md)
 
 TİTCK onaylı Türkçe ilaç kullanma talimatlarından (prospektüs) BIO formatında etiketli bir NER veri seti ve
 az veriyle (few-shot) varlık tanıma benchmark'ı. Aynı protokol hukuk alanında hazır [TLNER](https://huggingface.co/datasets/incidelen/TLNER)
@@ -101,12 +101,12 @@ Yalnız bir adımdan başlamak için: `python run_data_pipeline.py --from corpus
 **Geçerli sürüm v2.** v1 dosyaları donmuş kalır ama kullanılmaz (bölüm kalıbı düzeltmesi KT0003 ve KT0146'nın
 birim kimliklerini değiştirdi; `DECISIONS.md`). Betikler `data/splits/` içindeki en son sürümü okur.
 
-**main'i çektikten sonra** veri hattı betiklerinde değişiklik varsa korpusu ve INCEpTION dosyalarını yeniden
+**main'i çektikten sonra** veri hattı betiklerinde değişiklik varsa korpusu ve etiketleme dosyalarını yeniden
 üretin: `python run_data_pipeline.py --from corpus`. Eski korpusla içe aktarma "corpus'ta yok" ya da "blok
 sayısı" hatası verir.
 
 **Atlanan birimler:** `data/splits/skip_units.json`'daki birimler (PDF'in e-imza altbilgisi ve bozuk metin)
-INCEpTION dosyalarında durur, böylece blok sırası manifestle aynı kalır; etiketlenmez ve `import_annotations.py`
+etiketleme dosyalarında durur, böylece blok sırası manifestle aynı kalır; etiketlenmez ve `import_annotations.py`
 bunları çıktıya almaz.
 TİTCK listeleri her hafta güncellenir; `select` adımının sonucu depodaki `selected_kt.csv` ile sabitlenmiştir,
 ekip üyeleri `--from download` ile başlayarak aynı 170 KT'yi indirir.
@@ -138,7 +138,7 @@ Sonuç `experiments/runs/tlner_gliner-multi-v2.1-<dil>_K0_s0/` altına `train_en
 
 | Betik | İş |
 | --- | --- |
-| `src/data/import_annotations.py` | INCEpTION CoNLL dışa aktarımlarını `data/annotated/{pool,test}.jsonl`'e çevirir (token doğrulama + BIO onarımı) |
+| `src/data/import_annotations.py` | etiketleme sayfasının (ya da INCEpTION'ın) CoNLL dosyalarını `data/annotated/{pool,test}.jsonl`'e çevirir (token doğrulama + BIO onarımı) |
 | `src/eval/agreement.py` | İki etiketleyicinin dışa aktarımından çiftler arası katı span F1, %95 güven aralığı, sınır/tür/kaçırma sayıları + anlaşmazlık CSV'si |
 | `src/eval/consistency.py` | Aynı yüzey biçiminin farklı etiketlenmesini listeler |
 | `src/models/run_dictionary.py` | Sözlük taban çizgisi (ILAC/ETKIN_MADDE); `--gold` ile F1 |
@@ -174,6 +174,6 @@ paper/       makale taslağı
 
 | Rol | Sorumluluk |
 | --- | --- |
-| A · Veri ve altyapı | veri hattı (tamamlandı), pilotta ikinci etiketleyici, etiketleme payı, hakemlik, gözden geçirme |
-| B · Etiketleme ve kalite | kılavuz, INCEpTION, pilot, uyum, hakemlik, prospektüs alt kümeleri, hata analizi, yayın |
-| C · Modeller ve değerlendirme | encoder / GLiNER / LLM deneyleri, değerlendirme, grafikler |
+| A · Veri ve altyapı | Barış Ercan: veri hattı (tamamlandı), ana etiketleyici (37 test + 37 havuz KT'si), hakemlik |
+| B · Etiketleme ve kalite | KaniCan: 29 test KT'sinin ikinci etiketi |
+| C · Modeller ve değerlendirme | Barış: 15 test KT'si, hakemlik, kılavuz, encoder / GLiNER / LLM deneyleri, hata analizi, yayın |

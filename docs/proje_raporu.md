@@ -2,6 +2,9 @@
 
 20 Aralık 2026 · Barış
 
+> **Tarihsel belge.** Etiketleme aracı (INCEpTION), 8 tür ve kişi görevleri artık geçerli değil: etiketleme yerel
+> sayfayla ve 10 türle yapılıyor. Güncel: [plan](pr_plani.md), [kılavuz](../guidelines/kilavuz.md).
+>
 > Bu dosya Claude Docs'taki canlı raporun 21 Aralık 2026 tarihli dışa aktarımıdır (rapor + kişi planları sekmeleri). Güncel sürüm: https://claude.ai/artifact/YaRKELMjTwmFCnXudjRjJP
 
 ## Özet ve kapsam
