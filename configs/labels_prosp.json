@@ -1,0 +1,13 @@
+{
+ "_not": "Model girdisi olan etiket adları ve tanımlar. Kılavuz v0.1'den; kılavuz v1 çıkınca güncellenir ve prospektüs deneylerinden önce sabitlenir. Test sonucuna bakarak değiştirilmez.",
+ "types": {
+  "ILAC":        {"tr": "ilaç ticari adı", "en": "drug brand name", "tanim": "İlacın ticari ürün adı, güç ve form hariç, ör. PAROL. \"bu ilaç\", \"ilacınız\" ve firma adları değildir"},
+  "ETKIN_MADDE": {"tr": "etkin madde", "en": "active ingredient", "tanim": "Herhangi bir ilacın etkin maddesinin adı, ör. parasetamol, varfarin. Yardımcı maddeler ve antibiyotikler gibi ilaç sınıfları değildir"},
+  "HASTALIK":    {"tr": "hastalık veya sağlık durumu", "en": "disease or medical condition", "tanim": "Tedavi edilen ya da dikkat gerektiren hastalık, belirti veya durum, ör. böbrek yetmezliği, hamilelik. İlacın yol açtığı etki değildir"},
+  "YAN_ETKI":    {"tr": "yan etki", "en": "side effect", "tanim": "İlaca bağlı istenmeyen etki, ör. bulantı, deri döküntüsü, karaciğer enzimlerinde artış"},
+  "DOZ":         {"tr": "doz miktarı", "en": "dosage amount", "tanim": "Rakam ya da sayı içeren miktar veya güç, ör. 500 mg, 2 tablet"},
+  "SIKLIK_SURE": {"tr": "kullanım sıklığı veya süresi", "en": "dosing frequency or duration", "tanim": "İlacın kullanım sıklığı ya da süresi, ör. günde 2 kez, 7 gün boyunca. Yan etki sıklığı (yaygın, 10 hastanın 1'inde) değildir"},
+  "YOL":         {"tr": "uygulama yolu", "en": "route of administration", "tanim": "İlacın vücuda verilme yolu, ör. ağızdan, damar içine"},
+  "FORM":        {"tr": "farmasötik form", "en": "pharmaceutical form", "tanim": "İlacın farmasötik formu, ör. film kaplı tablet, şurup. Şişe, kutu, enjektör gibi ambalaj ve araçlar değildir"}
+ }
+}
