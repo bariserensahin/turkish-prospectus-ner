@@ -64,6 +64,25 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(rows[1]["tags"], ["O", "B-DOZ", "I-DOZ"])
         self.assertEqual(rows[0]["tokens"], TOKENS[0])
 
+    def test_space_separated_conll2002(self):
+        # INCEpTION CoNLL 2002 dışa aktarımı alanları tek boşlukla ayırır
+        self.run_main("Aspirin B-ILAC\nağrı B-HASTALIK\niçin O\n\n"
+                      "Günde O\n1 B-DOZ\ntablet I-DOZ\n")
+        rows = self.read_out("test")
+        self.assertEqual(rows[0]["tags"], ["B-ILAC", "B-HASTALIK", "O"])
+        self.assertEqual(rows[1]["tags"], ["O", "B-DOZ", "I-DOZ"])
+
+    def test_hash_token_space_format(self):
+        # Korpustaki yalın "#" token'ı "# O" satırı olarak gelir, yorum sayılmaz
+        write_jsonl(Path(self.tmp.name, "processed", "corpus.jsonl"),
+                    [{"id": UIDS[0], "tokens": ["Aspirin", "#", "için"]},
+                     {"id": UIDS[1], "tokens": TOKENS[1]}])
+        self.run_main("Aspirin B-ILAC\n# O\niçin O\n\n"
+                      "Günde O\n1 B-DOZ\ntablet I-DOZ\n")
+        rows = self.read_out("test")
+        self.assertEqual(rows[0]["tokens"][1], "#")
+        self.assertEqual(rows[0]["tags"][1], "O")
+
     def test_comments_and_bare_type_repair(self):
         # "#" yorum satırları atlanır; öneksiz tür adı B-'ye, hatalı I- onarılır
         self.run_main("# text = birim\nAspirin\tILAC\nağrı\tI-HASTALIK\niçin\tO\n\n"
