@@ -52,7 +52,9 @@ ekip içi kanaldan paylaşılır.
 ## İçe aktarma
 
 Kaynak dosyalar: `data/annotation/inception_import/{test,pool}/<kt_id>.conll`
-(`export_inception.py` üretir; her satır `token<TAB>O`, bloklar boş satırla).
+(`export_inception.py` üretir; her satır `token O` — CoNLL 2002 standardı
+tek boşluk ayıracı; INCEpTION/DKPro okuyucusu sekme ayıracını varsayılan
+olarak tanımaz — bloklar boş satırla).
 
 1. Proje → **Documents** → **Import** → kaynak: dosya yükle.
 2. Biçim: **CoNLL 2002** (TXT). Dosya adındaki `KTxxxx` birimi doküman
@@ -85,5 +87,5 @@ Kaynak dosyalar: `data/annotation/inception_import/{test,pool}/<kt_id>.conll`
 
 - [ ] Üç kişi aynı test KT dosyasını açabiliyor.
 - [ ] Bir dosyada birkaç etiket koyulup dışa aktarıldığında biçim bozulmuyor
-      (token<TAB>etiket, boş satır = blok sınırı).
+      (token etiket — CoNLL 2002'de tek boşluk, boş satır = blok sınırı).
 - [ ] Pilot dışa aktarımı `import_annotations.py`'den geçiyor.

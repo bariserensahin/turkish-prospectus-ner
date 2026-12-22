@@ -8,8 +8,10 @@ Girdi : data/annotation/exports/**/*.conll  (git dışı; etiketli metin içerir
         train_encoder.py --data prosp bu dosyaları okur.
 
 INCEpTION'dan beklenen dışa aktarım: her KT için bir <kt_id>.conll dosyası;
-satırlar "token<TAB>etiket", bloklar boş satırla ayrılır, "#" ile başlayan
-yorum satırları olabilir (sekme içermeyen "#..." satırı; "#\tO" bir token'dır). Dışa aktarım test/ ve pool/ alt klasörlerinde de
+satırlar "token<TAB>etiket" ya da CoNLL 2002 standardı "token etiket"
+(tek boşluk), bloklar boş satırla ayrılır, "#" ile başlayan yorum
+satırları atlanır ("#\tO" ve "# O" gibi sekmeli/boşluklu satırlar
+korpustaki yalın "#" token'ıdır, yorum sayılmaz). Dışa aktarım test/ ve pool/ alt klasörlerinde de
 olabilir; hangi KT'nin hangi kümeye ait olduğu split dosyasından belirlenir,
 klasör adına güvenilmez.
 
@@ -62,13 +64,22 @@ def parse_conll(path: Path) -> list[list[tuple[str, str]]]:
                 blocks.append(cur)
                 cur = []
             continue
-        if line.startswith("#") and "\t" not in line:
-            # Yorum satırı. Korpusta yalın "#" token'ı var ("#\tO" satırı); sekme içeren satır token'dır.
+        if line.startswith("#") and "\t" not in line and len(line.split()) != 2:
+            # Yorum satırı. Korpusta yalın "#" token'ı var ("#\tO" ya da "# O"
+            # satırı); etiket sütunu taşıyan satır token'dır, yorum sayılmaz.
             continue
-        parts = line.split("\t")
-        if len(parts) < 2:
-            raise ValueError(f"{path.name}:{lineno} etiket sütunu yok: {line!r}")
-        cur.append((parts[0], parts[1].strip()))
+        if "\t" in line:
+            parts = line.split("\t")
+            if len(parts) < 2:
+                raise ValueError(f"{path.name}:{lineno} etiket sütunu yok: {line!r}")
+            cur.append((parts[0], parts[1].strip()))
+        else:
+            fields = line.split(None, 1)
+            if len(fields) != 2 or (line.startswith("#") and fields[1].strip() not in KNOWN_TAGS):
+                if line.startswith("#"):
+                    continue
+                raise ValueError(f"{path.name}:{lineno} etiket sütunu yok: {line!r}")
+            cur.append((fields[0], fields[1].strip()))
     if cur:
         blocks.append(cur)
     return blocks
