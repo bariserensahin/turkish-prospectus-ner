@@ -160,6 +160,10 @@ v0.2: şema soruları karara bağlandı; `YARDIMCI_MADDE` ve `TEDAVI` türleri e
    Sorun bildirmeyen başlık ("Sindirim sistemi:", "Yaygın:") → `O`.
 6. **Göndermeler** ("bu ilaç", "ilacınız") → `O`.
 7. **Yan etki sıklığı** ("10 hastanın 1'inden fazla") → `O`.
+8. **Yan yana süre ve sıklık** tek `SIKLIK_SURE`: "7 gün boyunca günde üç kez". Araya virgül ya da başka
+   sözcük girerse iki ayrı varlık.
+9. **Dozun parantezli karşılığı** dozla birlikte tek `DOZ`: "1 tablet (500 mg)". Karar 1'in istisnasıdır.
+10. **"8 saatte bir tablet"**: "8 saatte bir" `SIKLIK_SURE`, "tablet" `FORM`.
 
 Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
 varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
@@ -187,3 +191,4 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
   sorusuna karar taslağı; tür başına gerçek örnekler; zor örnekler tablosu.
 - v0.2 (2026-12-22) · şema kararları kesinleşti: eş ad parantezi iki varlık; yeni türler `YARDIMCI_MADDE` ve
   `TEDAVI`; genel sorun başlıkları bağlama göre etiketlenir. Kural 10 ve KT0040 örneği buna göre değişti.
+  İlk alıştırma KT'sinden sonra 8–10. kararlar eklendi (yan yana süre ve sıklık, doz parantezi, "8 saatte bir tablet").
