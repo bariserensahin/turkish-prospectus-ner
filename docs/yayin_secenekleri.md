@@ -1,6 +1,6 @@
 # Yayın biçimi seçenekleri — TİTCK KT metinleri
 
-Tarih: 2026-12-21 · Sorumlu: A (PR `a/lisans`)
+Tarih: 2026-12-21 · Sorumlu: B (2026-12-22'den beri; ilk sürüm A, PR `a/lisans`)
 
 ## Araştırma özeti
 

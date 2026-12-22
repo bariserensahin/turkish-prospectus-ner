@@ -1,6 +1,6 @@
 # INCEpTION kurulum ve kullanım notları
 
-Sahibi: A (PR `a/inception`). Ekran görüntüleri ilk kurulumda eklenecek;
+Sahibi: B (2026-12-22'de A'dan devralındı; PR `b/inception-v2`). Ekran görüntüleri ilk kurulumda eklenecek;
 parola ve sunucu adresi gibi bilgiler **depoya girmez**.
 
 ## Altyapı kararı
@@ -22,12 +22,12 @@ Karar kesinleşince bu dosyanın başına işlenir (DECISIONS.md).
 
 ## Kurulum (ortak sunucu ya da yerel)
 
-Gereksinim: **Java 11 veya 17** (`java -version` ile kontrol).
+Gereksinim: **Java 21 veya üstü** (42.6 paketi Java 21 bildiriyor; `java -version` ile kontrol).
 
 ```bash
 # INCEpTION sürümü sabitlenir; yükseltmede dışa aktarım biçimi değişebilir
-wget https://github.com/inception-project/inception/releases/download/40.0/inception.jar
-java -jar inception.jar
+wget https://github.com/inception-project/inception/releases/download/inception-42.6/inception-app-webapp-42.6-standalone.jar
+java -jar inception-app-webapp-42.6-standalone.jar
 ```
 
 - Web arayüzü varsayılan `http://localhost:8080` (sunucuda port açılır).
@@ -43,7 +43,8 @@ ekip içi kanaldan paylaşılır.
 3. **Kullanım kuralı (feature) önerisi:** tek etiketleme turu yeterlidir;
    çift etiketleme INCEpTION'da aynı dokümana iki annotator atamayla yapılır
    (aşağıya bak).
-4. **Kullanıcılar ve roller:** herkes `annotator`; B `curator`; A `manager`.
+4. **Kullanıcılar ve roller:** herkes `annotator`; B `manager` ve `curator`
+   (pilot uyumu ölçülene kadar A'nın etiketlerini açmaz).
 5. **Çift etiketli KT'ler:** %20'lik kısım (B'nin `assignments.csv`'si)
    iki kişiye de atanır; INCEpTION curation ekranı farkları gösterir,
    hakem (rotasyon: A–B→C, B–C→A, A–C→B) kararını işler.
