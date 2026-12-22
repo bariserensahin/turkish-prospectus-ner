@@ -37,6 +37,12 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 
 `ILAC`, `ETKIN_MADDE`, `HASTALIK`, `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`, `YARDIMCI_MADDE`, `TEDAVI` — tanımlar ve sınır kuralları `guidelines/kilavuz.md`.
 
+### Kılavuz v1 donduruldu (Barış, 2026-12-22)
+
+- Yardımcı maddenin miktarı `O`. Aşılar `TEDAVI`. İlaç gibi kullanılan bitkiler `ETKIN_MADDE`.
+- Parantezin böldüğü öbek parantezle birlikte tek varlık ("karaciğer enzimlerinde (AST, ALT) artış").
+- İki alıştırma KT'si (KT0038, KT0073) birer yerde bu kararlara göre düzeltildi.
+
 ### Şema kararları (Barış, 2026-12-22; B'nin 2026-12-21 taslaklarının yerine)
 
 1. Parantezdeki eş ad ve kısaltma açılımı iki ayrı varlık.
