@@ -80,6 +80,15 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 
 - **Görev devri (2026-12-22):** INCEpTION yönetimi, ön etiket betiği, K alt kümeleri, yayın, TİTCK yazışması ve makalenin veri seti bölümü A'dan B'ye geçti; B hem manager hem curator. A pilotta ikinci etiketleyici, ana etiketlemede kendi payı ve B–C hakemliğiyle devam eder (pilotta A yapamazsa C). Pilotun iki kopyası aynı kişiye verilmez: uyum ölçümü iki bağımsız etiketleyici ister.
 
+- **INCEpTION sürümü ve ara kurulum (2026-12-22, B):** Sürüm **42.6** sabitlendi
+  (`inception-app-webapp-42.6-standalone.jar`); yükseltme yalnızca
+  `docs/inception.md`'deki dışa aktarım adımları yeniden doğrulanarak yapılır.
+  Ortak sunucu kararı beklerken B'nin makinesinde **yerel kurulum** çalışıyor:
+  portable Temurin JDK 21 + PostgreSQL 17 (port 5433, `inception` veritabanı).
+  Gerekçe: 42.6'nın gömülü HSQLDB'si sıfır veritabanında Liquibase FK
+  hatasıyla açılmıyor; ayrıntı `docs/inception.md`. Ortak sunucu
+  çıkarsa aynı sürüm ve proje dışa aktarımlarıyla taşınır.
+
 ## Açık sorular
 
 - [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (B; 2026-12-22'de A'dan devralındı) — araştırma yapıldı, yazılı teyit bekleniyor (aşağıya bak)

@@ -104,6 +104,14 @@ tutulmalı; INCEpTION kapanınca veritabanı silinmez, proje verileri
 5. **Çift etiketli KT'ler:** %20'lik kısım (B'nin `assignments.csv`'si)
    iki kişiye de atanır; INCEpTION curation ekranı farkları gösterir,
    hakem (rotasyon: A–B→C, B–C→A, A–C→B) kararını işler.
+6. **Öneri modülleri (recommenders) kapalı tutulur.** INCEpTION etiketlerden
+   öğrenip gri öneriler gösterebilir; bu bir çeşit ön etikettir ve
+   `b/on-etiket` kararı verilmeden açılmaz. Test KT'lerinde hiçbir aşamada
+   açılmaz.
+7. **Atama statiktir** (`assignments.csv`'deki `etiketleyici1/2` sütunları):
+   proje → **Assign** / workload yönetimiyle her doküman ilgili kişi(ler)e
+   atanır; çift etiketlide iki annotator birden atanır. Bir doküman,
+   atanan herkes bitirince ya da kilitleyince curation'a hazır olur.
 
 ## İçe aktarma
 
