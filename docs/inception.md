@@ -57,10 +57,10 @@ Kaynak dosyalar: `data/annotation/inception_import/{test,pool}/<kt_id>.conll`
 2. Biçim: **CoNLL 2002** (TXT). Dosya adındaki `KTxxxx` birimi doküman
    adına dönüşür.
 3. `test/` ve `pool/` klasörleri ayrı ayrı içe aktarılabilir; birimlerin
-   hangi kümeye ait olduğu `split_v1.json`'dan bellidir, INCEpTION'a
+   hangi kümeye ait olduğu `split_v2.json`'dan bellidir, INCEpTION'a
    ayrıca girilmesine gerek yok.
 4. İçe aktarma sonrası doküman sayısı = KT sayısı (165; test 52 + havuz 113),
-   her dokümandaki blok sayısı `inception_manifest_v1.json` ile tutmalı.
+   her dokümandaki blok sayısı `inception_manifest_v2.json` ile tutmalı.
 
 ## Etiketleme ve dışa aktarma
 
