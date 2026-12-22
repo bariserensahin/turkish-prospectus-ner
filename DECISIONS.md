@@ -78,9 +78,11 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 
 - **Öneri (2026-12-21, A):** ortak sunucuda tek INCEpTION; üç kullanıcı, B curator, A manager. Gerekçe: hazır curation/uyum ekranı. Alternatif: yerel kurulum + dışa aktarımların ekip klasöründe birleştirilmesi. Sunucu erişimi netleşince kesinleşir. Kurulum ve içe/dışa aktarma adımları: `docs/inception.md`.
 
+- **Görev devri (2026-12-22):** INCEpTION yönetimi, ön etiket betiği, K alt kümeleri, yayın, TİTCK yazışması ve makalenin veri seti bölümü A'dan B'ye geçti; B hem manager hem curator. A pilotta ikinci etiketleyici, ana etiketlemede kendi payı ve B–C hakemliğiyle devam eder (pilotta A yapamazsa C). Pilotun iki kopyası aynı kişiye verilmez: uyum ölçümü iki bağımsız etiketleyici ister.
+
 ## Açık sorular
 
-- [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (A) — araştırma yapıldı, yazılı teyit bekleniyor (aşağıya bak)
+- [ ] TİTCK KT metinlerinin yeniden dağıtım koşulu (B; 2026-12-22'de A'dan devralındı) — araştırma yapıldı, yazılı teyit bekleniyor (aşağıya bak)
 - [ ] BioBERTurk lisansı: model sayfasında yok, yazarlara sorulacak (C)
 - [ ] Kapalı LLM API bütçesi (C)
 - [ ] Kod lisansı (öneri: MIT) ve veri lisansı (ekip kararı)

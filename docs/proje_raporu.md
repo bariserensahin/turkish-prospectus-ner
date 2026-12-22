@@ -324,6 +324,8 @@ Her kişinin aşama aşama görev listesi ve projenin güncel durumu: Kişi plan
 | B | Etiketleme ve kalite | 2, 3, 4 ve hata analizi | 1, 7 | Etiketleme kılavuzu, pilot ve uyum raporu, hakem kararları, `v1.0`, kirlenme alt seti, hata analizi |
 | C | Modeller ve değerlendirme | 6, 7 ve grafikler | 3, 5 | Encoder/GLiNER/LLM hatları, TLNER sonuçları, tüm deney sonuçları, öğrenme eğrileri, kesişme tablosu |
 
+> **2026-12-22 güncellemesi:** A'nın kalan teknik ve yayın işleri B'ye geçti. Güncel dağılım ve sıra: [etiketleme planı](etiketleme_plani.md).
+
 ### Kişi A · Veri ve altyapı
 
 - [ ] GitHub deposunu, klasör yapısını ve ortak ortamı kur (Aşama 0)

@@ -169,6 +169,6 @@ paper/       makale taslağı
 
 | Rol | Sorumluluk |
 | --- | --- |
-| A · Veri ve altyapı | veri hattı, alt küme dosyaları, yayın |
-| B · Etiketleme ve kalite | kılavuz, pilot, uyum, hakemlik, hata analizi |
+| A · Veri ve altyapı | veri hattı (tamamlandı), pilotta ikinci etiketleyici, etiketleme payı, hakemlik, gözden geçirme |
+| B · Etiketleme ve kalite | kılavuz, INCEpTION, pilot, uyum, hakemlik, prospektüs alt kümeleri, hata analizi, yayın |
 | C · Modeller ve değerlendirme | encoder / GLiNER / LLM deneyleri, değerlendirme, grafikler |

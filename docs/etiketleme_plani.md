@@ -1,9 +1,9 @@
 # Etiketleme ve yol haritası
 
-Tarih: 2026-12-22 · main `c6b3100` · Hazırlayan: C (Barış)
+Tarih: 2026-12-22 · main `228a370` · Hazırlayan: C (Barış)
 
 Kod tarafı etiketlemeye hazır: veri hattı, INCEpTION dosyaları, içe aktarma, uyum ölçümü ve dört model
-ailesinin deney hattı main'de; 25 test geçiyor. Sıradaki iş **insan eliyle etiketleme**. Bu dosya, etiketlemenin
+ailesinin deney hattı main'de; 31 test geçiyor. Sıradaki iş **insan eliyle etiketleme**. Bu dosya, etiketlemenin
 nasıl yapılacağını ve bundan sonraki bütün işleri sırasıyla branch ve PR olarak verir.
 
 Sıra altı aşamadır; her aşama bir öncekinin kapısı geçilmeden başlamaz:
@@ -18,6 +18,12 @@ Sıra altı aşamadır; her aşama bir öncekinin kapısı geçilmeden başlamaz
 | 6 | Yayın | Veri seti ve kod DOI ile atıf yapılabilir; makale taslağı tam |
 
 C'nin TLNER işleri (açık Türkçe LLM, XLM-R, GLiNER ince ayarı) etiketlemeyi beklemez; 2–4. aşamalarla paralel yürür.
+
+**Görev dağılımı (2026-12-22):** A'nın kalan teknik ve yayın işleri B'ye geçti: INCEpTION kurulumu ve yönetimi,
+ön etiket betiği, K alt kümeleri, yayın, TİTCK yazışması ve makalenin veri seti bölümü. A'da kalanlar: pilotta
+ikinci etiketleyicilik, ana etiketlemedeki payı, B–C KT'lerinde hakemlik ve B'nin PR'larını gözden geçirme.
+Pilotu iki ayrı kişi etiketlemek zorunda olduğu için A'nın pilotu B'ye geçemez; A yapamazsa C yapar. Atama tablosu
+(`assignments.csv`) değişmedi.
 
 ---
 
@@ -54,7 +60,7 @@ git status                                     # temiz olmalı: data/splits/ alt
 Kontrol: `data/annotation/inception_import/` altında 165 dosya, her birinde 18 blok (`inception_manifest_v2.json`
 ile aynı). B'nin korpusunda 57 kimlik uyuşmazlığı bildirildi; B bu adımı tamamlamadan etiketlemeye devam etmez.
 
-### 2.2 INCEpTION kurulumu (A, manager)
+### 2.2 INCEpTION kurulumu (B, manager)
 
 - **Ortak sunucu** önerilir (`docs/inception.md`): curation ekranı iki etiketleyicinin aynı KT'deki etiketlerini
   yan yana gösterir; uyuşanları otomatik birleştirir, farklılıkları hakeme bırakır
@@ -65,7 +71,8 @@ ile aynı). B'nin korpusunda 57 kimlik uyuşmazlığı bildirildi; B bu adımı 
   `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`.
 - **Öneri modülleri (recommenders) kapalı.** INCEpTION etiketlerden öğrenip gri öneriler gösterebilir; bu bir
   çeşit ön etikettir ve bölüm 2.6'daki karar verilmeden açılmaz, test KT'lerinde hiç açılmaz.
-- **Roller:** herkes annotator; B curator; A manager.
+- **Roller:** herkes annotator; B manager ve curator. B yönetici olarak A'nın etiketlerini açabilir; pilot
+  bitip uyum ölçülene kadar **açmaz** (kural 2).
 - **İçe aktarma:** `inception_import/test/` ve `pool/` klasörleri, biçim CoNLL 2002. Sonuç 165 doküman
   (52 test + 113 havuz).
 - **Atama (statik):** `data/annotation/assignments.csv`'deki her KT, `etiketleyici1` ve varsa `etiketleyici2`
@@ -76,7 +83,7 @@ ile aynı). B'nin korpusunda 57 kimlik uyuşmazlığı bildirildi; B bu adımı 
 
 ### 2.3 Pilot (20 KT, A ve B)
 
-1. A ve B, `pilot_v1.txt`'deki 20 havuz KT'sini (360 birim) **birbirinden habersiz** etiketler. Her KT için
+1. A ve B, `pilot_v1.txt`'deki 20 havuz KT'sini (360 birim) **birbirinden habersiz** etiketler. A yapamazsa yerine C geçer; iki kopyayı aynı kişi etiketleyemez. Her KT için
    harcanan dakika `data/annotation/progress.csv`'ye yazılır; ana etiketleme takvimi bu ölçümle kurulur.
 2. Dışa aktarım iki ayrı klasöre: `data/annotation/exports/a_pilot/`, `.../b_pilot/` (git dışı).
 3. Uyum: `python src/eval/agreement.py --a data/annotation/exports/a_pilot --b data/annotation/exports/b_pilot`
@@ -145,9 +152,9 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 | # | Branch | Sahibi | İçerik | Bekler | Geçme ölçütü |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `b/kirlenme` (#19, düzeltme) | B | "şüpheli" alanları `temiz_ruhsat` / `temiz_sadece_kt_tarihi`: ruhsatı kesimden sonra olan KT'yi model görmemiştir, yani temizdir. Kesim tarihi C'nin seçtiği modele göre | C'nin LLM seçimi (#9) | Alan adları ve açıklama doğru; kesim tarihi kaynağıyla |
-| 2 | İş: B'nin ortamı | B (A yardım) | Bölüm 2.1 | — | Manifest v2 ile 0 uyuşmazlık |
+| 2 | İş: B'nin ortamı | B (C yardım) | Bölüm 2.1 | — | Manifest v2 ile 0 uyuşmazlık |
 | 3 | `b/pilot-etiket` (#20, yeniden) | B | Etiketlerin kaynağı PR açıklamasında. Model üretimiyse kapatılır; insan eliyle etiketlenen pilot yeni PR'la gelir. Hacim tablosu içe aktarılmış dosyadan; etiketler `.py` içinde değil, yalnız CoNLL dışa aktarımında | 2 | Etiketler insan eliyle; tablo `import_annotations.py` çıktısıyla tutuyor |
-| 4 | `a/inception-v2` | A | `docs/inception.md`: sunucu kararı, sabit sürüm, recommender'lar kapalı, statik atama adımları, kişisel dışa aktarımın nasıl alındığı (pilotta doğrulanır); `DECISIONS.md` | — | Üç kişi giriş yapıp kendi listesini görüyor; deneme dışa aktarımı içe aktarmadan geçiyor |
+| 4 | `b/inception-v2` | B | `docs/inception.md`: sunucu kararı, sabit sürüm, recommender'lar kapalı, statik atama adımları, kişisel dışa aktarımın nasıl alındığı (pilotta doğrulanır); `DECISIONS.md` | 2 | Üç kişi giriş yapıp kendi listesini görüyor; deneme dışa aktarımı içe aktarmadan geçiyor |
 | 5 | `c/uyum-raporu` | C | `agreement.py`'ye KT düzeyinde bootstrap güven aralığı ve `disagreements.csv`'ye anlaşmazlık türü sütunu (sınır / tür / kaçırma) | — | Testler; örnek dışa aktarımda CI ve tür sayıları |
 | 6 | `c/labels-prosp` | C | `configs/labels_prosp.json`: 8 türün Türkçe/İngilizce adı ve bir satırlık tanımı (önce v0.1'den, kılavuz v1'den sonra güncellenir) | — | GLiNER ve LLM `--data prosp` ile çalışıyor |
 
@@ -155,7 +162,7 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 
 | # | Branch | Sahibi | İçerik | Bekler | Geçme ölçütü |
 | --- | --- | --- | --- | --- | --- |
-| 7 | İş: pilot etiketleme | A, B | Bölüm 2.3 adım 1–2, süre kaydıyla | 2, 4 | 2 × 360 birim, içe aktarma hatasız |
+| 7 | İş: pilot etiketleme | A (yapamazsa C), B | Bölüm 2.3 adım 1–2, süre kaydıyla | 2, 4 | 2 × 360 birim, içe aktarma hatasız |
 | 8 | `b/kilavuz-v1` | B | Bölüm 2.3 adım 3–5; `reports/pilot_agreement.md`; kılavuz v1; alan uzmanıyla bir saatlik oturum (`YAN_ETKI`–`HASTALIK`) | 7 | F1 ≥ 0,80 (yoksa ikinci pilot, v1.1) |
 | 9 | Karar: açık LLM | C | Turkish-Gemma-9b mi, Trendyol-LLM-8B mi; eğitim kesim tarihi B'ye (#1) | — | `DECISIONS.md`'de |
 
@@ -166,7 +173,7 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 | 10 | `b/atama-v1.1` | B | Kalan 23 test KT'sinin çift etiketi kararı (2.5); ön etiket kararı (2.6); `assignments.csv` güncel | 8 | Karar ve tablo main'de |
 | 11 | İş: test seti | Herkes | 52 test KT'si; haftalık `b/ilerleme-<hafta>` PR'ı (`progress.csv`) | 10 | Test KT'lerinin hepsi "bitti", curation tamam |
 | 12 | `b/kilavuz-v1.x` (gerektikçe) | B | Yeni kural + etkilenen etiketler için düzeltme listesi | — | Sürüm notu ve liste |
-| 13 | `a/on-etiket` (yalnız karar çıkarsa) | A | Sözlük tahminlerini INCEpTION'a ön etiket olarak yüklenecek CoNLL'e çeviren betik; 5 KT'lik deneme sonucu | 10, 11 | Deneme raporu; yalnız havuz KT'leri |
+| 13 | `b/on-etiket` (yalnız karar çıkarsa) | B | Sözlük tahminlerini INCEpTION'a ön etiket olarak yüklenecek CoNLL'e çeviren betik; 5 KT'lik deneme sonucu | 10, 11 | Deneme raporu; yalnız havuz KT'leri |
 | 14 | İş: havuz | Herkes | 113 havuz KT'si | 11 | Havuz KT'lerinin hepsi "bitti" |
 
 ### Aşama 4 · Kalite ve dondurma
@@ -179,7 +186,7 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 
 | # | Branch | Sahibi | İçerik | Bekler | Geçme ölçütü |
 | --- | --- | --- | --- | --- | --- |
-| 16 | `a/kshot-prosp` | A | `python src/data/make_kshot.py --data prosp`: 30 alt küme + doğrulama tablosu | 15 | Her dosyada her tür ≥ K ya da raporda açıklama |
+| 16 | `b/kshot-prosp` | B | `python src/data/make_kshot.py --data prosp`: 30 alt küme + doğrulama tablosu | 15 | Her dosyada her tür ≥ K ya da raporda açıklama |
 | 17 | `c/prosp-matris` | C | BERTurk, XLM-R (ve lisans çıkarsa BioBERTurk) 35'er koşu; GLiNER K = 0 ve ince ayar; LLM K = 0/5/10; sözlük; kirlenme alt kümesinde ayrı F1 | 6, 16 | Dört ailenin tablosu ve öğrenme eğrisi |
 | 18 | `c/anlamlilik` | C | Aileler arası eşleştirilmiş bootstrap (Holm düzeltmesi), kesişen K tablosu; B'ye K = 10 ve tam veri tahminleri | 17 | Bütün karşılaştırmalar CI ve p ile `reports/`'ta |
 | 19 | `b/hata-analizi` | B (C ile) | 50 LLM çıktısının eşlemesini elle denetle; her aileden 100 hata; `reports/error_analysis.md` | 18 | Her aile için kategori tablosu |
@@ -196,8 +203,8 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 
 | # | Branch | Sahibi | İçerik | Bekler | Geçme ölçütü |
 | --- | --- | --- | --- | --- | --- |
-| 20 | `a/yayin-v1` | A | Veri kartını gerçek sayılarla tamamla; lisans kararına göre etiket + hizalama betiği; `LICENSE` (kod ve veri ayrı); `git log` metin ve anahtar taraması; GitHub release + Zenodo DOI | 15, TİTCK cevabı | DOI ile atıf |
-| 21 | `c/makale`, `b/makale`, `a/makale` | Herkes | C: deney düzeneği, sonuçlar, tartışma. B: etiketleme süreci, uyum, hata analizi. A: veri seti bölümü | 18, 19 | Taslak tam |
+| 20 | `b/yayin-v1` | B | Veri kartını gerçek sayılarla tamamla; lisans kararına göre etiket + hizalama betiği; `LICENSE` (kod ve veri ayrı); `git log` metin ve anahtar taraması; GitHub release + Zenodo DOI | 15, TİTCK cevabı | DOI ile atıf |
+| 21 | `c/makale`, `b/makale` | C, B | C: deney düzeneği, sonuçlar, tartışma. B: veri seti, etiketleme süreci, uyum, hata analizi. A okur ve düzeltir | 18, 19 | Taslak tam |
 
 ---
 
@@ -210,7 +217,7 @@ Sonunda `data-v1.0` git etiketi; sonradan bulunan hata `v1.1` olarak ayrı yayı
 - Kod değişikliği testsiz girmez: `python -m pytest -q tests` geçmeli.
 - Metin içeren dosya, `.env` ya da API anahtarı commit'lenmez; `data/splits/` altındaki donmuş dosyalar
   değiştirilmez (gerekirse yeni sürüm `v3`).
-- PR'ı yazanın dışında bir kişi gözden geçirir; birleştirme "merge commit" ile.
+- PR'ı yazanın dışında bir kişi gözden geçirir (B'ninkileri A ya da C, C'ninkileri B ya da A); birleştirme "merge commit" ile.
 - Veri sürümleri git etiketidir (`data-v1.0`); deney sonuçları hangi etiketle üretildiğini `metrics.json`'da taşır.
 
 ## Kaynaklar
