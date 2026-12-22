@@ -48,6 +48,8 @@ Pilotu iki ayrı kişi etiketlemek zorunda olduğu için A'nın pilotu B'ye geç
 
 ## 2. Etiketleme nasıl yapılır
 
+Ekran ekran anlatım: [etiketleme rehberi](etiketleme_rehberi.md).
+
 ### 2.1 Ortam (herkes, bir kez; sonra her `git pull`'dan sonra son adım)
 
 ```powershell
@@ -85,8 +87,9 @@ ile aynı). B'nin korpusunda 57 kimlik uyuşmazlığı bildirildi; B bu adımı 
 
 1. A ve B, `pilot_v1.txt`'deki 20 havuz KT'sini (360 birim) **birbirinden habersiz** etiketler. A yapamazsa yerine C geçer; iki kopyayı aynı kişi etiketleyemez. Her KT için
    harcanan dakika `data/annotation/progress.csv`'ye yazılır; ana etiketleme takvimi bu ölçümle kurulur.
-2. Dışa aktarım iki ayrı klasöre: `data/annotation/exports/a_pilot/`, `.../b_pilot/` (git dışı).
-3. Uyum: `python src/eval/agreement.py --a data/annotation/exports/a_pilot --b data/annotation/exports/b_pilot`
+2. Proje zip'i `python src/data/unpack_inception.py pilot.zip --out data/annotation/exports/pilot` ile kişi
+   klasörlerine ayrılır (git dışı).
+3. Uyum: `python src/eval/agreement.py --a data/annotation/exports/pilot/a --b data/annotation/exports/pilot/b`
    → `agreement_summary.md` (F1, güven aralığı, anlaşmazlık kategorileri) ve `disagreements.csv`.
 4. Anlaşmazlıklar üç türe ayrılır: **sınır** (aynı tür, farklı uçlar), **tür** (aynı uçlar, farklı tür),
    **kaçırma** (yalnız bir tarafta). En sık 10 anlaşmazlık için kılavuza kural ya da örnek eklenir.
