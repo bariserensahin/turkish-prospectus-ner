@@ -15,6 +15,10 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
 5. **Parantez içi açıklama ayrı varlıktır:** "yüzde, dilde ve boğazda şişlik (anjiyoödem)" → iki `YAN_ETKI`.
    Ancak parantez **tanım** içeriyorsa (eş anlam değil, açıklama) içi `O` kalır:
    "Agranülositoz (akyuvar sayısının azalması)" → yalnız `Agranülositoz` `YAN_ETKI`.
+   Eş anlam ya da açılım parantezleri **aynı türde olsa bile ayrı varlıktır** ve öbeği
+   böler (kural 6); `(` ve `)` tokenları `O` olur. İstisna: tescilli adın ya da doz
+   biriminin ayrılmaz parçası olan parantezler varlığa dahildir (kural 7,
+   `MON . NaF ( 18F )`, `10.000 Uluslararası Ünite ( IU )`).
 6. **Süreksiz varlık yoktur:** Bitişik öbek tek varlık olarak etiketlenir. Parantez ya da ek
    açıklama öbeği bölerse iki ayrı bitişik varlık olarak etiketlenir
    ("helicobacter pylori (...) enfeksiyonları" → `enfeksiyonları` tek başına).
@@ -159,7 +163,7 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
 | KT0001-s1-8576d6c2 | `MON . NaF ( 18F )` | tek `ILAC` (0-5) | Tescilli adın içindeki nokta/parantez/izotop ada dahil; `’ı` ayrı token `O` |
 | KT0014-s0-a1685bc6 | `10.000 Uluslararası Ünite ( IU )` | tek `DOZ` | Birim ifadesinin parantezli kısaltması dozun parçası |
 | KT0014-s0-a1685bc6 | `( anti Faktör Xa )` | `O` | Tanım/sınıf betimlemesi; eş anlam ad değil |
-| KT0040-s1-f88ef9f5 | `... tinea ( Mantar ) ( Atlet ayağı ) enfeksiyonlarının` | tek `HASTALIK` (15-35) | Parantezler aynı hastalığın eş adları; kesintisiz tek öbek sayıldı, parantez içi de `HASTALIK` (tür aynı) |
+| KT0040-s1-f88ef9f5 | `... ayaklardaki tinea ( Mantar ) ( Atlet ayağı ) enfeksiyonlarının` | bölge zinciri + `tinea` (15-27), `Mantar` (29), `Atlet ayağı` (32-34), `enfeksiyonlarının` (35) ayrı `HASTALIK` | Eş anlam parantezleri ayrı varlık (kural 5, karar 3); parantez öbeği böler (kural 6); `(`/`)` `O` |
 | KT0052-s1-bd898ea3 | `vulvavajinal kandidiyazis ( Candida albicans ... enfeksiyonu )` | `kandidiyazis` `HASTALIK`; paren içi belirti adları `HASTALIK`, `Candida albicans` `O` | Organizma adı varlık değil; paren içi belirtiler ayrı varlık (kural 5) |
 | KT0076-s1-39aebadf | `IM / IV ( kas veya damar içine uygulanan ilaç ) yolla` | `IM / IV` ve `kas veya damar içine` ayrı `YOL` | Kısaltma ve parantez açılımı iki ayrı varlık (karar 3); `yolla` edat `O` |
 | KT0123-s1-5557b77e | `helicobacter pylori (...) enfeksiyonlarının` | yalnız `enfeksiyonlarının` `HASTALIK` | Parantez öbeği böldüğü için süreksiz varlık kurulamaz (kural 6) |
@@ -173,3 +177,5 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
 - v0.1 · 10 prospektüslük tek etiketleyici pilotu (180 birim): organizmalar, tanım
   parantezleri, sınıf adları, göndermeler, sıklık ifadeleri `O` kararı; 6 açık şema
   sorusuna karar taslağı; tür başına gerçek örnekler; zor örnekler tablosu.
+- v0.1.1 · KT0040 parantez örneği kural 5/6 ile uyumlu hale getirildi: eş anlam
+  parantezleri aynı türde olsa bile ayrı varlık; v01 pilot etiketleri düzeltildi.
