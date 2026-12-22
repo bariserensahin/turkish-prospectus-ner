@@ -1,5 +1,8 @@
 # Etiketleme ve yol haritası
 
+> **Eski yöntem.** Etiketleme artık yerel sayfayla ve 10 türle yapılıyor: [etiketleme rehberi](etiketleme_rehberi.md),
+> [güncel plan](pr_plani.md). Bu dosya INCEpTION'a dönülürse diye duruyor.
+
 Tarih: 2026-12-22 · main `228a370` · Hazırlayan: C (Barış)
 
 Kod tarafı etiketlemeye hazır: veri hattı, INCEpTION dosyaları, içe aktarma, uyum ölçümü ve dört model

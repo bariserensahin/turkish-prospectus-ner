@@ -16,17 +16,17 @@ SPLIT = json.loads((ROOT / "data/splits/split_v2.json").read_text(encoding="utf-
 
 
 def test_counts_and_split():
-    assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "olcum": 3, "olcum2": 3, "test": 52, "havuz_denetim": 34, "havuz_model": 63}
+    assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "olcum": 3, "test": 52, "havuz": 37, "havuz_yedek": 63}
     assert {r["kt_id"] for r in ROWS if r["gorev"] == "test"} == set(SPLIT["test"])
     assert {r["kt_id"] for r in ROWS if r["gorev"] != "test"} == set(SPLIT["pool"])
-    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] in ("test", "olcum", "olcum2"))
+    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] in ("test", "olcum", "havuz"))
 
 
 def test_practice_kts_are_unseen():
     practice = {r["kt_id"] for r in ROWS if r["gorev"] == "alistirma"}
     pilot = set((ANN / "pilot_v1.txt").read_text(encoding="utf-8").split())
     assert not practice & (pilot | ma.GUIDELINE_KTS)
-    assert not {r["kt_id"] for r in ROWS if r["gorev"] in ("olcum", "olcum2")} & (pilot | ma.GUIDELINE_KTS)
+    assert not {r["kt_id"] for r in ROWS if r["gorev"] == "olcum"} & (pilot | ma.GUIDELINE_KTS)
     assert practice == set((ANN / "alistirma_v1.txt").read_text(encoding="utf-8").split())
     assert len({r["atc1"] for r in ROWS if r["kt_id"] in practice}) == 10
 
@@ -34,6 +34,8 @@ def test_practice_kts_are_unseen():
 def test_double_annotation_is_three_different_people():
     double = [r for r in ROWS if r["etiketleyici2"]]
     assert len(double) == 29 and all(r["gorev"] == "test" for r in double)
+    first = Counter(r["etiketleyici1"] for r in ROWS if r["gorev"] == "test")
+    assert first == {"A": 37, "C": 15} and all(r["etiketleyici2"] == "B" for r in double)
     assert all({r["etiketleyici1"], r["etiketleyici2"], r["hakem"]} == {"A", "B", "C"} for r in double)
 
 

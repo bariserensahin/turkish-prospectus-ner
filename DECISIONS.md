@@ -27,8 +27,10 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 - Uyum 3 yeni havuz KT'siyle (`gorev = olcum`) yeniden ölçülür: iki kişi birbirini görmeden etiketler.
   F1 ≥ 0,80 değilse havuza ön etiket konmaz.
 - 1. ölçüm (KT0048, KT0151, KT0167): F1 **0,73** (54 birim, 99 ve 104 varlık; `ILAC` dışında 0,59). Kapı geçilmedi.
-  Kararlar 17–20 eklendi. 2. ve son ölçüm başka 3 KT ile yapılır (`gorev = olcum2`); iki sonuç da raporlanır.
-  Ölçüm KT'leri denetim payından alındı (40 → 34).
+  Kararlar 17–20 eklendi. 2. ölçüm yapılmadı (Barış, 2026-12-22). Havuza ön etiket konmaz.
+- **Yeni iş dağılımı (Barış, 2026-12-22):** ana etiketleyici Barış Ercan (A): 37 test + 37 havuz KT'si, elle.
+  Barış (C): 15 test KT'si. KaniCan (B): 29 test KT'sinin ikinci etiketi. Kalan 63 havuz KT'si yedekte.
+  A ve B önce 10 alıştırma KT'sini görmeden etiketler (F1 ≥ 0,80).
 - Ön etiketleyen model (Claude Opus 5.6) karşılaştırılan modeller arasında yer almaz.
 
 ## Etiket şeması (10 tür, 2026-12-22)

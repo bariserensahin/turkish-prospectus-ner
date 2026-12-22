@@ -16,8 +16,9 @@ Tarayıcı kendiliğinden açılır. Etiketlerken terminal açık kalır; kapatm
 | Komut eki | İşlevi |
 | --- | --- |
 | (yok) | 10 alıştırma KT'si |
-| `--gorev olcum`, `--gorev olcum2` | Uyum ölçümleri, 3'er KT |
-| `--gorev test` | 52 test KT'si (kılavuz v1'den sonra) |
+| `--gorev olcum` | 1. uyum ölçümünün 3 KT'si |
+| `--gorev test` | Sana atanan test KT'leri |
+| `--gorev havuz` | Sana atanan havuz KT'leri |
 | `--ozet` | Kaç KT bitti, KT başına kaç dakika |
 | `--kisi A`, `--kisi B` | Sonradan katılanlar; yalnız kendilerine atanan KT'ler gelir |
 
