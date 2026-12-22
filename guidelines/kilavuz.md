@@ -164,6 +164,12 @@ v0.2: şema soruları karara bağlandı; `YARDIMCI_MADDE` ve `TEDAVI` türleri e
    sözcük girerse iki ayrı varlık.
 9. **Dozun parantezli karşılığı** dozla birlikte tek `DOZ`: "1 tablet (500 mg)". Karar 1'in istisnasıdır.
 10. **"8 saatte bir tablet"**: "8 saatte bir" `SIKLIK_SURE`, "tablet" `FORM`.
+    **"Günde bir tablet"** ise "günde 1 tablet" gibidir: "günde" `SIKLIK_SURE`, "bir tablet" `DOZ`.
+11. **"… içeren ilaçlar"** kalıbında yalnız madde adı etiketlenir: "östrojen hormonu içeren ilaçlar" →
+    `östrojen` `ETKIN_MADDE`, kalanı `O`.
+12. **İlaç sınıfının önündeki sıfat** varlığa dahildir: "güçlü steroid kullanımı" → `güçlü steroid` `TEDAVI`.
+13. **Ortak sözcüklü sıralama** tek varlıktır: "kas ağrısı veya güçsüzlüğü". İki parça da tek başına tamsa
+    ayrı etiketlenir: "bulantı veya kusma".
 
 Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
 varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
@@ -191,4 +197,5 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
   sorusuna karar taslağı; tür başına gerçek örnekler; zor örnekler tablosu.
 - v0.2 (2026-12-22) · şema kararları kesinleşti: eş ad parantezi iki varlık; yeni türler `YARDIMCI_MADDE` ve
   `TEDAVI`; genel sorun başlıkları bağlama göre etiketlenir. Kural 10 ve KT0040 örneği buna göre değişti.
-  İlk alıştırma KT'sinden sonra 8–10. kararlar eklendi (yan yana süre ve sıklık, doz parantezi, "8 saatte bir tablet").
+  İlk alıştırma KT'sinden sonra 8–10. kararlar eklendi (yan yana süre ve sıklık, doz parantezi, "8 saatte bir tablet"),
+  sonraki üç KT'den sonra 11–13. kararlar ve "günde bir tablet" açıklaması eklendi.

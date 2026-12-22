@@ -30,6 +30,7 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 5. Genel sorun başlıkları ("Kalp sorunları:") bağlama göre `HASTALIK` ya da `YAN_ETKI`.
 6. Göndermeler ve yan etki sıklığı ifadeleri → `O`.
 7. Yan yana süre ve sıklık tek `SIKLIK_SURE`; dozun parantezli karşılığı tek `DOZ`; "8 saatte bir tablet" → "8 saatte bir" `SIKLIK_SURE`, "tablet" `FORM`.
+8. "Günde bir tablet" → "günde" `SIKLIK_SURE`, "bir tablet" `DOZ`; "… içeren ilaçlar"da yalnız madde adı; ilaç sınıfının sıfatı dahil; ortak sözcüklü sıralama ("kas ağrısı veya güçsüzlüğü") tek varlık.
 
 Ek: hastalık yapıcı organizmalar (Candida, Giardia, H. pylori) → `O`; tanım parantezleri → `O`;
 eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama → `I-TUR`.
