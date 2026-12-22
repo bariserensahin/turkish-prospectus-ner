@@ -39,6 +39,7 @@ h3{font-size:13px;color:var(--mut);font-weight:600;margin:26px 0 6px;border-bott
 .t{padding:3px 0;border-radius:3px}.t.s{background:var(--sel)}
 .ent{position:relative;border-bottom:3px solid var(--c);padding-bottom:1px}
 .ent::after{content:attr(data-n);font:700 10px/1 "Segoe UI",sans-serif;color:var(--c);position:absolute;left:0;top:-8px;white-space:nowrap;pointer-events:none}
+.ent.odd{border-bottom-style:dashed}
 .skip{opacity:.5}.skip .toks{cursor:default}
 #note{max-width:80ch;margin-top:28px}#note label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 #note textarea{width:100%;min-height:80px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:15px}
@@ -53,7 +54,7 @@ kbd{font-family:Consolas,monospace}
 <header><h2 id="name">Soldan bir prospektüs seç</h2><span id="info" role="status"></span><button id="done" hidden>Bitti</button></header>
 <div id="bar" role="toolbar" aria-label="Etiketler"></div>
 <div id="doc"></div>
-<div id="help">Fareyle seç, <kbd>1</kbd>–<kbd>9</kbd> ve <kbd>0</kbd> ile tür ver · etikete tıklayıp türünü değiştir · <kbd>Del</kbd> sil · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seçimin sonunu kaydır · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Esc</kbd> vazgeç</div>
+<div id="help">Fareyle seç, <kbd>1</kbd>–<kbd>9</kbd> ve <kbd>0</kbd> ile tür ver · etikete tıklayıp türünü değiştir · <kbd>Del</kbd> sil · <kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seçimin sonunu kaydır · <kbd>Ctrl</kbd>+<kbd>Z</kbd> geri al · <kbd>Esc</kbd> vazgeç · kesik çizgi: parantez ya da uzunluk, bir daha bak</div>
 </main>
 <script>
 "use strict";
@@ -99,7 +100,7 @@ function draw(i){
   const tok=(k,end)=>{const t=document.createElement("span");t.className="t"+(sel&&sel.u===i&&k>=sel.s&&k<sel.e?" s":"");t.dataset.k=k;t.textContent=u.tokens[k]+(end||k===u.tokens.length-1?"":" ");return t;};
   for(let k=0;k<u.tokens.length;){
     const s=at[k]; if(!s){el.append(tok(k++));continue;}
-    const w=document.createElement("span");w.className="ent";w.style.setProperty("--c",`var(--${s[2]})`);w.dataset.n=NAMES[s[2]];
+    const w=document.createElement("span");const o=odd(u.tokens,s);w.className="ent"+(o?" odd":"");if(o)w.title="Kontrol et: parantez ya da çok uzun seçim";w.style.setProperty("--c",`var(--${s[2]})`);w.dataset.n=NAMES[s[2]];
     while(k<s[1]){w.append(tok(k,k===s[1]-1));k++;} el.append(w," ");
   }
 }
@@ -113,8 +114,22 @@ function edit(u,spans){
   undo.push([u,JSON.stringify(D.birimler[u].spans)]);D.birimler[u].spans=spans.sort((a,b)=>a[0]-b[0]);
   if(D.durum==="yeni")D.durum="suruyor"; pick(null);draw(u);change(0);
 }
+// Kılavuz kural 7: varlığın başında/sonunda noktalama olmaz. Eşi içeride olan parantez kalır.
+function trim(tk,s,e){
+  const P=/^[,.;:®™“”"]$/;
+  while(e-s>1){
+    const a=tk[s],b=tk[e-1],has=c=>tk.slice(s+1,e-1).includes(c);
+    if(P.test(a)||a===")"||(a==="("&&b!==")"&&!has(")")))s++;
+    else if(P.test(b)||b==="("||(b===")"&&a!=="("&&!has("(")))e--;
+    else if(a==="("&&b===")"&&!has("(")){s++;e--;}
+    else break;
+  }
+  return [s,e];
+}
+// Yalnız biçim uyarısı: parantezi içine alan ya da çok uzun seçim. Doğru etiketi söylemez.
+const odd=(tk,[s,e,t])=>(t!=="DOZ"&&tk.slice(s,e).some(x=>x==="("||x===")"))||(e-s>6&&!["HASTALIK","YAN_ETKI","SIKLIK_SURE","DOZ"].includes(t));
 function label(t){
-  if(!sel)return;const {u,s,e,old}=sel;
+  if(!sel)return;const {u,old}=sel,[s,e]=trim(D.birimler[u].tokens,sel.s,sel.e);
   edit(u,D.birimler[u].spans.filter(x=>x!==old&&(x[1]<=s||x[0]>=e)).concat([[s,e,t]]));
 }
 function remove(){if(sel&&sel.old)edit(sel.u,D.birimler[sel.u].spans.filter(x=>x!==sel.old));}

@@ -16,16 +16,17 @@ SPLIT = json.loads((ROOT / "data/splits/split_v2.json").read_text(encoding="utf-
 
 
 def test_counts_and_split():
-    assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "test": 52, "havuz_denetim": 40, "havuz_model": 63}
+    assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "olcum": 3, "test": 52, "havuz_denetim": 37, "havuz_model": 63}
     assert {r["kt_id"] for r in ROWS if r["gorev"] == "test"} == set(SPLIT["test"])
     assert {r["kt_id"] for r in ROWS if r["gorev"] != "test"} == set(SPLIT["pool"])
-    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] == "test")
+    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] in ("test", "olcum"))
 
 
 def test_practice_kts_are_unseen():
     practice = {r["kt_id"] for r in ROWS if r["gorev"] == "alistirma"}
     pilot = set((ANN / "pilot_v1.txt").read_text(encoding="utf-8").split())
     assert not practice & (pilot | ma.GUIDELINE_KTS)
+    assert not {r["kt_id"] for r in ROWS if r["gorev"] == "olcum"} & (pilot | ma.GUIDELINE_KTS)
     assert practice == set((ANN / "alistirma_v1.txt").read_text(encoding="utf-8").split())
     assert len({r["atc1"] for r in ROWS if r["kt_id"] in practice}) == 10
 

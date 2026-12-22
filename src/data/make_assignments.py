@@ -5,7 +5,8 @@ Girdi : data/annotation/assignments_v1.csv (üç kişilik ilk atama), data/split
 Çıktı : data/annotation/assignments.csv, data/annotation/alistirma_v1.txt
 
 Görevler:
-  alistirma     10 havuz KT'si; 4'ü elle, 6'sı ön etiket + insan denetimi (ON_ETIKETLI). Her yeni etiketleyici önce bunları yapar.
+  alistirma     10 havuz KT'si; ön etiket/düzeltme + insan denetimi. (Sonradan katılan önce bunları görmeden yapar.) Her yeni etiketleyici önce bunları yapar.
+  olcum         3 havuz KT'si; alıştırmadan sonra iki kişi birbirini görmeden etiketler (uyum ölçümü).
   test          52 test KT'si; elle. 29'unun ikinci etiketleyicisi var (A ve B katılınca).
   havuz_denetim 40 havuz KT'si; ön etiket + insan denetimi.
   havuz_model   63 havuz KT'si; yalnız ön etiket, ana deneylere girmez.
@@ -23,11 +24,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ANN = ROOT / "data" / "annotation"
 SEED = 13
-N_PRACTICE, N_REVIEW = 10, 40
+N_PRACTICE, N_REVIEW, N_MEASURE = 10, 40, 3  # ölçüm KT'leri denetim payından alınır
 GUIDELINE_KTS = {"KT0001", "KT0014", "KT0027", "KT0040", "KT0052", "KT0076", "KT0123", "KT0136", "KT0147", "KT0159"}
-KAYNAK = {"alistirma": "elle", "test": "elle", "havuz_denetim": "denetlenmis", "havuz_model": "model"}
-# 2026-12-22: Barış'ın isteğiyle bu alıştırma KT'lerini Koç ön etiketledi, Barış denetliyor.
-ON_ETIKETLI = {"KT0073", "KT0083", "KT0092", "KT0108", "KT0120", "KT0155"}
+KAYNAK = {"alistirma": "denetlenmis", "olcum": "elle", "test": "elle", "havuz_denetim": "denetlenmis", "havuz_model": "model"}
 COLS = ["kt_id", "ilac", "atc1", "bolum", "gorev", "kaynak", "etiketleyici1", "etiketleyici2", "hakem"]
 
 
@@ -70,14 +69,15 @@ def build(v1: list[dict], drugs: dict[str, dict], split: dict, pilot: set[str]) 
     pool = set(split["pool"])
     practice = set(pick_balanced(sorted(pool - pilot - GUIDELINE_KTS), atc, N_PRACTICE, rng))
     review = set(pick_balanced(sorted(pool - practice), atc, N_REVIEW, rng))
+    measure = set(pick_balanced(sorted(review - pilot - GUIDELINE_KTS), atc, N_MEASURE, rng))
     second = second_annotators([r for r in v1 if r["bolum"] == "test"])
     rows = []
     for k in sorted(split["test"] + split["pool"]):
         gorev = ("test" if k not in pool else "alistirma" if k in practice
-                 else "havuz_denetim" if k in review else "havuz_model")
+                 else "olcum" if k in measure else "havuz_denetim" if k in review else "havuz_model")
         e2, h = second.get(k, ("", ""))
         rows.append({"kt_id": k, "ilac": drugs[k]["ilac"], "atc1": atc[k], "bolum": "pool" if k in pool else "test",
-                     "gorev": gorev, "kaynak": "denetlenmis" if k in ON_ETIKETLI else KAYNAK[gorev],
+                     "gorev": gorev, "kaynak": KAYNAK[gorev],
                      "etiketleyici1": "" if gorev == "havuz_model" else "C", "etiketleyici2": e2, "hakem": h})
     return rows
 

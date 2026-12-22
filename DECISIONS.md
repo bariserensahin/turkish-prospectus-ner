@@ -22,8 +22,10 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 - Barış ve Koç (Claude Opus 5.6) 4 alıştırma KT'sini (KT0006, KT0023, KT0038, KT0047) birbirinden habersiz etiketledi:
   katı span F1 **0,56** (72 birim, 113 ve 135 varlık). Hedef 0,80 idi. Sınır ve eksik etiketler farkın çoğu;
   bazı kurallar etiketlemeden sonra yazıldı.
-- Kalan 6 alıştırma KT'sini Barış'ın isteğiyle Koç ön etiketledi, Barış denetliyor (`kaynak = denetlenmis`).
-  Bu 6 KT uyum ölçümünde kullanılmaz.
+- Kalan 6 KT'yi Barış'ın isteğiyle Koç ön etiketledi, Barış denetledi. Sonra Barış'ın onayıyla Koç 10 KT'de
+  kılavuza aykırı kalan parçaları düzeltti. 10 KT'nin hepsi `kaynak = denetlenmis`; uyum ölçümünde kullanılmaz.
+- Uyum 3 yeni havuz KT'siyle (`gorev = olcum`) yeniden ölçülür: iki kişi birbirini görmeden etiketler.
+  F1 ≥ 0,80 değilse havuza ön etiket konmaz. Bu 3 KT denetim payından alındı (40 → 37).
 - Ön etiketleyen model (Claude Opus 5.6) karşılaştırılan modeller arasında yer almaz.
 
 ## Etiket şeması (10 tür, 2026-12-22)
@@ -40,6 +42,7 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 6. Göndermeler ve yan etki sıklığı ifadeleri → `O`.
 7. Yan yana süre ve sıklık tek `SIKLIK_SURE`; dozun parantezli karşılığı tek `DOZ`; "8 saatte bir tablet" → "8 saatte bir" `SIKLIK_SURE`, "tablet" `FORM`.
 8. "Günde bir tablet" → "günde" `SIKLIK_SURE`, "bir tablet" `DOZ`; "… içeren ilaçlar"da yalnız madde adı; ilaç sınıfının sıfatı dahil; ortak sözcüklü sıralama ("kas ağrısı veya güçsüzlüğü") tek varlık.
+9. Yemeğe göre alma zamanı `SIKLIK_SURE`; ilaç olmayan ürünler `O`; tedavi gerektiren temas durumu `HASTALIK`.
 
 Ek: hastalık yapıcı organizmalar (Candida, Giardia, H. pylori) → `O`; tanım parantezleri → `O`;
 eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama → `I-TUR`.

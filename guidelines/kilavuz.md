@@ -170,6 +170,9 @@ v0.2: şema soruları karara bağlandı; `YARDIMCI_MADDE` ve `TEDAVI` türleri e
 12. **İlaç sınıfının önündeki sıfat** varlığa dahildir: "güçlü steroid kullanımı" → `güçlü steroid` `TEDAVI`.
 13. **Ortak sözcüklü sıralama** tek varlıktır: "kas ağrısı veya güçsüzlüğü". İki parça da tek başına tamsa
     ayrı etiketlenir: "bulantı veya kusma".
+14. **Yemeğe göre alma zamanı** `SIKLIK_SURE`: "yemeklerden önce ya da sonra", "yemekle birlikte".
+15. **İlaç olmayan ürünler** ("güneş kremi", "nemlendirici") → `O`.
+16. **Tedavi gerektiren temas durumu** `HASTALIK`: "şarbon mikrobuna maruz kalma". Tek başına mikrop adı `O` (kural 11).
 
 Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
 varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
@@ -198,4 +201,5 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
 - v0.2 (2026-12-22) · şema kararları kesinleşti: eş ad parantezi iki varlık; yeni türler `YARDIMCI_MADDE` ve
   `TEDAVI`; genel sorun başlıkları bağlama göre etiketlenir. Kural 10 ve KT0040 örneği buna göre değişti.
   İlk alıştırma KT'sinden sonra 8–10. kararlar eklendi (yan yana süre ve sıklık, doz parantezi, "8 saatte bir tablet"),
-  sonraki üç KT'den sonra 11–13. kararlar ve "günde bir tablet" açıklaması eklendi.
+  sonraki üç KT'den sonra 11–13. kararlar ve "günde bir tablet" açıklaması,
+  10 alıştırma KT'sinden sonra 14–16. kararlar eklendi.

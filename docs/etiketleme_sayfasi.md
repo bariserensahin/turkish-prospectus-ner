@@ -16,6 +16,7 @@ Tarayıcı kendiliğinden açılır. Etiketlerken terminal açık kalır; kapatm
 | Komut eki | İşlevi |
 | --- | --- |
 | (yok) | 10 alıştırma KT'si |
+| `--gorev olcum` | Uyum ölçümü için 3 KT |
 | `--gorev test` | 52 test KT'si (kılavuz v1'den sonra) |
 | `--ozet` | Kaç KT bitti, KT başına kaç dakika |
 | `--kisi A`, `--kisi B` | Sonradan katılanlar; yalnız kendilerine atanan KT'ler gelir |
@@ -27,6 +28,9 @@ Tarayıcı kendiliğinden açılır. Etiketlerken terminal açık kalır; kapatm
 3. Değiştirmek için etikete tıkla ve yeni rakama bas; silmek için `Del`.
 4. Seçimin sonunu kaydırmak için `Shift+←/→`, geri almak için `Ctrl+Z`.
 5. Kararsız kaldığın yeri en alttaki nota yaz. KT bitince **Bitti**'ye bas.
+
+Seçimin başındaki ve sonundaki noktalama kendiliğinden atılır. Kesik çizgili etiket parantez içeriyor ya da çok
+uzundur; yanlış olduğu anlamına gelmez, bir daha bakılır.
 
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
