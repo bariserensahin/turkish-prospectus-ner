@@ -216,7 +216,7 @@ class Server(ThreadingHTTPServer):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--kisi", required=True, choices=["A", "B", "C"])
-    ap.add_argument("--gorev", default="alistirma", choices=["alistirma", "olcum", "test"])
+    ap.add_argument("--gorev", default="alistirma", choices=["alistirma", "olcum", "olcum2", "test"])
     ap.add_argument("--port", type=int, default=8770)
     ap.add_argument("--cikti", type=Path, default=DEFAULT_EXPORTS)
     ap.add_argument("--ozet", action="store_true", help="ilerlemeyi yazıp çıkar")

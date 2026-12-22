@@ -173,6 +173,12 @@ v0.2: şema soruları karara bağlandı; `YARDIMCI_MADDE` ve `TEDAVI` türleri e
 14. **Yemeğe göre alma zamanı** `SIKLIK_SURE`: "yemeklerden önce ya da sonra", "yemekle birlikte".
 15. **İlaç olmayan ürünler** ("güneş kremi", "nemlendirici") → `O`.
 16. **Tedavi gerektiren temas durumu** `HASTALIK`: "şarbon mikrobuna maruz kalma". Tek başına mikrop adı `O` (kural 11).
+17. **Doz yalnız ilacın miktarıdır:** "20 g'lık tüp", "her bir gram kremde" → `DOZ`. İlaç olmayan şeyin miktarı
+    ("100 mL şaraba eşdeğerdir") → `O`. "Tek doz", "çift doz" → `DOZ`; "yüksek doz", "doz miktarı" → `O`.
+18. **İlacın kullanımına ait olmayan süre** ("çekim 40 dakika sürer") → `O`.
+19. **İlacın uygulandığı yer** `YOL`: "her iki kulağa iki damla" → `kulağa` `YOL`, `iki damla` `DOZ`.
+20. **`TEDAVI` ilacın ne işe yaradığını anlatan cümle değildir.** "Yüksek ateşi düşürmek için kullanılır" →
+    yalnız `Yüksek ateşi` `HASTALIK`. `TEDAVI` yalnız ilaç grubu/işlevi ya da yöntem **adıdır**.
 
 Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
 varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
@@ -202,4 +208,4 @@ varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TU
   `TEDAVI`; genel sorun başlıkları bağlama göre etiketlenir. Kural 10 ve KT0040 örneği buna göre değişti.
   İlk alıştırma KT'sinden sonra 8–10. kararlar eklendi (yan yana süre ve sıklık, doz parantezi, "8 saatte bir tablet"),
   sonraki üç KT'den sonra 11–13. kararlar ve "günde bir tablet" açıklaması,
-  10 alıştırma KT'sinden sonra 14–16. kararlar eklendi.
+  10 alıştırma KT'sinden sonra 14–16., ilk uyum ölçümünden sonra 17–20. kararlar eklendi.

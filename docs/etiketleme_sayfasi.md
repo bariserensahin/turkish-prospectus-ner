@@ -16,7 +16,7 @@ Tarayıcı kendiliğinden açılır. Etiketlerken terminal açık kalır; kapatm
 | Komut eki | İşlevi |
 | --- | --- |
 | (yok) | 10 alıştırma KT'si |
-| `--gorev olcum` | Uyum ölçümü için 3 KT |
+| `--gorev olcum`, `--gorev olcum2` | Uyum ölçümleri, 3'er KT |
 | `--gorev test` | 52 test KT'si (kılavuz v1'den sonra) |
 | `--ozet` | Kaç KT bitti, KT başına kaç dakika |
 | `--kisi A`, `--kisi B` | Sonradan katılanlar; yalnız kendilerine atanan KT'ler gelir |
@@ -34,7 +34,7 @@ uzundur; yanlış olduğu anlamına gelmez, bir daha bakılır.
 
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| İlaç | Etkin madde | Hastalık | Yan etki | Doz | Sıklık / süre | Yol | Form | Yardımcı madde | Tedavi |
+| İlaç | Etkin madde | Hastalık | Yan etki | Doz | Sıklık / süre | Yol | Form | Yardımcı madde | İlaç grubu / yöntem (`TEDAVI`) |
 
 Soluk görünen parçalar etiketlenmez (`skip_units.json`). Süre, 60 saniye hareket olmayınca ve başka sekmeye geçince
 durur.
