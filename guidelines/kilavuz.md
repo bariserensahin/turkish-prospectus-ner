@@ -1,4 +1,4 @@
-# Etiketleme kılavuzu · v0.1
+# Etiketleme kılavuzu · v0.1.1
 
 Sahibi: Kişi B. Pilot etiketlemeden sonra v1 olur. Her değişiklik en alttaki sürüm geçmişine yazılır.
 
@@ -12,9 +12,13 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
 2. **En uzun anlamlı öbek** etiketlenir: "hafif ve orta şiddetli ağrılar" tek `HASTALIK`.
 3. **Kelime içindeki ek varlığa dahildir:** "ateşin" tümüyle `HASTALIK`.
 4. **Kesme işaretiyle ayrılan ek `O` olur:** `TAMOL PLUS` `B-ILAC I-ILAC`, `'ı` `O`.
-5. **Parantez içi açıklama ayrı varlıktır:** "yüzde, dilde ve boğazda şişlik (anjiyoödem)" → iki `YAN_ETKI`.
-   Ancak parantez **tanım** içeriyorsa (eş anlam değil, açıklama) içi `O` kalır:
+5. **Parantez içi eş anlam/teknik ad, bitişik aynı türdeki öbeğin parçasıdır — tek varlık**
+   etiketlenir, parantezler dahil: "şişlik (anjiyoödem)" tek `YAN_ETKI`;
+   "tinea ( Mantar ) ( Atlet ayağı ) enfeksiyonlarının" tek `HASTALIK`;
+   "KOAH ( kronik tıkayıcı akciğer hastalığı )" tek `HASTALIK`.
+   Parantez **tanım/açıklama** içeriyorsa (eş anlam değil) içi `O` kalır:
    "Agranülositoz (akyuvar sayısının azalması)" → yalnız `Agranülositoz` `YAN_ETKI`.
+   Parantez ana öbeği bölüyorsa (içerik farklı türde varlık) kural 6 uygulanır.
 6. **Süreksiz varlık yoktur:** Bitişik öbek tek varlık olarak etiketlenir. Parantez ya da ek
    açıklama öbeği bölerse iki ayrı bitişik varlık olarak etiketlenir
    ("helicobacter pylori (...) enfeksiyonları" → `enfeksiyonları` tek başına).
@@ -139,9 +143,9 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
    ve etiketlemek gürültü üretir. Gerekirse ileride ayrı tür açılır.
 2. **Laboratuvar bulguları** ("karaciğer enzimlerinde artış"): yan etki listesinde →
    `YAN_ETKI`; izlem/talimat bağlamında → `O`.
-3. **Kısaltma ve açılımı** ("KOAH (kronik tıkayıcı akciğer hastalığı)"): **iki ayrı varlık**,
-   her biri kendi türüyle. Eş anlamli parantez adlar da ayrı varlık (kural 5).
-   Pilot birimlerinde temiz örnek az; pilot aşamasında eczacı görüşüyle doğrulanacak.
+3. **Kısaltma ve açılımı** ("KOAH (kronik tıkayıcı akciğer hastalığı)"): **tek varlık**,
+   parantez dahil (kural 5). Pilot birimlerinde temiz örnek az; pilot aşamasında
+   eczacı görüşüyle doğrulanacak.
 4. **Organ/alan başlıkları** ("Kalp sorunları:", "Sindirim ile ilgili sorunlar"):
    genel kategori başlığı → `O`; somut etki bildiren başlık ("Gözde kaşınma veya tahriş")
    → `YAN_ETKI`.
@@ -149,8 +153,9 @@ sorularına karar taslağı ve gerçek örnekler eklendi; açılış toplantıs�
 6. **Sıklık ifadeleri** ("10 hastanın 1'inden fazla"): `SIKLIK_SURE` **değil** → `O`.
    `SIKLIK_SURE` yalnız ilacın kullanım sıklığı/süresini anlatır.
 
-Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri ayrı
-varlık; ®/™ simgeleri `O`; kesme dışı iç noktalama varlık içinde `I-TUR`.
+Ek pilot kararları: organizmalar `O`; tanım parantezleri `O`; eş anlam parantezleri
+bitişik aynı türdeki öbekle **tek varlık** (kural 5); ®/™ simgeleri `O`; kesme dışı
+iç noktalama varlık içinde `I-TUR`.
 
 20 KT'lik ikinci pilotta (360 birim) ek gözlem: ilaç sınıfının **işlevini**
 betimleyen kullanımlar ("ağrı kesici", "ateş düşürücü", "idrar söktürücü") varlık
@@ -178,3 +183,6 @@ değil → `O`; somut etki adı ("ağrı", "bulantı") bağlamına göre `HASTAL
 - v0.1 · 10 prospektüslük tek etiketleyici pilotu (180 birim): organizmalar, tanım
   parantezleri, sınıf adları, göndermeler, sıklık ifadeleri `O` kararı; 6 açık şema
   sorusuna karar taslağı; tür başına gerçek örnekler; zor örnekler tablosu.
+- v0.1.1 · Parantez kuralı netleştirildi (ekip kararı): eş anlam/teknik ad parantezleri
+  bitişik aynı türdeki öbekle tek varlık; yalnız tanım parantezleri `O`. KT0040
+  örneğindeki çelişki giderildi; kural 5 ve karar 3 buna göre güncellendi.
