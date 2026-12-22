@@ -1,0 +1,43 @@
+"""assignments.csv testleri: herkesin görevi belli, test/havuz karışmıyor, betik aynı sonucu veriyor."""
+from __future__ import annotations
+
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src" / "data"))
+import make_assignments as ma  # noqa: E402
+
+ANN = ROOT / "data" / "annotation"
+ROWS = ma.read_csv(ANN / "assignments.csv")
+SPLIT = json.loads((ROOT / "data/splits/split_v2.json").read_text(encoding="utf-8"))
+
+
+def test_counts_and_split():
+    assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "test": 52, "havuz_denetim": 40, "havuz_model": 63}
+    assert {r["kt_id"] for r in ROWS if r["gorev"] == "test"} == set(SPLIT["test"])
+    assert {r["kt_id"] for r in ROWS if r["gorev"] != "test"} == set(SPLIT["pool"])
+    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] == "test")
+
+
+def test_practice_kts_are_unseen():
+    practice = {r["kt_id"] for r in ROWS if r["gorev"] == "alistirma"}
+    pilot = set((ANN / "pilot_v1.txt").read_text(encoding="utf-8").split())
+    assert not practice & (pilot | ma.GUIDELINE_KTS)
+    assert practice == set((ANN / "alistirma_v1.txt").read_text(encoding="utf-8").split())
+    assert len({r["atc1"] for r in ROWS if r["kt_id"] in practice}) == 10
+
+
+def test_double_annotation_is_three_different_people():
+    double = [r for r in ROWS if r["etiketleyici2"]]
+    assert len(double) == 29 and all(r["gorev"] == "test" for r in double)
+    assert all({r["etiketleyici1"], r["etiketleyici2"], r["hakem"]} == {"A", "B", "C"} for r in double)
+
+
+def test_script_reproduces_file():
+    drugs = {r["kt_id"]: {"ilac": " ".join(r["name"].split()), "atc1": r["atc1"]}
+             for r in ma.read_csv(ROOT / "data/selection/selected_kt.csv")}
+    pilot = set((ANN / "pilot_v1.txt").read_text(encoding="utf-8").split())
+    assert ma.build(ma.read_csv(ANN / "assignments_v1.csv"), drugs, SPLIT, pilot) == ROWS
