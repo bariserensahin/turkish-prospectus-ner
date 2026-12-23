@@ -34,7 +34,7 @@ bir benchmark üretir.
 
 Etiketleme yerel bir sayfada yapılır (`src/annotate/`). 52 test KT'sinin 29'unu iki kişi bağımsız etiketler;
 farkları o KT'yi etiketlemeyen üçüncü kişi çözer. Kalan 23'ü tek kişinin etiketidir. Test KT'leri ve 37 havuz
-KT'si LLM ön etiketlemesi **olmadan** elle etiketlenir; 10 alıştırma KT'si `denetlenmis`tir (`assignments.csv`).
+KT'si LLM ön etiketlemesi **olmadan** elle etiketlenir; 10 alıştırma ve 3 ölçüm KT'si `denetlenmis`tir (`assignments.csv`).
 Uyum: çiftler arası katı span F1 (hedef ≥ 0,80, `reports/agreement.md`).
 
 ## Ön işleme / temizlik

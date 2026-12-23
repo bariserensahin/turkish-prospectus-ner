@@ -1,6 +1,6 @@
-# Etiketleme kılavuzu · v1
+# Etiketleme kılavuzu · v1.1
 
-**Donduruldu (2026-12-22).** Etiketleme sürerken kural değişmez. Kılavuzda cevabı olmayan bir durumla karşılaşırsan en
+**Donduruldu (v1: 2026-12-22, v1.1: 2026-12-23).** Etiketleme sürerken kural değişmez. Kılavuzda cevabı olmayan bir durumla karşılaşırsan en
 yakın kuralı uygula ve KT'nin notuna yaz. Değişiklik gerekirse yeni sürüm çıkar ve bitmiş KT'ler ona göre taranır.
 
 Örnekler yalnız havuz prospektüslerindendir. Genel kurallar ile "Şema kararları" birlikte geçerlidir.
@@ -182,6 +182,10 @@ yakın kuralı uygula ve KT'nin notuna yaz. Değişiklik gerekirse yeni sürüm 
     "bronşlarda (…) daralma" (kural 6). Karar 1 yalnız öbek parantezden önce tamamsa geçerlidir.
 23. **İlaç gibi kullanılan bitkiler** `ETKIN_MADDE`: "sarı kantaron". Yiyecek ve içecek ("greyfurt suyu", "alkol") → `O`;
     içerik listesindeki alkol `YARDIMCI_MADDE`, "alkol bağımlılığı" `HASTALIK`.
+24. **Emzirme** `O`: "emzirme döneminde kullanmayınız". Gebelik ise `HASTALIK`.
+25. **Madde işlevi bildiren ad** `TEDAVI`: "antimikrobiyal koruyucu", "bakteriyostatik ajan" (KT0092). Belirli bir yardımcı
+    maddenin adı yine `YARDIMCI_MADDE`.
+26. **İlacı anlatan "renksiz sıvıdır"** (KT0092) `FORM`. Tek başına renk, şekil ve boyut `O`.
 
 ## Zor örnekler
 
@@ -212,3 +216,5 @@ yakın kuralı uygula ve KT'nin notuna yaz. Değişiklik gerekirse yeni sürüm 
 - v1 (2026-12-22) · donduruldu. 21–23. kararlar (aşı, parantezin böldüğü öbek, bitkiler) ve 17. karara yardımcı madde
   miktarı eklendi. Kural 6 değişti: bölünen öbek artık parantezle birlikte tek varlık. Kararlarla çelişen örnekler düzeltildi
   (KT0001 emzirme süresi, KT0027 sodyum miktarı, KT0040, KT0052, KT0123, KT0147, KT0159).
+- v1.1 (2026-12-23) · 24–26. kararlar eklendi (alıştırma farklarından, Barış). Eski kurallar değişmedi; asıl KT'lerin
+  hiçbiri henüz bitmemişti.

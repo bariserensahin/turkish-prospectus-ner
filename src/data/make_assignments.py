@@ -6,7 +6,7 @@ Girdi : data/annotation/assignments_v1.csv (üç kişilik ilk atama), data/split
 
 Görevler:
   alistirma   10 havuz KT'si; denetlenmiş. Her yeni etiketleyici önce bunları görmeden etiketler.
-  olcum       3 havuz KT'si; Barış ve Koç birbirini görmeden etiketledi (1. uyum ölçümü).
+  olcum       3 havuz KT'si; Barış'ın denetlenmiş etiketleri cevap anahtarı. A ve B alıştırmadan sonra görmeden etiketler.
   test        52 test KT'si; elle. 15'i C'nin, 37'si A'nın. 29'unun ikinci etiketleyicisi B.
   havuz       37 havuz KT'si; elle, A.
   havuz_yedek 63 havuz KT'si; şimdilik etiketlenmez.
@@ -26,7 +26,7 @@ ANN = ROOT / "data" / "annotation"
 SEED = 13
 N_PRACTICE, N_REVIEW, N_MEASURE, N_C_TEST = 10, 40, 3, 15  # ölçüm KT'leri 40'ın içinden alınır
 GUIDELINE_KTS = {"KT0001", "KT0014", "KT0027", "KT0040", "KT0052", "KT0076", "KT0123", "KT0136", "KT0147", "KT0159"}
-KAYNAK = {"alistirma": "denetlenmis", "olcum": "elle", "test": "elle", "havuz": "elle", "havuz_yedek": ""}
+KAYNAK = {"alistirma": "denetlenmis", "olcum": "denetlenmis", "test": "elle", "havuz": "elle", "havuz_yedek": ""}
 COLS = ["kt_id", "ilac", "atc1", "bolum", "gorev", "kaynak", "etiketleyici1", "etiketleyici2", "hakem"]
 
 
