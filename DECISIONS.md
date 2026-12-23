@@ -31,6 +31,11 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
 - **Yeni iş dağılımı (Barış, 2026-12-22):** ana etiketleyici Barış Ercan (A): 37 test + 37 havuz KT'si, elle.
   Barış (C): 15 test KT'si. KaniCan (B): 29 test KT'sinin ikinci etiketi. Kalan 63 havuz KT'si yedekte.
   A ve B önce 10 alıştırma KT'sini görmeden etiketler (F1 ≥ 0,80).
+- **Eşik kalktı, plan küçüldü (Barış, 2026-12-23):** alıştırmada A 0,75, B 0,68; A'nın kör ölçümü 0,75. Yukarıdaki
+  0,80 kapısı, 52 KT'lik test ve "havuza ön etiket konmaz" kararı geçersizdir. Yeni düzen: 30 test KT'si (C 15,
+  A 15; A'nınkileri B de etiketler), 37 havuz KT'sini Koç ön etiketler, A düzeltir. Testte ilk etiketler yedeklenip
+  uyum ölçüldükten sonra Koç olası atlamaları işaretler, kararı insan verir. 22 test KT'si yedekte (`test_yedek`),
+  bölme aynı.
 - Ön etiketleyen model (Claude Opus 5.6) karşılaştırılan modeller arasında yer almaz.
 
 ## Etiket şeması (10 tür, 2026-12-22)

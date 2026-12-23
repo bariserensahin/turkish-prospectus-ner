@@ -16,11 +16,13 @@ SPLIT = json.loads((ROOT / "data/splits/split_v2.json").read_text(encoding="utf-
 
 
 def test_counts_and_split():
-    assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "olcum": 3, "test": 52, "havuz": 37, "havuz_yedek": 63}
-    assert {r["kt_id"] for r in ROWS if r["gorev"] == "test"} == set(SPLIT["test"])
-    assert {r["kt_id"] for r in ROWS if r["gorev"] != "test"} == set(SPLIT["pool"])
-    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] in ("test", "havuz"))
-    assert all(r["kaynak"] == "denetlenmis" for r in ROWS if r["gorev"] in ("alistirma", "olcum"))
+    assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "olcum": 3, "test": 30, "test_yedek": 22,
+                                                "havuz": 37, "havuz_yedek": 63}
+    assert {r["kt_id"] for r in ROWS if r["gorev"] in ("test", "test_yedek")} == set(SPLIT["test"])
+    assert {r["kt_id"] for r in ROWS if r["gorev"] not in ("test", "test_yedek")} == set(SPLIT["pool"])
+    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] == "test")
+    assert all(r["kaynak"] == "denetlenmis" for r in ROWS if r["gorev"] in ("alistirma", "olcum", "havuz"))
+    assert not any(r["kaynak"] or r["etiketleyici1"] for r in ROWS if r["gorev"].endswith("_yedek"))
 
 
 def test_practice_kts_are_unseen():
@@ -34,10 +36,10 @@ def test_practice_kts_are_unseen():
 
 def test_double_annotation_is_three_different_people():
     double = [r for r in ROWS if r["etiketleyici2"]]
-    assert len(double) == 29 and all(r["gorev"] == "test" for r in double)
+    assert len(double) == 15 and all(r["gorev"] == "test" for r in double)
     first = Counter(r["etiketleyici1"] for r in ROWS if r["gorev"] == "test")
-    assert first == {"A": 37, "C": 15} and all(r["etiketleyici2"] == "B" for r in double)
-    assert all({r["etiketleyici1"], r["etiketleyici2"], r["hakem"]} == {"A", "B", "C"} for r in double)
+    assert first == {"A": 15, "C": 15} and all(r["etiketleyici2"] == "B" for r in double)
+    assert all((r["etiketleyici1"], r["etiketleyici2"], r["hakem"]) == ("A", "B", "C") for r in double)
 
 
 def test_script_reproduces_file():

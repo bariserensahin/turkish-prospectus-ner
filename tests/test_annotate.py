@@ -100,4 +100,4 @@ def test_everyone_gets_practice_and_measurement(tmp_path, monkeypatch):
     monkeypatch.setattr(sv, "PROCESSED", tmp_path)
     n = {(k, g): len(sv.load_store(k, g, tmp_path).units) for k in "ABC" for g in ("alistirma", "olcum", "test")}
     assert [n[k, "alistirma"] for k in "ABC"] == [10] * 3 and [n[k, "olcum"] for k in "ABC"] == [3] * 3
-    assert [n[k, "test"] for k in "ABC"] == [37, 29, 15]
+    assert [n[k, "test"] for k in "ABC"] == [15, 15, 15]
