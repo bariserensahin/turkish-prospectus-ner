@@ -1,7 +1,7 @@
 """Bilgisayarda çalışan etiketleme sayfası (yalnız bu makineden açılır, internete bağlanmaz).
 
   python src/annotate/server.py --kisi C                    # 10 alıştırma KT'si
-  python src/annotate/server.py --kisi C --gorev test       # 52 test KT'si
+  python src/annotate/server.py --kisi C --gorev test       # kişiye atanan test KT'leri
   python src/annotate/server.py --kisi C --ozet             # ilerleme ve süre, sayfayı açmadan
 
 Her değişiklik anında kaydedilir (git dışı, metin içerir):

@@ -91,7 +91,7 @@ python run_data_pipeline.py
 | download | `src/data/download_kt.py` | `data/raw/kt/*.pdf` | hayır |
 | extract | `src/data/extract_text.py` | `data/interim/text/*.txt`, `extract_report.csv` | hayır |
 | corpus | `src/data/build_corpus.py` | `data/processed/corpus.jsonl` (~25 bin birim) | hayır |
-| split | `src/data/make_split.py` | `data/splits/split_v2.json` (52 test / 113 havuz KT, dondurulmuş; v1 ile aynı) | evet |
+| split | `src/data/make_split.py` | `data/splits/split_v2.json` (52 test / 113 havuz KT, dondurulmuş; v1 ile aynı; testin 30'u etiketlenir) | evet |
 | sample | `src/data/sample_units.py` | `data/splits/annotation_units_v2.json` (936 test / 2.034 havuz birim, dondurulmuş) | evet |
 | inception | `src/data/export_inception.py` | `data/annotation/inception_import/{test,pool}/*.conll` | hayır |
 | tlner | `src/data/fetch_tlner.py` | `data/external/tlner/*.jsonl` | hayır |
@@ -174,6 +174,6 @@ paper/       makale taslağı
 
 | Rol | Sorumluluk |
 | --- | --- |
-| A · Veri ve altyapı | Barış Ercan: veri hattı (tamamlandı), ana etiketleyici (37 test + 37 havuz KT'si), hakemlik |
-| B · Etiketleme ve kalite | KaniCan: 29 test KT'sinin ikinci etiketi |
+| A · Veri ve altyapı | Barış Ercan: veri hattı (tamamlandı), 15 test KT'si, 37 havuz KT'sinde ön etiketi düzeltme |
+| B · Etiketleme ve kalite | KaniCan: A'nın 15 test KT'sinin ikinci etiketi |
 | C · Modeller ve değerlendirme | Barış: 15 test KT'si, hakemlik, kılavuz, encoder / GLiNER / LLM deneyleri, hata analizi, yayın |

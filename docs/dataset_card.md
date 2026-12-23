@@ -27,15 +27,16 @@ bir benchmark üretir.
   `YAN_ETKI`, `DOZ`, `SIKLIK_SURE`, `YOL`, `FORM`,
   `YARDIMCI_MADDE`, `TEDAVI`. Kılavuz:
   `guidelines/kilavuz.md` (sürümlü).
-- **Boyut:** 102 KT, ~1.836 birim etiketlenir: 52 test KT'si (936 birim) ve 50 havuz KT'si (900 birim).
-  Kalan 63 havuz KT'si yedektir. Tam korpus ~24.800 birim.
+- **Boyut:** 80 KT, ~1.440 birim etiketlenir: 30 test KT'si (540 birim) ve 50 havuz KT'si (900 birim).
+  Kalan 22 test ve 63 havuz KT'si yedektir. Tam korpus ~24.800 birim.
 
 ## Toplama süreci
 
-Etiketleme yerel bir sayfada yapılır (`src/annotate/`). 52 test KT'sinin 29'unu iki kişi bağımsız etiketler;
-farkları o KT'yi etiketlemeyen üçüncü kişi çözer. Kalan 23'ü tek kişinin etiketidir. Test KT'leri ve 37 havuz
-KT'si LLM ön etiketlemesi **olmadan** elle etiketlenir; 10 alıştırma ve 3 ölçüm KT'si `denetlenmis`tir (`assignments.csv`).
-Uyum: çiftler arası katı span F1 (hedef ≥ 0,80, `reports/agreement.md`).
+Etiketleme yerel bir sayfada yapılır (`src/annotate/`). 30 test KT'sinin 15'ini iki kişi bağımsız etiketler;
+farkları o KT'yi etiketlemeyen üçüncü kişi çözer. Kalan 15'i tek kişinin etiketidir. Test KT'leri LLM ön
+etiketlemesi **olmadan** elle etiketlenir; ilk etiketler yedeklendikten sonra bir LLM (Claude Opus 5.6) olası atlamaları
+işaretler, kararı insan verir. 50 havuz KT'si `denetlenmis`tir (`assignments.csv`): 37'sini LLM ön etiketler, insan düzeltir.
+Uyum: çiftler arası katı span F1, atlama kontrolünden önceki etiketlerle (`reports/agreement.md`).
 
 ## Ön işleme / temizlik
 
