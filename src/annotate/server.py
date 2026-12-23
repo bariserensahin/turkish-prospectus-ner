@@ -196,9 +196,9 @@ def load_store(kisi: str, gorev: str, out: Path) -> Store:
     manifest = json.loads(latest(SPLITS, "inception_manifest_*.json").read_text(encoding="utf-8"))
     with (ROOT / "data/annotation/assignments.csv").open(encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    # Alıştırmayı herkes yapar; diğer görevlerde yalnız kişiye atanan KT'ler gelir
+    # Alıştırma ve ölçümü herkes yapar; diğer görevlerde yalnız kişiye atanan KT'ler gelir
     mine = [r for r in rows if r["gorev"] == gorev
-            and (gorev == "alistirma" or kisi in (r["etiketleyici1"], r["etiketleyici2"]))]
+            and (gorev in ("alistirma", "olcum") or kisi in (r["etiketleyici1"], r["etiketleyici2"]))]
     if not mine:
         raise SystemExit(f"{kisi} için '{gorev}' görevinde KT yok (data/annotation/assignments.csv)")
     missing = [u for r in mine for u in manifest[r["kt_id"]] if u not in corpus]

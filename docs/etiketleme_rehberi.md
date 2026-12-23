@@ -22,8 +22,10 @@ Bilgisayarında ham PDF'ler yoksa son komut yerine `python run_data_pipeline.py 
 2. Sayfayı aç: `python src/annotate/server.py --kisi <kişi>`
 3. 10 KT'yi **kimsenin etiketine bakmadan** etiketle. Yapay zekâ aracına "bu ne etiketi?" diye sorma.
 4. `data/annotation/exports/<kişi>` klasörünü zip'leyip Barış'a doğrudan gönder. Metin içerir, **repoya koyma**.
-5. Barış, denetlenmiş alıştırma etiketleriyle karşılaştırır. F1 ≥ 0,80 ise asıl KT'lere geçersin; değilse farkları
-   kılavuz üzerinden konuşuruz.
+5. Barış, denetlenmiş alıştırma etiketleriyle karşılaştırır. F1 ≥ 0,80 ise asıl KT'lere geçersin.
+6. Değilse sana bir fark listesi gelir. Listeyi ve kılavuzu oku; **alıştırma KT'lerini yeniden etiketleme**.
+   Sonra 3 yeni KT'yi yine kimsenin etiketine bakmadan ve yapay zekâya sormadan etiketleyip gönder:
+   `python src/annotate/server.py --kisi <kişi> --gorev olcum`. Eşik yine 0,80.
 
 ## 3. Asıl KT'ler
 

@@ -18,7 +18,7 @@ Durum: 165 KT'nin 13'ü bitti, 89'u etiketlenecek, 63'ü yedekte (`havuz_yedek`)
 
 1. **Test ve havuz KT'leri insan eliyle etiketlenir.** Yapay zekâya "bu hangi etiket?" diye sorulmaz. Koç yalnız
    biçim hatası ve kendi içinde tutarsızlık listeler.
-2. A ve B, 10 alıştırma KT'sinde F1 ≥ 0,80 olmadan asıl KT'lere başlamaz.
+2. A ve B, alıştırmada ya da ardından 3 `olcum` KT'sinde F1 ≥ 0,80 olmadan asıl KT'lere başlamaz.
 3. Aynı KT'yi etiketleyen iki kişi, o KT bitmeden birbirinin etiketine bakmaz.
 4. Her KT'nin kaynağı `assignments.csv`'de kayıtlıdır (`elle`, `denetlenmis`) ve makalede yazılır.
 5. Metin içeren dosya repoya girmez; etiket klasörleri doğrudan Barış'a gönderilir.
@@ -74,5 +74,8 @@ Durum: 165 KT'nin 13'ü bitti, 89'u etiketlenecek, 63'ü yedekte (`havuz_yedek`)
 
 - 23 test KT'si tek kişinin (A) kararıdır; uyum diğer 29'undan tahmin edilir.
 - İlk ölçümde Barış ile Koç'un uyumu 0,73'tü (3 KT). Bu insanlar arası uyum değildir; asıl sayı 5. adımdan gelir.
-- 10 alıştırma KT'si `denetlenmis`: insan ön etikete yaslanmış olabilir.
+- 10 alıştırma KT'si `denetlenmis`: insan ön etikete yaslanmış olabilir. 3 `olcum` KT'sini Barış elle etiketledi, sonra
+  Koç'un kılavuza göre listelediği hatalar Barış'ın onayıyla düzeltildi; onlar da `denetlenmis`.
+- Alıştırma (2026-12-23, Barış'a göre katı F1): A 0,75, B 0,68 (B'nin ikinci sürümü; ilk sürümü 0,55). Ölçüm yalnız
+  3 KT olduğu için geniş belirsizlik taşır.
 - 50 KT, seyrek türlerde K = 50 ve 100 için yetmeyebilir. Gerekirse `havuz_yedek`'ten etiketlenir.

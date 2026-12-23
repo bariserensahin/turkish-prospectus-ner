@@ -19,7 +19,8 @@ def test_counts_and_split():
     assert Counter(r["gorev"] for r in ROWS) == {"alistirma": 10, "olcum": 3, "test": 52, "havuz": 37, "havuz_yedek": 63}
     assert {r["kt_id"] for r in ROWS if r["gorev"] == "test"} == set(SPLIT["test"])
     assert {r["kt_id"] for r in ROWS if r["gorev"] != "test"} == set(SPLIT["pool"])
-    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] in ("test", "olcum", "havuz"))
+    assert all(r["kaynak"] == "elle" for r in ROWS if r["gorev"] in ("test", "havuz"))
+    assert all(r["kaynak"] == "denetlenmis" for r in ROWS if r["gorev"] in ("alistirma", "olcum"))
 
 
 def test_practice_kts_are_unseen():
