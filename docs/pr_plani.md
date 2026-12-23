@@ -84,7 +84,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 - C'nin 15 test KT'si tek kişinin kararıdır; uyum A ile B'nin 15'inden tahmin edilir.
 - 0,80 hedefi tutmadı, bu yüzden geçme ölçütü olmaktan çıktı. A'nın 3 KT'lik kör ölçümü 0,75 (%95 GA 0,59–0,81);
   B kör ölçüm yapmadı. Ölçülen A–B uyumu olduğu gibi yazılır.
-- Havuzun tamamı yapay zekâ ön etiketinden geçti; insan ön etikete yaslanmış olabilir. Sonuçlar "az sayıda elle
+- Havuzun tamamı yapay zekâ ön etiketinden ya da düzeltmesinden geçti; insan ön etikete yaslanmış olabilir. Sonuçlar "az sayıda elle
   etiketli örnek" değil, "az sayıda insan denetimli örnek" diye sunulur.
 - Testteki atlama kontrolü, son etiketleri Claude'un önerilerine bir miktar yaklaştırabilir. Eklenen etiket sayısı
   ve ilk sürümdeki sonuçlar da verilir. Claude karşılaştırılan modeller arasında yer almaz.
