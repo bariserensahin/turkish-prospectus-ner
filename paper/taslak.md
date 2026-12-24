@@ -2,6 +2,7 @@
 
 > **Taslak 2 (2026-12-24).** Bu metni yapay zekâ asistanı (Claude) yazdı. Yazarlar okuyup kendi cümleleriyle düzeltecek ve her
 > kaynağı kendileri doğrulayacak. `[SONUÇ]` deneylerden gelecek; `[KARAR]` yazarların kararını bekliyor.
+> Makale İngilizce yayımlanacak (Barış, 2026-12-24). Türkçe metin LLM sonuçları eklenip okunduktan sonra çevrilecek.
 
 ## Özet
 
