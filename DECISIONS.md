@@ -150,3 +150,11 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 ## Çalışma düzeni (2026-12-22)
 
 - **Yeni çalışma düzeni (2026-12-22, C):** A ve B şu an çalışamıyor; işi Barış ve yapay zekâ asistanı Koç (Claude) yürütüyor, A ve B KT aşamasına sonradan katılacak. Test seti yalnız insan eliyle etiketlenir. Koç yalnız havuza ön etiket koyar; KT başına kaynak (`elle`, `denetlenmis`, `model`) tutulur, ana deneyler `model` KT'lerini kullanmaz. Sıra: `docs/pr_plani.md`.
+- **Havuz taslağı insan denetimi olmadan kullanılıyor (Barış, 2026-12-24):** A'nın gönderdiği 37 KT'de KT başına ortalama
+  28 saniye harcanmış; 1.279 taslak etiketten 1'i silinmiş, 99 etiket eklenmiş ve bunların çoğu kılavuza aykırı ("yan etkiler",
+  "yardımcı maddeler", "doz" gibi). Barış yeniden denetim yerine taslakla devam etmeyi seçti. A'nın değişiklikleri kullanılmadı,
+  37 KT'nin kaynağı `model` oldu. Bu karar "ana deneyler `model` KT'lerini kullanmaz" kuralının (2026-12-22) yerine geçer.
+  Veri kartında ve makalede açıkça yazılır.
+- **Veri sürümü v1 (2026-12-24):** `src/data/build_dataset.py`; test 30 KT / 930 varlık, havuz 49 KT / 1.733 varlık. KT0130 metni
+  bozuk olduğu için dışarıda. Tutarlılık taraması yalnız her kümenin kendi içinde yapıldı (havuz 31, test 21 yüzey); havuzdakilerin çoğu
+  bağlamdan geldiği için etiket değiştirilmedi.

@@ -139,6 +139,7 @@ Sonuç `experiments/runs/tlner_gliner-multi-v2.1-<dil>_K0_s0/` altına `train_en
 | Betik | İş |
 | --- | --- |
 | `src/data/import_annotations.py` | etiketleme sayfasının (ya da INCEpTION'ın) CoNLL dosyalarını `data/annotated/{pool,test}.jsonl`'e çevirir (token doğrulama + BIO onarımı) |
+| `src/data/build_dataset.py` | Etiketleri doğru yerden toplar, `data/annotated/` dosyalarını ve `data/splits/data_v1.json`'ı (sayılar, SHA-256) üretir; `--check` karşılaştırır |
 | `src/eval/agreement.py` | İki etiketleyicinin dışa aktarımından çiftler arası katı span F1, %95 güven aralığı, sınır/tür/kaçırma sayıları + anlaşmazlık CSV'si |
 | `src/eval/consistency.py` | Aynı yüzey biçiminin farklı etiketlenmesini listeler |
 | `src/models/run_dictionary.py` | Sözlük taban çizgisi (ILAC/ETKIN_MADDE); `--gold` ile F1 |
@@ -174,6 +175,6 @@ paper/       makale taslağı
 
 | Rol | Sorumluluk |
 | --- | --- |
-| A · Veri ve altyapı | Barış Ercan: veri hattı (tamamlandı), 15 test KT'si, 37 havuz KT'sinde ön etiketi düzeltme |
+| A · Veri ve altyapı | Barış Ercan: veri hattı (tamamlandı), 15 test KT'si, havuz taslağına ilk bakış |
 | B · Etiketleme ve kalite | KaniCan: A'nın 15 test KT'sinin ikinci etiketi |
 | C · Modeller ve değerlendirme | Barış: 15 test KT'si, kılavuz, encoder / GLiNER / LLM deneyleri, hata analizi, yayın |

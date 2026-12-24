@@ -7,12 +7,12 @@ hangi etiket: [kılavuz](../guidelines/kilavuz.md).
 
 | Kişi | Etiketleme | Diğer |
 | --- | --- | --- |
-| **Barış Ercan (A)** | 15 test; 37 havuz KT'sinde ön etiketi düzeltir | — |
+| **Barış Ercan (A)** | 15 test; 37 havuz KT'sinin taslağına baktı | — |
 | **KaniCan (B)** | 15 test (A'nınkilerin ikinci etiketi) | — |
 | **Barış (C)** | 15 test | PR kararları; deneyler, makale |
 | **Koç** (yapay zekâ asistanı) | 37 havuz KT'sini ön etiketler; testte ilk etiketler bitince olası atlamaları işaretler | Kod, biçim kontrolü, uyum ölçümü, deneyler, taslaklar |
 
-Durum: 165 KT'nin 13'ü alıştırma ve ölçümde, 30'u testte bitti; 37 havuz KT'si etiketlenecek; 85'i yedekte
+Durum: 165 KT'nin 13'ü alıştırma ve ölçümde, 30'u testte, 37'si havuzda bitti; veri sürümü `v1` ([sayılar](../data/splits/data_v1.json)); 85'i yedekte
 (22 `test_yedek`, 63 `havuz_yedek`). Yedek test KT'leri eğitimde kullanılmaz.
 
 **v3'te ne değişti (Barış, 2026-12-23):** 0,80 eşiğine takılıp ilerleyemediğimiz için eşik kalktı, test küçüldü,
@@ -25,7 +25,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
    Sonra Koç olası atlamaları işaretler; ekleyip eklememeye etiketleyen kişi karar verir. Eklenen etiketler sayılır.
    İstisna: C'nin 15 KT'sinde kararları, A–B KT'lerinde hakemliği Barış'ın isteğiyle Koç yaptı (2026-12-24, `DECISIONS.md`).
 3. Aynı KT'yi etiketleyen iki kişi, o KT bitmeden birbirinin etiketine bakmaz.
-4. Her KT'nin kaynağı `assignments.csv`'de kayıtlıdır (`elle`; `elle_yz` = elle etiketlendi, sonra yapay zekâ insan onayı olmadan düzeltti; `denetlenmis` = yapay zekâ ön etiketi ya da düzeltmesi, insan denetimi) ve makalede yazılır.
+4. Her KT'nin kaynağı `assignments.csv`'de kayıtlıdır (`elle`; `elle_yz` = elle etiketlendi, sonra yapay zekâ insan onayı olmadan düzeltti; `denetlenmis` = yapay zekâ ön etiketi ya da düzeltmesi, insan denetimi; `model` = yapay zekâ taslağı, insan denetimi yok sayılır) ve makalede yazılır.
 5. Metin içeren dosya repoya girmez; etiket klasörleri doğrudan Barış'a gönderilir.
 6. Bir PR tek konudur, testsiz kod girmez. Koç PR'ı açar, **birleştirme kararını Barış verir**.
 
@@ -51,7 +51,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 | 5b | İş: atlama kontrolü | Koç | C'nin 15'inde yapıldı, kararları Koç verdi; A–B KT'lerinde yapılmadı | 5a | Bitti (2026-12-24) |
 | 5c | İş: hakemlik | Koç (Barış'ın isteğiyle) | A ile B'nin farkları | 5b | Bitti (2026-12-24) |
 | 6a | `c/havuz-on-etiket` | Koç | 37 havuz KT'sine ön etiket; ön etiketi A'nın sayfasına yükleyen betik | 3b | A sayfada görüyor |
-| 6b | İş: havuz | A | Ön etiketi baştan sona okuyup düzeltir | A'nın 4'ü, 6a | 37 KT bitti; değişen etiket oranı yazıldı |
+| 6b | İş: havuz | A | Ön etiketi baştan sona okuyup düzeltir | A'nın 4'ü, 6a | Bitti (2026-12-24): KT başına ort. 28 sn; değişiklikler kullanılmadı, taslak `model` olarak girdi |
 | 7 | İş: tekrar | C | En az iki hafta sonra 15 KT'sinden 10'unu yeniden etiketler | 4 | Kendi tutarlılığı raporda |
 | 8 | `c/veri-v1` | Koç hazırlar, Barış onaylar | Tutarlılık taraması, birleştirme, `data-v1.0` | 5c, 6b | Sayılar veri kartında |
 
@@ -59,7 +59,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 
 | # | Branch | Koç | Barış | Bekler | Bitti sayılır |
 | --- | --- | --- | --- | --- | --- |
-| 9 | `c/kshot-prosp` | 50 `denetlenmis` KT'den K alt kümeleri; yetmeyen K'ları raporlar | Eksik tür varsa ek etiketleme ya da K'yı düşürme kararı | 8 | Alt kümeler ve doğrulama tablosu |
+| 9 | `c/kshot-prosp` | 49 havuz KT'sinden (13 `denetlenmis`, 36 `model`) K alt kümeleri; yetmeyen K'ları raporlar | Eksik tür varsa ek etiketleme ya da K'yı düşürme kararı | 8 | Alt kümeler ve doğrulama tablosu |
 | 10 | `c/prosp-matris` | BERTurk, XLM-R, GLiNER, LLM, sözlük | Bilgisayarı açık bırakır, sonuçları yorumlar | 9 | Sonuç tablosu ve öğrenme eğrisi |
 | 11 | `c/anlamlilik` | Eşleştirilmiş bootstrap, Holm düzeltmesi | Yorumlar | 10 | Farklar güven aralığıyla |
 | 12 | `c/hata-analizi` | Hataları örnekler ve gruplar | Her aileden 100 hatanın türünü onaylar | 10 | Kategori tablosu |
@@ -88,8 +88,10 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
   insanda değildir**; bu, veri kartında ve makalede açıkça yazılır.
 - 0,80 hedefi tutmadı, bu yüzden geçme ölçütü olmaktan çıktı. A'nın 3 KT'lik kör ölçümü 0,75 (%95 GA 0,59–0,81);
   B'ninki 0,70. Testte ölçülen A–B uyumu **0,69** (%95 GA 0,63–0,75; `ILAC` dışında 0,58): [rapor](../reports/uyum_v1.md).
-- Havuzun tamamı yapay zekâ ön etiketinden ya da düzeltmesinden geçti; insan ön etikete yaslanmış olabilir. Sonuçlar "az sayıda elle
-  etiketli örnek" değil, "az sayıda insan denetimli örnek" diye sunulur.
+- Havuzdaki 49 KT'nin **36'sı Claude'un taslağıdır ve insan denetiminden geçmiş sayılmaz** (varlıkların %74'ü); 13'ü `denetlenmis`.
+  Sonuçlar "az sayıda elle etiketli örnek" diye sunulmaz; "çoğu yapay zekâ etiketli eğitim örneği" denir.
+- Testin son kararları da Claude'undur. Eğitim ve test aynı modelin alışkanlıklarını taşıdığı için F1 olduğundan yüksek
+  çıkabilir. Bunu görmek için sonuçlar kişilerin ilk sürümleriyle de verilir (`data/annotated/test_ilk_{A,B}.jsonl`).
 - Testteki atlama kontrolü, son etiketleri Claude'un önerilerine bir miktar yaklaştırabilir. Eklenen etiket sayısı
   ve ilk sürümdeki sonuçlar da verilir. Claude karşılaştırılan modeller arasında yer almaz.
 - İlk ölçümde Barış ile Koç'un uyumu 0,73'tü (3 KT). Bu insanlar arası uyum değildir; asıl sayı 5. adımdan gelir.
@@ -97,4 +99,5 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
   Koç'un kılavuza göre listelediği hatalar Barış'ın onayıyla düzeltildi; onlar da `denetlenmis`.
 - Alıştırma (2026-12-23, Barış'a göre katı F1): A 0,75, B 0,68 (B'nin ikinci sürümü; ilk sürümü 0,55). Ölçüm yalnız
   3 KT olduğu için geniş belirsizlik taşır.
-- 50 KT, seyrek türlerde K = 50 ve 100 için yetmeyebilir. Gerekirse `havuz_yedek`'ten etiketlenir.
+- Havuzda `YOL` 41, `SIKLIK_SURE` 42 varlık var: K = 50 bu iki türde, K = 100 ayrıca `FORM` (76) ve `ETKIN_MADDE`'de (96)
+  dolmaz. Karar 9. adımda: K'yı düşürmek ya da `havuz_yedek`'ten etiketlemek.
