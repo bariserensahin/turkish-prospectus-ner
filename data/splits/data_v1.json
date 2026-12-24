@@ -1,0 +1,183 @@
+{
+ "surum": "v1",
+ "disarida": {
+  "KT0130": "bozuk metin (PDF metin katmanı okunmuyor), taslağı boş"
+ },
+ "dosyalar": {
+  "test": {
+   "sha256": "7d24be2a7aa08141e9866cb0e0a3b828ddd2d679f8385bbb5ca53c9b931969c1",
+   "kt": 30,
+   "birim": 537,
+   "token": 8173,
+   "varlik": 930,
+   "tur": {
+    "DOZ": 59,
+    "ETKIN_MADDE": 68,
+    "FORM": 52,
+    "HASTALIK": 126,
+    "ILAC": 251,
+    "SIKLIK_SURE": 19,
+    "TEDAVI": 47,
+    "YAN_ETKI": 240,
+    "YARDIMCI_MADDE": 34,
+    "YOL": 34
+   },
+   "kaynak": {
+    "elle_yz": {
+     "kt": 30,
+     "varlik": 930
+    }
+   },
+   "kt_listesi": [
+    "KT0003",
+    "KT0008",
+    "KT0016",
+    "KT0019",
+    "KT0028",
+    "KT0033",
+    "KT0039",
+    "KT0042",
+    "KT0046",
+    "KT0051",
+    "KT0055",
+    "KT0068",
+    "KT0071",
+    "KT0075",
+    "KT0086",
+    "KT0087",
+    "KT0097",
+    "KT0107",
+    "KT0109",
+    "KT0111",
+    "KT0116",
+    "KT0125",
+    "KT0134",
+    "KT0135",
+    "KT0144",
+    "KT0154",
+    "KT0156",
+    "KT0160",
+    "KT0164",
+    "KT0165"
+   ]
+  },
+  "pool": {
+   "sha256": "33fbcd16b06abb6a7306efd309ad3987d65574a35e127134f05f942f14915328",
+   "kt": 49,
+   "birim": 881,
+   "token": 13707,
+   "varlik": 1733,
+   "tur": {
+    "DOZ": 105,
+    "ETKIN_MADDE": 96,
+    "FORM": 76,
+    "HASTALIK": 302,
+    "ILAC": 411,
+    "SIKLIK_SURE": 42,
+    "TEDAVI": 116,
+    "YAN_ETKI": 444,
+    "YARDIMCI_MADDE": 100,
+    "YOL": 41
+   },
+   "kaynak": {
+    "denetlenmis": {
+     "kt": 13,
+     "varlik": 454
+    },
+    "model": {
+     "kt": 36,
+     "varlik": 1279
+    }
+   },
+   "kt_listesi": [
+    "KT0004",
+    "KT0006",
+    "KT0009",
+    "KT0011",
+    "KT0014",
+    "KT0015",
+    "KT0018",
+    "KT0023",
+    "KT0027",
+    "KT0030",
+    "KT0031",
+    "KT0038",
+    "KT0045",
+    "KT0047",
+    "KT0048",
+    "KT0049",
+    "KT0057",
+    "KT0058",
+    "KT0060",
+    "KT0063",
+    "KT0065",
+    "KT0073",
+    "KT0074",
+    "KT0080",
+    "KT0081",
+    "KT0082",
+    "KT0083",
+    "KT0091",
+    "KT0092",
+    "KT0093",
+    "KT0095",
+    "KT0101",
+    "KT0104",
+    "KT0108",
+    "KT0110",
+    "KT0113",
+    "KT0115",
+    "KT0120",
+    "KT0122",
+    "KT0124",
+    "KT0129",
+    "KT0136",
+    "KT0146",
+    "KT0148",
+    "KT0151",
+    "KT0155",
+    "KT0159",
+    "KT0161",
+    "KT0167"
+   ]
+  },
+  "test_ilk_A": {
+   "sha256": "97ee9c624df5ca5ffa090064dfc91852852f0dbbf99c39574a02709642cee86a",
+   "kt": 30,
+   "birim": 537,
+   "token": 8173,
+   "varlik": 859,
+   "tur": {
+    "DOZ": 51,
+    "ETKIN_MADDE": 42,
+    "FORM": 56,
+    "HASTALIK": 98,
+    "ILAC": 243,
+    "SIKLIK_SURE": 21,
+    "TEDAVI": 52,
+    "YAN_ETKI": 234,
+    "YARDIMCI_MADDE": 35,
+    "YOL": 27
+   }
+  },
+  "test_ilk_B": {
+   "sha256": "8ddc65c281e0e39f137831b415d5ce8e31bf8e163256249d6cada9bf8da9cdc4",
+   "kt": 30,
+   "birim": 537,
+   "token": 8173,
+   "varlik": 892,
+   "tur": {
+    "DOZ": 40,
+    "ETKIN_MADDE": 41,
+    "FORM": 59,
+    "HASTALIK": 114,
+    "ILAC": 243,
+    "SIKLIK_SURE": 12,
+    "TEDAVI": 74,
+    "YAN_ETKI": 218,
+    "YARDIMCI_MADDE": 47,
+    "YOL": 44
+   }
+  }
+ }
+}

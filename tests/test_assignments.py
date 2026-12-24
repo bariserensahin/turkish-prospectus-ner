@@ -21,7 +21,8 @@ def test_counts_and_split():
     assert {r["kt_id"] for r in ROWS if r["gorev"] in ("test", "test_yedek")} == set(SPLIT["test"])
     assert {r["kt_id"] for r in ROWS if r["gorev"] not in ("test", "test_yedek")} == set(SPLIT["pool"])
     assert all(r["kaynak"] == "elle_yz" for r in ROWS if r["gorev"] == "test")
-    assert all(r["kaynak"] == "denetlenmis" for r in ROWS if r["gorev"] in ("alistirma", "olcum", "havuz"))
+    assert all(r["kaynak"] == "denetlenmis" for r in ROWS if r["gorev"] in ("alistirma", "olcum"))
+    assert all(r["kaynak"] == "model" for r in ROWS if r["gorev"] == "havuz")
     assert not any(r["kaynak"] or r["etiketleyici1"] for r in ROWS if r["gorev"].endswith("_yedek"))
 
 
