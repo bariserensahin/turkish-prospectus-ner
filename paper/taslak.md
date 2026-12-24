@@ -1,11 +1,11 @@
 # Türkçe ilaç kullanma talimatlarında az veriyle varlık ismi tanıma
 
-> **Taslak 1 (2026-12-24).** Bu metni yapay zekâ asistanı (Claude) yazdı. Yazarlar okuyup kendi cümleleriyle düzeltecek ve her
+> **Taslak 2 (2026-12-24).** Bu metni yapay zekâ asistanı (Claude) yazdı. Yazarlar okuyup kendi cümleleriyle düzeltecek ve her
 > kaynağı kendileri doğrulayacak. `[SONUÇ]` deneylerden gelecek; `[KARAR]` yazarların kararını bekliyor.
 
 ## Özet
 
-`[SONUÇ]` Deneyler ve anlamlılık testleri bitince yazılacak.
+`[SONUÇ]` LLM koşuları bitince yazılacak.
 
 ## 1. Giriş
 
@@ -105,15 +105,18 @@ modeller arasında aynıdır.
   etkin yığın 16, 10 dönem ve en az 200 adım. Doğrulama seti yoktur; ayarlar deneyden önce sabitlendi.
 - **GLiNER:** `urchade/gliner_multi-v2.1`, sıfır örnekli; etiket adları Türkçe ve İngilizce ayrı ayrı denendi, eşik 0,5.
 - **Sözlük:** TİTCK kataloğundaki marka ve etkin madde adlarıyla en uzun eşleşme. Yalnız `ILAC` ve `ETKIN_MADDE` bulabilir. Kuralları
-  havuza bakılarak düzeltildi, teste bakılmadı. Katalog testteki ürünlerin adlarını da içerir.
-- **LLM:** `[KARAR]` Yerel açık model. K alt kümesindeki cümleler istemde örnek olarak verilir, çıktı JSON şemasıyla sınırlanır,
+  havuza bakılarak yazıldı. İlk sürümü testte 0,075 aldı, çünkü katalog marka adlarını doz ve formla
+  birlikte tutuyordu; bunu görünce ad ayrıştırmasını havuza bakarak düzelttik ve testi yeniden puanladık. Katalog testteki ürünlerin adlarını da içerir.
+- **LLM:** Turkish-Gemma-9b-T1 (4 bit, yerel); ek olarak yalnız örneksiz qwen3-vl 4B. Model, 30 havuz cümlesindeki denemeye
+  bakılarak seçildi; testte ayar yapılmadı. K alt kümesindeki cümleler istemde örnek olarak verilir, çıktı JSON şemasıyla sınırlanır,
   sıcaklık 0. Metinde bulunamayan çıktı "uydurma" sayılıp ayrıca raporlanır.
 
 ### 4.3 Değerlendirme
 
 Ana ölçüt katı span mikro F1'dir: sınır da tür de aynı olmalıdır. Ayrıca makro F1 ve tür bazında F1 verilir. Modeller arasındaki
-farklar eşleştirilmiş bootstrap ile sınanır ve çoklu karşılaştırma için Holm düzeltmesi yapılır. Birimler aynı KT içinde
-bağımsız olmadığından yeniden örnekleme KT düzeyindedir.
+farklar eşleştirilmiş bootstrap ile sınanır ve çoklu karşılaştırma için Holm düzeltmesi yapılır. İlaç
+metninde birimler aynı KT içinde bağımsız olmadığından KT'ler, TLNER'de belge kimliği olmadığından cümleler yeniden örneklenir.
+Test yalnız test örneklerinin belirsizliğini ölçer; alt küme seçiminden gelen oynaklık ± ile verilir.
 
 Kontroller:
 
@@ -122,18 +125,116 @@ Kontroller:
 
 ## 5. Sonuçlar
 
-`[SONUÇ]` Öğrenme eğrisi, model × K tablosu, ilk etiketlerle puan, tür × K tablosu.
+LLM koşuları sürüyor; tablolara `[SONUÇ]` olarak eklenecek. Bütün sayılar katı span mikro F1'dir; ± beş tohumun standart
+sapmasıdır.
+
+### 5.1 İlaç metni
+
+**Tablo 1.** Prospektüs testi (30 KT, 930 varlık), son etiketler.
+
+| Model | K = 0 | K = 1 | K = 5 | K = 10 | K = 20 | tam |
+| --- | --- | --- | --- | --- | --- | --- |
+| BERTurk |  | 0,274 ± 0,021 | 0,355 ± 0,013 | 0,444 ± 0,040 | 0,515 ± 0,010 | 0,754 ± 0,007 |
+| XLM-R |  | 0,265 ± 0,021 | 0,349 ± 0,020 | 0,433 ± 0,047 | 0,478 ± 0,027 | 0,739 ± 0,009 |
+| GLiNER (tr) | 0,472 |  |  |  |  |  |
+| GLiNER (en) | 0,471 |  |  |  |  |  |
+| Sözlük | 0,343 |  |  |  |  |  |
+
+Örneksiz GLiNER, K = 1 ve 5'te iki kodlayıcıdan da iyidir (Holm p = 0,008). K = 10 ve 20'de fark anlamlı değildir: BERTurk
+K = 20'de ortalamada 0,043 öndedir, ama güven aralığı sıfırı içerir (−0,030 – +0,107). Tam havuzda kodlayıcılar GLiNER'i en az
+0,266 farkla geçer (p = 0,008). BERTurk ile XLM-R arasındaki fark yalnız K = 20'de anlamlıdır (+0,037; p = 0,008).
+
+Öğrenme eğrisi: `reports/prosp/learning_curve.png`.
+
+### 5.2 Hukuk metniyle karşılaştırma
+
+**Tablo 2.** TLNER testi (189 cümle).
+
+| Model | K = 0 | K = 1 | K = 5 | K = 10 | K = 20 | K = 50 | K = 100 | tam |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BERTurk |  | 0,595 ± 0,046 | 0,728 ± 0,030 | 0,787 ± 0,021 | 0,829 ± 0,022 | 0,874 ± 0,012 | 0,897 ± 0,008 | 0,950 ± 0,003 |
+| XLM-R |  | 0,577 ± 0,054 | 0,687 ± 0,039 | 0,763 ± 0,019 | 0,808 ± 0,021 | 0,861 ± 0,016 | 0,892 ± 0,006 | 0,951 ± 0,003 |
+| GLiNER (tr) | 0,378 |  |  |  |  |  |  |  |
+| GLiNER (en) | 0,369 |  |  |  |  |  |  |  |
+
+Hukuk metninde iki kodlayıcı da GLiNER'i daha K = 1'de geçer (p = 0,007). İlaç metninde ise K = 20'ye kadar anlamlı bir üstünlük
+yoktur (AS2, AS3). Eşiğin alana bağlı olduğu görülüyor, ancak iki veri seti alan dışında da ayrılır: tür sayısı, cümle başına
+varlık yoğunluğu ve etiketin kaynağı farklıdır. Bu yüzden farkı yalnız alana bağlayamayız.
+
+### 5.3 Türler
+
+**Tablo 3.** Prospektüste tür bazında F1, tohum ortalaması.
+
+| Tür | GLiNER (tr) | BERTurk K = 5 | BERTurk K = 20 | BERTurk tam | XLM-R tam |
+| --- | --- | --- | --- | --- | --- |
+| `ILAC` | 0,78 | 0,53 | 0,59 | 0,89 | 0,86 |
+| `ETKIN_MADDE` | 0,49 | 0,44 | 0,50 | 0,71 | 0,72 |
+| `HASTALIK` | 0,38 | 0,17 | 0,41 | 0,65 | 0,62 |
+| `YAN_ETKI` | 0,30 | 0,28 | 0,58 | 0,82 | 0,76 |
+| `DOZ` | 0,40 | 0,40 | 0,51 | 0,70 | 0,76 |
+| `SIKLIK_SURE` | 0,00 | 0,34 | 0,55 | 0,54 | 0,59 |
+| `YOL` | 0,13 | 0,10 | 0,35 | 0,43 | 0,47 |
+| `FORM` | 0,00 | 0,28 | 0,46 | 0,65 | 0,61 |
+| `YARDIMCI_MADDE` | 0,67 | 0,39 | 0,59 | 0,74 | 0,76 |
+| `TEDAVI` | 0,00 | 0,13 | 0,34 | 0,54 | 0,63 |
+
+Tam havuzda en iyi türler `ILAC` ve `YAN_ETKI`, en zayıf tür `YOL`'dur. `YOL`, `TEDAVI` ve `SIKLIK_SURE` insanların da en az
+uyuştuğu türlerdir (Bölüm 3.3); düşük puanın ne kadarı modelden, ne kadarı etiketin belirsizliğinden gelir, ayıramıyoruz (AS4).
+
+### 5.4 Test etiketinin etkisi
+
+**Tablo 4.** Aynı tahminler, testin üç etiket sürümüyle (hepsi 30 KT). A ve B yalnız 15 KT'de ayrılır; diğer 15'te ikisi de C'nin
+ilk etiketidir.
+
+| Model | Son etiket | İlk A | İlk B |
+| --- | --- | --- | --- |
+| GLiNER (tr) | 0,472 | 0,455 | 0,445 |
+| Sözlük | 0,343 | 0,321 | 0,305 |
+| BERTurk, K = 5 | 0,355 ± 0,013 | 0,332 ± 0,019 | 0,322 ± 0,017 |
+| BERTurk, K = 20 | 0,515 ± 0,010 | 0,460 ± 0,016 | 0,441 ± 0,013 |
+| BERTurk, yalnız denetimli havuz | 0,576 ± 0,014 | 0,525 ± 0,011 | 0,497 ± 0,009 |
+| BERTurk, tam havuz | 0,754 ± 0,007 | 0,668 ± 0,006 | 0,628 ± 0,005 |
+| XLM-R, yalnız denetimli havuz | 0,436 ± 0,029 | 0,412 ± 0,021 | 0,408 ± 0,019 |
+| XLM-R, tam havuz | 0,739 ± 0,009 | 0,649 ± 0,005 | 0,617 ± 0,008 |
+
+İnsanların ilk etiketleriyle bütün puanlar düşer. Mutlak düşüş, eğitimin çoğu LLM etiketi olan tam havuzda en büyüktür: BERTurk 0,754'ten
+0,668 ve 0,628'e, GLiNER ise 0,472'den 0,455 ve 0,445'e iner. Bu, modelin LLM'in etiketleme alışkanlığını da öğrendiği
+açıklamasıyla uyumludur; ilk etiketlerdeki kaçırmaların sonradan düzeltilmiş olması da aynı yönde etki eder. Tam havuzun üstünlüğü
+üç sürümde de sürer. BERTurk K = 20 ile GLiNER arasındaki sıra ise B'nin etiketleriyle tersine döner.
+
+Yalnız denetimli 13 KT (234 birim) ile eğitilen kodlayıcılar tam havuzun (881 birim) gerisindedir. Bu iki küme hem büyüklükte hem
+etiket kaynağında ayrıldığı için farkın nedeni bu deneyle belirlenemez.
 
 ## 6. Hata analizi
 
-`[SONUÇ]` Sınır, tür, kaçırma ve fazladan etiket oranları.
+Hatalar otomatik gruplandı (koşu başına ortalama, 930 altın varlık): sınır (tür doğru, aralık yanlış), tür (aralık doğru), ikisi
+birden, kaçırma ve fazladan.
+
+**Tablo 5.** Prospektüste hata türleri.
+
+| Model | Doğru | Sınır | Tür | Sınır + tür | Kaçırma | Fazladan |
+| --- | --- | --- | --- | --- | --- | --- |
+| GLiNER (tr) | 354 | 34 | 111 | 3 | 428 | 67 |
+| Sözlük | 210 | 64 | 3 | 14 | 639 | 2 |
+| BERTurk, K = 5 | 360 | 218 | 84 | 74 | 195 | 362 |
+| BERTurk, K = 20 | 557 | 183 | 76 | 45 | 69 | 371 |
+| BERTurk, tam | 718 | 103 | 35 | 15 | 58 | 104 |
+| XLM-R, tam | 701 | 100 | 41 | 17 | 72 | 111 |
+
+- BERTurk K = 1'de en çok kaçırır (411); K = 5 ve 20'de ise asıl sorun fazladan varlık ve yanlış sınırdır. Tam havuzda fazladan etiketler azalır, sınır
+  hataları ise hatanın yaklaşık üçte biri olarak kalır.
+- GLiNER'in ana sorunu kaçırmadır; bulduğu varlıkların sınırı çoğunlukla doğrudur. En sık tür hatası, `YAN_ETKI`'yi `HASTALIK`
+  saymaktır. Bu ayrım bağlama dayanır (Bölüm 3.2) ve etiket adından çıkarılamaz.
+- `HASTALIK` ile `YAN_ETKI` kodlayıcılarda da K = 5'ten başlayarak en sık karışan çifttir.
+
+`[SONUÇ]` Her model ailesinden 100 hata örneğinin elle incelenmesi.
 
 ## 7. Tartışma ve sınırlar
 
 - **Etiketlerin kaynağı.** Eğitimin çoğu ve testin son kararları aynı LLM'den gelir. Model bu LLM'in alışkanlıklarını öğrenip
   testte bu yüzden iyi görünebilir. İlk etiketlerle verilen puanlar bu etkinin büyüklüğünü gösterir, tamamen ortadan kaldırmaz.
 - **İnsan uyumu düşüktür.** `YOL`, `TEDAVI` ve `SIKLIK_SURE` sonuçları temkinli okunmalıdır.
-- **Test küçüktür.** 30 KT, 537 birim; güven aralıkları geniştir.
+- **Test küçüktür.** 30 KT, 537 birim; güven aralıkları geniştir. Anlamlı çıkmayan bir fark, modellerin eşit olduğunu göstermez.
 - **Tek metin türü.** Yalnız hasta diliyle yazılmış KT'ler kullanıldı; hekimlere yönelik metinlere genellenemez.
 - **Veri kirlenmesi.** LLM'ler TİTCK metinlerini eğitimde görmüş olabilir.
 
