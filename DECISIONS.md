@@ -36,6 +36,9 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
   A 15; A'nınkileri B de etiketler), 37 havuz KT'sini Koç ön etiketler, A düzeltir. Testte ilk etiketler yedeklenip
   uyum ölçüldükten sonra Koç olası atlamaları işaretler, kararı insan verir. 22 test KT'si yedekte (`test_yedek`),
   bölme aynı.
+- **Havuz ön etiketleri (2026-12-23):** Claude Opus 5.6, kılavuz v1.1'e göre 37 KT'ye tek geçişte etiket verdi. Test
+  etiketlerini kullanmadı; alıştırma ve ölçüm KT'lerindeki farkları önceden görmüştü. KT0130'un metni bozuk (taranmış PDF), boş bırakıldı. Dosyalar metin
+  içerdiği için depoda değil; `src/annotate/on_etiket.py` ile yüklenir.
 - Ön etiketleyen model (Claude Opus 5.6) karşılaştırılan modeller arasında yer almaz.
 
 ## Etiket şeması (10 tür, 2026-12-22)
