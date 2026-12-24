@@ -127,7 +127,10 @@ def main() -> None:
     ap.add_argument("--data", default="tlner")
     a = ap.parse_args()
     df = pd.read_csv(ROOT / "reports" / f"results_{a.data}.csv")
+    df = df[df["k"].astype(str) != "insan"].copy()  # kontrol koşusu; first_labels.py tablosunda
     df["k"] = df["k"].map(norm_k)
+    if a.data == "prosp":  # havuz K = 50 ve 100'e yetmiyor
+        K_ORDER[:] = [k for k in K_ORDER if k not in (50, 100)]
     out = ROOT / "reports" / a.data
     out.mkdir(parents=True, exist_ok=True)
     s = summarize(df)

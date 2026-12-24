@@ -143,6 +143,9 @@ Sonuç `experiments/runs/tlner_gliner-multi-v2.1-<dil>_K0_s0/` altına `train_en
 | `src/eval/agreement.py` | İki etiketleyicinin dışa aktarımından çiftler arası katı span F1, %95 güven aralığı, sınır/tür/kaçırma sayıları + anlaşmazlık CSV'si |
 | `src/eval/consistency.py` | Aynı yüzey biçiminin farklı etiketlenmesini listeler |
 | `src/models/run_dictionary.py` | Sözlük taban çizgisi (ILAC/ETKIN_MADDE); `--gold` ile F1 |
+| `src/eval/compare_models.py` | Model çiftleri arasındaki fark, güven aralığı ve Holm düzeltmeli p |
+| `src/eval/error_analysis.py` | Hataları sınır, tür, kaçırma, fazladan diye sayar |
+| `src/eval/first_labels.py` | Prospektüs sonuçlarını kişilerin ilk etiketleriyle de puanlar |
 | `src/data/audit_units.py` | Rastgele 50 birimi yazdırır; hatalar `reports/unit_audit_v1.csv`'ye |
 | `src/data/corpus_stats.py` | `reports/corpus_stats.md` üretir |
 | `src/data/license_dates.py` | `selected_kt.csv`'ye yaklaşık ruhsat tarihi ekler (katalog gerekir) |
@@ -154,9 +157,22 @@ Sonuç `experiments/runs/tlner_gliner-multi-v2.1-<dil>_K0_s0/` altına `train_en
 
 Koşuların ayrıntısı `experiments/runs/` altında (depoya girmez); özet tablolar `reports/` altında.
 
-| Veri | Model | K | Mikro F1 | Makro F1 | Not |
-| --- | --- | --- | --- | --- | --- |
-| TLNER | BERTurk (`dbmdz/bert-base-turkish-cased`) | tam (1.509 cümle) | 0,947 | 0,952 | tohum 1, RTX 4050, 4 dk; en zayıf tür LEG (0,87) |
+Katı span mikro F1, 5 tohumun ortalaması (tam: bütün eğitim verisi).
+
+| Veri | Model | K=0 | K=1 | K=5 | K=10 | K=20 | tam |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Prospektüs | BERTurk | | 0,274 | 0,355 | 0,444 | 0,515 | 0,754 |
+| Prospektüs | XLM-R | | 0,265 | 0,349 | 0,433 | 0,478 | 0,739 |
+| Prospektüs | GLiNER multi v2.1 (tr) | 0,472 | | | | | |
+| Prospektüs | Sözlük (yalnız ILAC, ETKIN_MADDE) | 0,343 | | | | | |
+| TLNER | BERTurk | | 0,595 | 0,728 | 0,787 | 0,829 | 0,950 |
+| TLNER | XLM-R | | 0,577 | 0,687 | 0,763 | 0,808 | 0,951 |
+| TLNER | GLiNER multi v2.1 (tr) | 0,378 | | | | | |
+
+Tamamı: `reports/prosp/summary.md`, `reports/tlner/summary.md`; farkların güven aralıkları `anlamlilik.md`
+dosyalarında. **Prospektüs sayıları okunurken:** testin son etiketlerini ve eğitim havuzunun çoğunu Claude verdi.
+Kişilerin düzeltilmemiş ilk etiketleriyle puanlanınca BERTurk (tam) 0,754'ten 0,668 ve 0,628'e iner
+(`reports/prosp/ilk_etiketler.md`).
 
 ## Klasörler
 

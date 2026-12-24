@@ -60,7 +60,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 | # | Branch | Koç | Barış | Bekler | Bitti sayılır |
 | --- | --- | --- | --- | --- | --- |
 | 9 | `c/kshot-prosp` | 49 havuz KT'sinden (13 `denetlenmis`, 36 `model`) K alt kümeleri; yetmeyen K'ları raporlar | K = 1, 5, 10, 20 ve tam havuz | 8 | Alt kümeler `experiments/splits/prosp_*` |
-| 10 | `c/prosp-matris` | BERTurk, XLM-R, GLiNER, LLM, sözlük | Bilgisayarı açık bırakır, sonuçları yorumlar | 9 | Sonuç tablosu ve öğrenme eğrisi |
+| 10 | `c/prosp-encoder` (LLM ayrı: P1) | BERTurk, XLM-R, GLiNER, sözlük; 11 ve 12'nin betikleri ile tabloları da bu PR'da | Bilgisayarı açık bırakır, sonuçları yorumlar | 9 | Sonuç tablosu ve öğrenme eğrisi |
 | 11 | `c/anlamlilik` | Eşleştirilmiş bootstrap, Holm düzeltmesi | Yorumlar | 10 | Farklar güven aralığıyla |
 | 12 | `c/hata-analizi` | Hataları örnekler ve gruplar | Her aileden 100 hatanın türünü onaylar | 10 | Kategori tablosu |
 
@@ -75,9 +75,9 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 
 | # | Branch | Koç | Barış |
 | --- | --- | --- | --- |
-| P1 | `c/llm-acik` | Açık Türkçe LLM adaylarını TLNER eğitim cümlelerinde karşılaştırır, seçileni testte koşar | Model indirmeye onay verir, diskte yer açar |
+| P1 | `c/llm-acik` | Açık LLM adaylarını havuz cümlelerinde karşılaştırır, seçileni testte koşar | Model indirmeye onay verir, diskte yer açar |
 | P2 | `c/gliner-ft` | GLiNER ince ayarı, K = 5–50 × 5 tohum | — |
-| P3 | `c/tlner-anlamlilik` | TLNER karşılaştırmalarının testleri | — |
+| P3 | `c/prosp-encoder` içinde | TLNER karşılaştırmalarının testleri | — |
 
 ## 4. Zayıf yanlar (makalede yazılacak)
 

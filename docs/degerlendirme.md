@@ -29,14 +29,36 @@ python src/eval/make_report.py --data tlner
 
 ## 3. Anlamlılık testi
 
+Ana tablo (`reports/<veri>/anlamlilik.md`):
+
+```powershell
+python src/eval/compare_models.py --data prosp
+```
+
+Eşleştirilmiş bootstrap (Dror ve ark., 2018; 10.000 örnek). Her örnekte iki modelin bütün tohumları aynı test
+parçalarıyla puanlanır, tohum ortalamalarının farkı alınır. Prospektüste **KT'ler** çekilir, çünkü aynı KT'nin
+cümleleri bağımsız değildir; TLNER'de belge kimliği olmadığından cümleler çekilir. p iki yönlüdür, Holm düzeltmesi
+tablodaki bütün çiftlere birden yapılır. Test yalnız test örneklerinin belirsizliğini ölçer; hangi K alt kümesinin
+çekildiğinden gelen belirsizlik özet tablodaki ± std'dedir.
+
+İki tek koşuyu karşılaştırmak için:
+
 ```powershell
 python src/eval/significance.py --data tlner --a experiments/runs/<A> --b experiments/runs/<B>
 ```
 
-Cümle düzeyinde eşleştirilmiş bootstrap (Dror ve ark., 2018; 10.000 örnek). Test cümleleri yerine koyarak
+Bu betik cümle düzeyinde çeker; prospektüste güven aralığını olduğundan dar gösterebilir. Test cümleleri yerine koyarak
 yeniden çekilir, iki sistem aynı örnekte puanlanır. Çıktı: iki F1, fark, farkın %95 güven aralığı ve
 `p_a_not_better` = P(F1_A − F1_B ≤ 0). Yalnız iki koşunun ortak cümleleri kullanılır (ör. LLM test setinin bir
-kısmında koşturulduysa). Birden çok karşılaştırma yapılırsa p değerleri Holm düzeltmesiyle raporlanır.
+kısmında koşturulduysa).
 
-5 tohumlu koşularda karşılaştırma iki şekilde raporlanır: tohum ortalamalarının farkı ± std ve her tohum çifti
-için bootstrap p (en kötü p).
+## 4. Hata türleri ve ilk etiketler
+
+```powershell
+python src/eval/error_analysis.py --data prosp   # reports/prosp/hatalar.md
+python src/eval/first_labels.py                  # reports/prosp/ilk_etiketler.md
+```
+
+`hatalar.md`: koşu başına ortalama sınır, tür, kaçırma ve fazladan sayısı. `ilk_etiketler.md`: aynı tahminler testin
+son etiketleriyle ve kişilerin düzeltilmemiş ilk etiketleriyle puanlanır. Testin son kararlarını ve havuzun çoğunu
+Claude etiketlediği için bu tablo sonuçlarla birlikte verilmelidir.
