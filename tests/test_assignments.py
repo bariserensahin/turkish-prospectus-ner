@@ -34,12 +34,12 @@ def test_practice_kts_are_unseen():
     assert len({r["atc1"] for r in ROWS if r["kt_id"] in practice}) == 10
 
 
-def test_double_annotation_is_three_different_people():
+def test_double_annotation_has_independent_judge():
     double = [r for r in ROWS if r["etiketleyici2"]]
     assert len(double) == 15 and all(r["gorev"] == "test" for r in double)
     first = Counter(r["etiketleyici1"] for r in ROWS if r["gorev"] == "test")
     assert first == {"A": 15, "C": 15} and all(r["etiketleyici2"] == "B" for r in double)
-    assert all((r["etiketleyici1"], r["etiketleyici2"], r["hakem"]) == ("A", "B", "C") for r in double)
+    assert all((r["etiketleyici1"], r["etiketleyici2"], r["hakem"]) == ("A", "B", "koc") for r in double)
 
 
 def test_script_reproduces_file():
