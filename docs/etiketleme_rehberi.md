@@ -61,5 +61,5 @@ Bilgisayarında ham PDF'ler yoksa son komut yerine `python run_data_pipeline.py 
 
 ## 6. Farkları çözme
 
-İki kişinin etiketlediği KT'lerde uyum `src/eval/agreement.py` ile ölçülür. Farkı, o KT'yi etiketlemeyen kişi
-(`hakem` sütunu) kılavuza göre çözer. Ölçülen uyum, atlama kontrolünden ve düzeltmeden **önceki** sayıdır.
+İki kişinin etiketlediği KT'lerde uyum `src/eval/agreement.py` ile ölçülür. Farkı `hakem` sütunundaki
+(test setinde `koc` = yapay zekâ, Barış'ın kararı) kılavuza göre çözer. Ölçülen uyum, atlama kontrolünden ve düzeltmeden **önceki** sayıdır.

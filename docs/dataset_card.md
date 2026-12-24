@@ -33,10 +33,10 @@ bir benchmark üretir.
 ## Toplama süreci
 
 Etiketleme yerel bir sayfada yapılır (`src/annotate/`). 30 test KT'sinin 15'ini iki kişi bağımsız etiketler;
-farkları o KT'yi etiketlemeyen üçüncü kişi çözer. Kalan 15'i tek kişinin etiketidir. Test KT'leri LLM ön
-etiketlemesi **olmadan** elle etiketlenir; ilk etiketler yedeklendikten sonra bir LLM (Claude Opus 5.6) olası atlamaları
-işaretler, kararı insan verir. **İstisna:** tek kişinin etiketlediği 15 KT'de LLM 108 değişikliği insan onayı olmadan
-yaptı (`elle_yz`); ilk sürüm saklanır ve sonuçlar onunla da verilir. 50 havuz KT'si `denetlenmis`tir (`assignments.csv`): 37'sini LLM ön etiketler, insan düzeltir.
+farkları bir LLM (Claude Opus 5.6) kılavuza göre çözdü; iki kişinin aynı verdiği etiketlere dokunmadı. Kalan 15'i tek kişinin etiketidir. Test KT'leri LLM ön
+etiketlemesi **olmadan** elle etiketlendi; ilk etiketler yedeklendikten sonra aynı LLM tek kişinin 15 KT'sinde 108
+değişiklik yaptı. LLM'in kararlarını insan denetlemedi; 30 KT'nin hepsi `elle_yz`tir. Kişilerin ilk sürümleri saklanır ve
+sonuçlar onlarla da verilir. 50 havuz KT'si `denetlenmis`tir (`assignments.csv`): 37'sini LLM ön etiketler, insan düzeltir.
 Uyum: çiftler arası katı span F1, atlama kontrolünden önceki etiketlerle (`reports/agreement.md`).
 
 ## Ön işleme / temizlik
@@ -75,4 +75,4 @@ indirme betiği).
 ## Etik değerlendirme
 
 Hasta verisi yok; kamuya açık ilaç belgeleri. Kişisel veri içermez.
-Etiketleyiciler akademik gönüllülerdir; hakem kararları kayıtlıdır.
+Etiketleyiciler akademik gönüllülerdir; hakem (LLM) kararları kayıtlıdır.

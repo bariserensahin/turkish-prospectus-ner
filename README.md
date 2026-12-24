@@ -176,4 +176,4 @@ paper/       makale taslağı
 | --- | --- |
 | A · Veri ve altyapı | Barış Ercan: veri hattı (tamamlandı), 15 test KT'si, 37 havuz KT'sinde ön etiketi düzeltme |
 | B · Etiketleme ve kalite | KaniCan: A'nın 15 test KT'sinin ikinci etiketi |
-| C · Modeller ve değerlendirme | Barış: 15 test KT'si, hakemlik, kılavuz, encoder / GLiNER / LLM deneyleri, hata analizi, yayın |
+| C · Modeller ve değerlendirme | Barış: 15 test KT'si, kılavuz, encoder / GLiNER / LLM deneyleri, hata analizi, yayın |
