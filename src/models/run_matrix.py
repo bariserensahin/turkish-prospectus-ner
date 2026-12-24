@@ -6,7 +6,8 @@ matris aynı komutla kaldığı yerden sürer.
   python src/models/run_matrix.py --data tlner --model dbmdz/bert-base-turkish-cased --ks 10 --seeds 1 2 --dry-run
 
 K koşuları experiments/splits/<veri>_K<K>_seed<s>.json alt kümesini kullanır (eğitim tohumu = alt küme tohumu).
-"full" bütün eğitim verisidir; 5 tohumla tekrarlanır. Hiperparametreler train_encoder.py varsayılanlarıdır
+"full" bütün eğitim verisidir; 5 tohumla tekrarlanır. "insan" (yalnız prosp) havuzun insan denetimli 13 KT'sidir:
+yapay zekâ taslaklarının sonuca etkisini görmek için kontrol koşusu. Hiperparametreler train_encoder.py varsayılanlarıdır
 (DECISIONS.md); buradan değiştirilmez.
 """
 from __future__ import annotations
@@ -41,7 +42,8 @@ def main() -> None:
             if k == "full":
                 name, extra = f"{a.data}_{short}_full_s{s}", []
             else:
-                subset = ROOT / "experiments/splits" / f"{a.data}_K{k}_seed{s}.json"
+                stem = f"{a.data}_insan" if k == "insan" else f"{a.data}_K{k}_seed{s}"
+                subset = ROOT / "experiments/splits" / f"{stem}.json"
                 name, extra = f"{a.data}_{short}_{subset.stem}_s{s}", ["--subset", str(subset)]
             if (ROOT / "experiments/runs" / name / "metrics.json").exists():
                 continue
