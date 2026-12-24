@@ -36,8 +36,9 @@ Bilgisayarında ham PDF'ler yoksa son komut yerine `python run_data_pipeline.py 
 - Sayfa yalnız sana atanan KT'leri gösterir. Önce test.
 - **Test** KT'lerinde yapay zekâya etiket sorma. 15 KT bitince klasörünü gönder. İlk sürüm yedeklenir; sonra sana
   "burada atlanmış olabilir" listesi gelebilir. Ekleyip eklememeye sen karar verirsin.
-- **Havuz** KT'lerine Barış haber vermeden başlama: önce yapay zekâ ön etiketleri yüklenecek. Sonra her cümleyi
-  baştan oku, yanlışı düzelt, eksiği ekle; ön etiketi doğru varsayma.
+- **Havuz** KT'lerine kendi 15 test KT'n bitmeden başlama. Barış'ın gönderdiği zip'i önce yükle:
+  `python src/annotate/on_etiket.py --kisi A --kaynak <zip>`. Başladığın KT'lere dokunmaz.
+  Sonra her cümleyi baştan oku, yanlışı düzelt, eksiği ekle; ön etiketi doğru varsayma. "Bitti" demeden KT denetlenmiş sayılmaz.
 - Aynı KT'yi etiketleyen diğer kişiyle o KT bitmeden etiketleri konuşma.
 
 ## 4. Her KT için

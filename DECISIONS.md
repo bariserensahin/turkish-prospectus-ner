@@ -41,6 +41,9 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
   106'sı olduğu gibi, 2'si sınırı değiştirilerek uygulandı, 3'ü uygulanmadı. Varlık sayısı 453'ten 504'e çıktı; ilk ve son
   sürüm arasında katı F1 0,80. Bu değişiklikler **insan denetiminden geçmedi**. Bu KT'ler `kaynak = elle_yz`; yukarıdaki
   "kararı insan verir" kuralı onlar için geçerli değildir. Test sonuçları ilk sürümle ve yalnız A–B KT'leriyle de verilir.
+- **Havuz ön etiketleri (2026-12-23):** Claude Opus 5.6, kılavuz v1.1'e göre 37 KT'ye tek geçişte etiket verdi. Test
+  etiketlerini kullanmadı; alıştırma ve ölçüm KT'lerindeki farkları önceden görmüştü. KT0130'un metni bozuk (taranmış PDF), boş bırakıldı. Dosyalar metin
+  içerdiği için depoda değil; `src/annotate/on_etiket.py` ile yüklenir.
 - Ön etiketleyen model (Claude Opus 5.6) karşılaştırılan modeller arasında yer almaz.
 
 ## Etiket şeması (10 tür, 2026-12-22)

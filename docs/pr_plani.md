@@ -12,7 +12,7 @@ hangi etiket: [kılavuz](../guidelines/kilavuz.md).
 | **Barış (C)** | 15 test | A ile B'nin 15 KT'sinde hakem; PR kararları; deneyler, makale |
 | **Koç** (yapay zekâ asistanı) | 37 havuz KT'sini ön etiketler; testte ilk etiketler bitince olası atlamaları işaretler | Kod, biçim kontrolü, uyum ölçümü, deneyler, taslaklar |
 
-Durum: 165 KT'nin 13'ü alıştırma ve ölçümde bitti; 67'si etiketlenecek (30 test, 37 havuz); 85'i yedekte
+Durum: 165 KT'nin 13'ü alıştırma ve ölçümde, 30'u testte bitti; 37 havuz KT'si etiketlenecek; 85'i yedekte
 (22 `test_yedek`, 63 `havuz_yedek`). Yedek test KT'leri eğitimde kullanılmaz.
 
 **v3'te ne değişti (Barış, 2026-12-23):** 0,80 eşiğine takılıp ilerleyemediğimiz için eşik kalktı, test küçüldü,
@@ -46,7 +46,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 
 | # | Branch | Kim | İçerik | Bekler | Bitti sayılır |
 | --- | --- | --- | --- | --- | --- |
-| 4 | İş: test seti | A 15, C 15, B 15 (ikinci) | Koç biçimi kontrol eder | 3b | 30 KT bitti, ilk sürüm yedekte |
+| 4 | İş: test seti | A 15, C 15, B 15 (ikinci) | Koç biçimi kontrol eder | 3b | Bitti (2026-12-24), ilk sürüm yedekte |
 | 5a | `c/uyum-v1` | Koç | A–B uyumu, 15 KT, ilk sürümle | 4 | Rapor main'de |
 | 5b | İş: atlama kontrolü | Koç işaretler; A ve C kendi 15'inde karar verir | Kaç etiket eklendiği yazılır | 5a | Bütün işaretlere karar verildi |
 | 5c | İş: hakemlik | C | A ile B'nin farkları | 5b | Açık fark yok |
@@ -85,7 +85,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 - C'nin 15 test KT'si tek kişinin etiketidir; uyum A ile B'nin 15'inden tahmin edilir. Bu etiketlerde Claude 108
   değişiklik yaptı (453 → 504 varlık) ve bunları insan denetlemedi. Test sonuçları ilk sürümle ve yalnız A–B KT'leriyle de verilir.
 - 0,80 hedefi tutmadı, bu yüzden geçme ölçütü olmaktan çıktı. A'nın 3 KT'lik kör ölçümü 0,75 (%95 GA 0,59–0,81);
-  B kör ölçüm yapmadı. Ölçülen A–B uyumu olduğu gibi yazılır.
+  B'ninki 0,70. Testte ölçülen A–B uyumu **0,69** (%95 GA 0,63–0,75; `ILAC` dışında 0,58): [rapor](../reports/uyum_v1.md).
 - Havuzun tamamı yapay zekâ ön etiketinden ya da düzeltmesinden geçti; insan ön etikete yaslanmış olabilir. Sonuçlar "az sayıda elle
   etiketli örnek" değil, "az sayıda insan denetimli örnek" diye sunulur.
 - Testteki atlama kontrolü, son etiketleri Claude'un önerilerine bir miktar yaklaştırabilir. Eklenen etiket sayısı
