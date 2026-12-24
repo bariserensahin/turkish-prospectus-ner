@@ -106,6 +106,9 @@ def schema(types: list[str]) -> dict:
         "properties": {"metin": {"type": "string"}, "tur": {"type": "string", "enum": types}}}}}}
 
 
+MAX_OUTPUT_TOKENS = 2048  # tekrara giren cevabı keser; en uzun altın cevap ~955 karakter, geçerli en uzun çıktı ~3.200
+
+
 class Cache:
     def __init__(self, path: Path):
         self.path, self.mem = path, {}
@@ -132,8 +135,11 @@ def ollama_chat(host: str, req: dict, timeout: int) -> tuple[str, int | None]:
 
     Ollama varsayılan olarak num_ctx'e sığmayan promptu uyarı vermeden baştan kırpar (sistem mesajı ve örnekler
     kaybolur). `truncate: false` ile bunun yerine hata döner; koşu durur. Alan önbellek anahtarına girmez.
+    Cevap MAX_OUTPUT_TOKENS'ta kesilir (kesilen JSON bozuk sayılır); bu da anahtara girmez, çünkü yalnız sonsuz
+    tekrara giren cevapları etkiler. Onlar sınırsız halde bağlam dolunca kesiliyor ve yine bozuk çıkıyordu.
     """
-    data = json.dumps({**req, "truncate": False}).encode("utf-8")
+    data = json.dumps({**req, "truncate": False,
+                       "options": {**req["options"], "num_predict": MAX_OUTPUT_TOKENS}}).encode("utf-8")
     r = urllib.request.Request(f"{host}/api/chat", data=data, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(r, timeout=timeout) as resp:
@@ -213,7 +219,7 @@ def main() -> None:
         "n_demos_pool": len(demos_pool), "max_demos": a.max_demos, "demo_selection": "bm25" if bm25 else "all",
         "span_matching": stats, "hallucination_rate": stats["unmatched"] / total if total else 0.0,
         "invalid_json": n_bad_json, "model_calls": n_called, "seconds": round(time.time() - t0, 1),
-        "num_ctx": a.num_ctx, "max_prompt_tokens": max(prompt_tokens, default=None),
+        "num_ctx": a.num_ctx, "max_output_tokens": MAX_OUTPUT_TOKENS, "max_prompt_tokens": max(prompt_tokens, default=None),
         "prompt_tokens_known": len(prompt_tokens),
     })
 
