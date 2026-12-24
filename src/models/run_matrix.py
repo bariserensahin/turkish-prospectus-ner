@@ -18,18 +18,21 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src" / "data"))
+from make_kshot import KS  # noqa: E402
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default="tlner")
+    ap.add_argument("--data", choices=KS, default="tlner")
     ap.add_argument("--model", default="dbmdz/bert-base-turkish-cased")
-    ap.add_argument("--ks", nargs="+", default=["1", "5", "10", "20", "50", "100", "full"])
+    ap.add_argument("--ks", nargs="+", help="varsayılan: make_kshot.py'deki K'lar ve full")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     ap.add_argument("--batch", default="8")
     ap.add_argument("--grad-accum", default="2")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    a.ks = a.ks or [*map(str, KS[a.data]), "full"]
 
     short = a.model.split("/")[-1]
     todo = []
