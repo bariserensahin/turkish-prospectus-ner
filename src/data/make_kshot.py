@@ -10,6 +10,7 @@ Sayım varlık (span) düzeyindedir, token düzeyinde değil.
 Örnek:
   python src/data/make_kshot.py --data tlner
   -> experiments/splits/tlner_K{1,5,10,20,50,100}_seed{1..5}.json ve tlner_summary.csv
+  python src/data/make_kshot.py --data prosp    (K = 1, 5, 10, 20; havuzda YOL 41, SIKLIK_SURE 42 varlık var)
 """
 from __future__ import annotations
 
@@ -26,7 +27,7 @@ POOLS = {
     "prosp": ROOT / "data/annotated/pool.jsonl",
 }
 OUT = ROOT / "experiments/splits"
-KS = (1, 5, 10, 20, 50, 100)
+KS = {"tlner": (1, 5, 10, 20, 50, 100), "prosp": (1, 5, 10, 20)}
 SEEDS = (1, 2, 3, 4, 5)
 
 
@@ -63,9 +64,10 @@ def greedy_kshot(rows: list[dict], k: int, seed: int) -> tuple[list[str], Counte
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", choices=POOLS, default="tlner")
-    ap.add_argument("--ks", type=int, nargs="+", default=list(KS))
+    ap.add_argument("--ks", type=int, nargs="+", help="varsayılan: veri setine göre KS")
     ap.add_argument("--seeds", type=int, nargs="+", default=list(SEEDS))
     a = ap.parse_args()
+    a.ks = a.ks or list(KS[a.data])
 
     rows = [json.loads(l) for l in POOLS[a.data].open(encoding="utf-8") if l.strip()]
     total = Counter(t for r in rows for t in entity_types(r["tags"]))

@@ -1,0 +1,37 @@
+{
+ "data": "prosp",
+ "k": 5,
+ "seed": 4,
+ "method": "yang_katiyar_2020_greedy",
+ "n_sentences": 16,
+ "counts": {
+  "DOZ": 12,
+  "ETKIN_MADDE": 5,
+  "FORM": 5,
+  "HASTALIK": 7,
+  "ILAC": 9,
+  "SIKLIK_SURE": 6,
+  "TEDAVI": 6,
+  "YAN_ETKI": 6,
+  "YARDIMCI_MADDE": 10,
+  "YOL": 5
+ },
+ "ids": [
+  "KT0095-s1-88dd03a5",
+  "KT0048-s1-a28d40c4",
+  "KT0065-s2-f1513714",
+  "KT0161-s4-ecfe0d55",
+  "KT0104-s3-8637fcac",
+  "KT0060-s3-6fc54827",
+  "KT0045-s0-65a1ec82",
+  "KT0095-s2-4310e292",
+  "KT0082-s2-119bec75",
+  "KT0104-s3-cd13a3e8",
+  "KT0148-s1-3f2d9d12",
+  "KT0038-s3-1cae664b",
+  "KT0115-s1-a5624ec1",
+  "KT0038-s2-6be627db",
+  "KT0074-s0-ad771627",
+  "KT0082-s1-77a4d704"
+ ]
+}

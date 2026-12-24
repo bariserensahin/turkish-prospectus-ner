@@ -112,6 +112,7 @@ eş anlam parantezleri ayrı varlık; ®/™ → `O`; varlık içi noktalama →
 ## Deney
 
 - **K:** Tür başına K varlık örneği; Yang & Katiyar (2020) açgözlü örnekleme. K ∈ {0, 1, 5, 10, 20, 50, 100} + tam havuz; her K için 5 tohum.
+  Prospektüste K ∈ {0, 1, 5, 10, 20} + tam havuz (2026-12-24): havuzda `YOL` 41, `SIKLIK_SURE` 42 varlık olduğu için 50 ve 100 dolmaz.
 - **Geliştirme seti yok:** Hiperparametreler deneyden önce sabitlenir; test setine bakarak ayar yapılmaz.
 - **Ölçüt:** seqeval katı span mikro F1 (`mode='strict'`, IOB2); ikincil olarak makro F1, tür bazında F1, kısmi eşleşme F1.
 

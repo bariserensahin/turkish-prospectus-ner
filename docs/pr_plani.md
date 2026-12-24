@@ -59,7 +59,7 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 
 | # | Branch | Koç | Barış | Bekler | Bitti sayılır |
 | --- | --- | --- | --- | --- | --- |
-| 9 | `c/kshot-prosp` | 49 havuz KT'sinden (13 `denetlenmis`, 36 `model`) K alt kümeleri; yetmeyen K'ları raporlar | Eksik tür varsa ek etiketleme ya da K'yı düşürme kararı | 8 | Alt kümeler ve doğrulama tablosu |
+| 9 | `c/kshot-prosp` | 49 havuz KT'sinden (13 `denetlenmis`, 36 `model`) K alt kümeleri; yetmeyen K'ları raporlar | K = 1, 5, 10, 20 ve tam havuz | 8 | Alt kümeler `experiments/splits/prosp_*` |
 | 10 | `c/prosp-matris` | BERTurk, XLM-R, GLiNER, LLM, sözlük | Bilgisayarı açık bırakır, sonuçları yorumlar | 9 | Sonuç tablosu ve öğrenme eğrisi |
 | 11 | `c/anlamlilik` | Eşleştirilmiş bootstrap, Holm düzeltmesi | Yorumlar | 10 | Farklar güven aralığıyla |
 | 12 | `c/hata-analizi` | Hataları örnekler ve gruplar | Her aileden 100 hatanın türünü onaylar | 10 | Kategori tablosu |
@@ -100,4 +100,5 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 - Alıştırma (2026-12-23, Barış'a göre katı F1): A 0,75, B 0,68 (B'nin ikinci sürümü; ilk sürümü 0,55). Ölçüm yalnız
   3 KT olduğu için geniş belirsizlik taşır.
 - Havuzda `YOL` 41, `SIKLIK_SURE` 42 varlık var: K = 50 bu iki türde, K = 100 ayrıca `FORM` (76) ve `ETKIN_MADDE`'de (96)
-  dolmaz. Karar 9. adımda: K'yı düşürmek ya da `havuz_yedek`'ten etiketlemek.
+  dolmaz. Bu yüzden prospektüste K = 1, 5, 10, 20 ve tam havuz kullanılır; TLNER ile karşılaştırma bu K'larda yapılır.
+- K kümelerinde insan denetimli cümlelerin payı küçük K'da tohuma göre çok değişir (K = 1'de %0–33, K = 20'de %21–30).
