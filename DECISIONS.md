@@ -36,6 +36,11 @@ Projede alınan kararlar ve gerekçeleri. Bir karar değişirse eski satır sili
   A 15; A'nınkileri B de etiketler), 37 havuz KT'sini Koç ön etiketler, A düzeltir. Testte ilk etiketler yedeklenip
   uyum ölçüldükten sonra Koç olası atlamaları işaretler, kararı insan verir. 22 test KT'si yedekte (`test_yedek`),
   bölme aynı.
+- **C'nin 15 test KT'sinde kararları Koç verdi (Barış, 2026-12-24):** Barış 15 KT'yi elle etiketledi, ilk sürüm
+  yedeklendi. Koç (Claude Opus 5.6) kılavuza göre 111 öneri çıkardı (63 atlama, 48 düzeltme); Barış kararı Koç'a bıraktı.
+  106'sı olduğu gibi, 2'si sınırı değiştirilerek uygulandı, 3'ü uygulanmadı. Varlık sayısı 453'ten 504'e çıktı; ilk ve son
+  sürüm arasında katı F1 0,80. Bu değişiklikler **insan denetiminden geçmedi**. Bu KT'ler `kaynak = elle_yz`; yukarıdaki
+  "kararı insan verir" kuralı onlar için geçerli değildir. Test sonuçları ilk sürümle ve yalnız A–B KT'leriyle de verilir.
 - **Havuz ön etiketleri (2026-12-23):** Claude Opus 5.6, kılavuz v1.1'e göre 37 KT'ye tek geçişte etiket verdi. Test
   etiketlerini kullanmadı; alıştırma ve ölçüm KT'lerindeki farkları önceden görmüştü. KT0130'un metni bozuk (taranmış PDF), boş bırakıldı. Dosyalar metin
   içerdiği için depoda değil; `src/annotate/on_etiket.py` ile yüklenir.

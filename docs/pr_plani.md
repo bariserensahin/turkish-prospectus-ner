@@ -23,8 +23,9 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 1. **Test KT'lerini önce insan etiketler.** Etiketlerken yapay zekâya "bu hangi etiket?" diye sorulmaz.
 2. **Atlama kontrolü ancak ilk etiketler bittikten sonra yapılır.** Önce ilk sürüm yedeklenir ve uyum onunla ölçülür.
    Sonra Koç olası atlamaları işaretler; ekleyip eklememeye etiketleyen kişi karar verir. Eklenen etiketler sayılır.
+   İstisna: C'nin 15 KT'sinde kararları Barış'ın isteğiyle Koç verdi (2026-12-24, `DECISIONS.md`).
 3. Aynı KT'yi etiketleyen iki kişi, o KT bitmeden birbirinin etiketine bakmaz.
-4. Her KT'nin kaynağı `assignments.csv`'de kayıtlıdır (`elle`, `denetlenmis` = yapay zekâ ön etiketi ya da düzeltmesi, insan denetimi) ve makalede yazılır.
+4. Her KT'nin kaynağı `assignments.csv`'de kayıtlıdır (`elle`; `elle_yz` = elle etiketlendi, sonra yapay zekâ insan onayı olmadan düzeltti; `denetlenmis` = yapay zekâ ön etiketi ya da düzeltmesi, insan denetimi) ve makalede yazılır.
 5. Metin içeren dosya repoya girmez; etiket klasörleri doğrudan Barış'a gönderilir.
 6. Bir PR tek konudur, testsiz kod girmez. Koç PR'ı açar, **birleştirme kararını Barış verir**.
 
@@ -81,7 +82,8 @@ havuz yapay zekâ ön etiketine geçti. Uyum kaç çıkarsa çıksın yazılır.
 ## 4. Zayıf yanlar (makalede yazılacak)
 
 - Test 52 yerine 30 KT'dir; güven aralıkları kabaca %30 genişler (√(52/30) ≈ 1,32).
-- C'nin 15 test KT'si tek kişinin kararıdır; uyum A ile B'nin 15'inden tahmin edilir.
+- C'nin 15 test KT'si tek kişinin etiketidir; uyum A ile B'nin 15'inden tahmin edilir. Bu etiketlerde Claude 108
+  değişiklik yaptı (453 → 504 varlık) ve bunları insan denetlemedi. Test sonuçları ilk sürümle ve yalnız A–B KT'leriyle de verilir.
 - 0,80 hedefi tutmadı, bu yüzden geçme ölçütü olmaktan çıktı. A'nın 3 KT'lik kör ölçümü 0,75 (%95 GA 0,59–0,81);
   B'ninki 0,70. Testte ölçülen A–B uyumu **0,69** (%95 GA 0,63–0,75; `ILAC` dışında 0,58): [rapor](../reports/uyum_v1.md).
 - Havuzun tamamı yapay zekâ ön etiketinden ya da düzeltmesinden geçti; insan ön etikete yaslanmış olabilir. Sonuçlar "az sayıda elle

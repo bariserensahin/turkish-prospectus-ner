@@ -7,7 +7,8 @@ Girdi : data/annotation/assignments_v1.csv (üç kişilik ilk atama), data/split
 Görevler:
   alistirma   10 havuz KT'si; denetlenmiş. Her yeni etiketleyici önce bunları görmeden etiketler.
   olcum       3 havuz KT'si; Barış'ın denetlenmiş etiketleri cevap anahtarı.
-  test        30 test KT'si; elle. 15'i C'nin (tek etiket), 15'i A'nın (ikinci etiketleyici B, hakem C).
+  test        30 test KT'si. 15'i C'nin (tek etiket; elle, sonra yapay zekâ düzeltti: `elle_yz`),
+              15'i A'nın (`elle`; ikinci etiketleyici B, hakem C).
   test_yedek  22 test KT'si; şimdilik etiketlenmez. Eğitime de girmez, bölme değişmedi.
   havuz       37 havuz KT'si; Koç ön etiketler, A düzeltir.
   havuz_yedek 63 havuz KT'si; şimdilik etiketlenmez.
@@ -76,8 +77,9 @@ def build(v1: list[dict], drugs: dict[str, dict], split: dict, pilot: set[str]) 
         who = {"alistirma": ("C", "", ""), "olcum": ("C", "", ""), "havuz_yedek": ("", "", ""),
                "test_yedek": ("", "", "")}
         e1, e2, h = test.get(k) or who.get(gorev, ("A", "", ""))
+        kaynak = "elle_yz" if gorev == "test" and e1 == "C" else KAYNAK[gorev]
         rows.append({"kt_id": k, "ilac": drugs[k]["ilac"], "atc1": atc[k], "bolum": "pool" if k in pool else "test",
-                     "gorev": gorev, "kaynak": KAYNAK[gorev],
+                     "gorev": gorev, "kaynak": kaynak,
                      "etiketleyici1": e1, "etiketleyici2": e2, "hakem": h})
     return rows
 
