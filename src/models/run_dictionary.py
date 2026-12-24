@@ -1,12 +1,13 @@
 """Sözlük taban çizgisi: katalogdaki ürün ve etkin madde adlarıyla en uzun eşleşme.
 
 Ne yapar:
-  - ILAC      : data/catalog/kt_catalog.csv "name" alanındaki tüm ürün adları
+  - ILAC      : data/catalog/kt_catalog.csv "name" alanındaki tüm ürün adları ve bunların marka kısmı
+                ("GLUCOTROL XL 5 MG TABLET" -> "GLUCOTROL XL"; metinde çoğunlukla yalnız bu geçer)
   - ETKIN_MADDE: data/catalog/kt_catalog.csv "element" + ruhsat listesindeki
                 tek etkin madde adları
   - Her birim için token dizisinde en uzun sözlük eşleşmesi soldan sağa,
     çakışmasız uygulanır; eşleşme B-/I- etiketi üretir, gerisi O.
-  - Karşılaştırma büyük/küçük harf duyarsızdır (tr_upper); kesme işaretli ek
+  - Karşılaştırma büyük/küçük harf ve I/İ duyarsızdır; marka adı yalnız büyük harfle başlıyorsa sayılır; kesme işaretli ek
     tokenları ('ı) her zaman O kalır — tokenizer zaten ayırıyor.
 
 Çalıştırma (altın etiketler henüz yoksa yalnız tahmin yazılır):
@@ -19,6 +20,7 @@ Not: Yalnız ILAC ve ETKIN_MADDE için anlamlıdır; diğer türler hep O'dur.
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import sys
 from pathlib import Path
@@ -27,7 +29,14 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "data"))
 from common import CATALOG_DIR, DATA, SPLITS, tokenize, tr_upper  # noqa: E402
 
-TYPE_FOR = {"ILAC": "ILAC", "ETKIN_MADDE": "ETKIN_MADDE"}
+# Ürün adında marka kısmını bitiren kelimeler (I/İ katlanmış). Havuza bakılarak seçildi, teste bakılmadı.
+NAME_END = set("""FILM KAPLI TABLET TABLETI KAPSUL KAPSULU SERT YUMUSAK SURUP SUSPANSIYON SUSPANSIYONU ORAL KREM LIPOKREM JEL MERHEM
+POMAT LOSYON SPREY DAMLA DAMLASI GOZ BURUN KULAK COZELTI COZELTISI STERIL ENJEKSIYONLUK ENJEKTABL INFUZYON INFUZYONLUK
+KONSANTRE FLAKON AMPUL TOZ GRANUL SASE SUPOZITUAR OVUL VAJINAL REKTAL EFERVESAN CIGNEME DRAJE PASTIL ENTERIK UZATILMIS
+KONTROLLU SUREKLI SALIMLI SALINIMLI MIKROPELLET INHALASYON INHALER NEBULIZASYON NEBULIZATOR TRANSDERMAL FLASTER DERI SAC
+SAMPUAN KOPUK DISPERSIYON EMULSIYON LIYOFILIZE KULLANIMA HAZIR IV IM SC I.V. I.M. S.C. PEDIATRIK ICIN ICEREN MG ML MCG G
+SAF SABA BP USP""".split())
+_FOLD = str.maketrans("İÜÖŞÇĞ", "IUOSCG")
 
 
 def latest(p: Path, pat: str) -> Path:
@@ -35,16 +44,24 @@ def latest(p: Path, pat: str) -> Path:
 
 
 def key(tokens: list[str]) -> tuple[str, ...]:
-    return tuple(tr_upper(t) for t in tokens)
+    return tuple(tr_upper(t).replace("İ", "I") for t in tokens)
+
+
+def brand(name_tokens: list[str]) -> list[str]:
+    """Ürün adının doz ve formdan önceki kısmı. İlk kelime her zaman alınır."""
+    for i, t in enumerate(name_tokens):
+        if i and (not any(c.isalpha() for c in t) or any(c.isdigit() for c in t)
+                  or tr_upper(t).translate(_FOLD) in NAME_END):
+            return name_tokens[:i]
+    return name_tokens
 
 
 def build_dicts() -> dict[tuple[str, ...], str]:
     """token-anahtarı -> varlık türü. Önce ILAC, sonra ETKIN_MADDE eklenir;
-    çakışmada ILAC korunur (ilaç adı daha belirleyicidir)."""
+    çakışmada ILAC korunur (ilaç adı daha belirleyicidir). Yalnız etkin madde adından oluşan marka eklenmez."""
     d: dict[tuple[str, ...], str] = {}
     kt = CATALOG_DIR / "kt_catalog.csv"
     if kt.exists():
-        import csv
         for row in csv.DictReader(kt.open(encoding="utf-8")):
             for field, typ in (("name", "ILAC"), ("element", "ETKIN_MADDE")):
                 toks = tokenize(row.get(field, ""))
@@ -53,6 +70,12 @@ def build_dicts() -> dict[tuple[str, ...], str]:
                     continue
                 if len(toks) >= 1:
                     d.setdefault(key(toks), typ)
+    brands = set()
+    if kt.exists():
+        for row in csv.DictReader(kt.open(encoding="utf-8")):
+            b = brand(tokenize(row.get("name", "")))
+            if b and any(len(t) > 2 and t.isalpha() for t in b):
+                brands.add(key(b))
     ruhsat = CATALOG_DIR / "ruhsat.xlsx"
     if ruhsat.exists():
         import pandas as pd
@@ -61,6 +84,8 @@ def build_dicts() -> dict[tuple[str, ...], str]:
             toks = tokenize(str(v))
             if toks and not any(t in {"+", ",", "/"} for t in toks):
                 d.setdefault(key(toks), "ETKIN_MADDE")
+    for b in brands:
+        d.setdefault(b, "ILAC")
     return d
 
 
@@ -71,7 +96,7 @@ def predict(tokens: list[str], lex: dict[tuple[str, ...], str], max_len: int) ->
         hit = None
         for L in range(min(max_len, len(tokens) - i), 0, -1):
             typ = lex.get(key(tokens[i:i + L]))
-            if typ:
+            if typ and (typ != "ILAC" or tokens[i][:1].isupper()):
                 hit = (L, typ)
                 break
         if hit:

@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "experiments/runs"
-KS = (1, 5, 10, 20, 50, 100)
+KS = {"tlner": (1, 5, 10, 20, 50, 100), "prosp": (1, 5, 10, 20, "insan")}  # insan: yalnız insan denetimli KT'ler
 SEEDS = (1, 2, 3, 4, 5)
 
 
@@ -25,7 +25,7 @@ def parse_k(m: dict, name: str):
         return m["k"]
     if m.get("subset"):
         g = re.search(r"_K(\d+)_seed(\d+)", Path(m["subset"]).stem)
-        return int(g.group(1))
+        return int(g.group(1)) if g else "insan"
     return "full" if name.split("_")[-2] == "full" else None
 
 
@@ -67,7 +67,7 @@ def main() -> None:
     # Eksik kombinasyonlar: encoder'lar için K x tohum + tam veri
     for model in sorted({r["model"] for r in rows if r["family"] == "encoder"}):
         have = {(r["k"], r["seed"]) for r in rows if r["model"] == model}
-        missing = [(k, s) for k in (*KS, "full") for s in SEEDS if (k, s) not in have]
+        missing = [(k, s) for k in (*KS[a.data], "full") for s in SEEDS if (k, s) not in have]
         print(f"{model}: {len(have)} koşu, eksik {len(missing)}" + (f" -> {missing[:10]}..." if missing else ""))
 
 
