@@ -2,7 +2,7 @@
 
 > **Taslak 2 (2026-12-24).** Bu metni yapay zekâ asistanı (Claude) yazdı. Yazarlar okuyup kendi cümleleriyle düzeltecek ve her
 > kaynağı kendileri doğrulayacak. `[SONUÇ]` deneylerden gelecek; `[KARAR]` yazarların kararını bekliyor.
-> Makale İngilizce yayımlanacak (Barış, 2026-12-24). Türkçe metin LLM sonuçları eklenip okunduktan sonra çevrilecek.
+> Makale İngilizce yayımlanacak (Barış, 2026-12-24). İngilizce taslak: `draft_en.md`; bundan sonra o güncellenir.
 
 ## Özet
 
@@ -108,8 +108,9 @@ modeller arasında aynıdır.
 - **Sözlük:** TİTCK kataloğundaki marka ve etkin madde adlarıyla en uzun eşleşme. Yalnız `ILAC` ve `ETKIN_MADDE` bulabilir. Kuralları
   havuza bakılarak yazıldı. İlk sürümü testte 0,075 aldı, çünkü katalog marka adlarını doz ve formla
   birlikte tutuyordu; bunu görünce ad ayrıştırmasını havuza bakarak düzelttik ve testi yeniden puanladık. Katalog testteki ürünlerin adlarını da içerir.
-- **LLM:** Turkish-Gemma-9b-T1 (4 bit, yerel); ek olarak yalnız örneksiz qwen3-vl 4B. Model, 30 havuz cümlesindeki denemeye
-  bakılarak seçildi; testte ayar yapılmadı. K alt kümesindeki cümleler istemde örnek olarak verilir, çıktı JSON şemasıyla sınırlanır,
+- **LLM:** qwen3-vl 4B (örneksiz ve örnekli) ve süresi uzun olduğu için yalnız örneksiz Turkish-Gemma-9b-T1 (4 bit); ikisi de
+  yerelde çalışır. İkisi 30 havuz cümlesinde denendi, testte ayar yapılmadı. K alt kümesindeki cümleler istemde örnek olarak verilir; alt küme
+  20 cümleden büyükse test cümlesine en benzer 20 cümle (BM25) alınır. Çıktı JSON şemasıyla sınırlanır,
   sıcaklık 0. Metinde bulunamayan çıktı "uydurma" sayılıp ayrıca raporlanır.
 
 ### 4.3 Değerlendirme
