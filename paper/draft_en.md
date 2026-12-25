@@ -2,18 +2,19 @@
 
 **Barış Eren Şahin, Barış Ercan, Kani Can Köseoğlu**
 
-> **Draft 1 (2026-12-24), translated from `taslak.md`.** Written by an AI assistant (Claude). The authors must read, correct and
-> take responsibility for every sentence and reference. `[LLM]` = waiting for the running LLM experiments; `[AUTHORS]` = authors decide.
+> **Draft 2 (2026-12-25).** Written by an AI assistant (Claude). The authors must read, correct and take responsibility for every
+> sentence and reference before submission.
 
 ## Abstract
 
 Patient information leaflets carry safety information such as side effects, dosage and frequency of use, but we found no public
 named entity recognition (NER) dataset for Turkish leaflets. We introduce a dataset with 10 entity types: 30 test and 49 training
 leaflets, with 2,663 entities in 1,418 units. We compare fine-tuned encoders (BERTurk, XLM-R), zero-shot GLiNER, a dictionary
-baseline and large language models (LLMs) on the same few-shot subsets, and repeat the encoder and GLiNER experiments on Turkish
-court decisions. In court decisions, encoders outperform GLiNER with a single example per type. In leaflets, GLiNER (F1 0.472) is
-better than both encoders at K = 1 and 5, and even at K = 20 the encoders have no significant advantage; with the full training set
-BERTurk reaches 0.754. `[LLM]` Most training labels and the final test decisions come from an LLM (Claude). Scored against the
+baseline and large language models (LLMs), giving the encoders and the few-shot LLM the same example subsets. With K = 1 to 10 examples per type, a 4B
+LLM that sees the examples in its prompt (F1 0.517 to 0.557) is significantly better than both encoders, and its lead over BERTurk is no
+longer significant at K = 20. Zero-shot GLiNER (0.472) also beats the encoders at K = 1 and 5. With the full training set BERTurk reaches 0.754,
+the best result. On Turkish court decisions, in contrast, encoders outperform GLiNER with a single example per type. Most training
+labels and the final test decisions come from an LLM (Claude), which is not among the compared models. Scored against the
 annotators' original labels, the best result drops from 0.754 to 0.668 and 0.628, so we report both versions.
 
 ## 1. Introduction
@@ -136,11 +137,12 @@ There are 5 seeds per K, and all models use the same subsets.
   `ETKIN_MADDE`. The first version scored 0.075 on the test set because the catalogue stores brand names together with dose and form.
   After seeing this score we corrected the name parsing by inspecting the pool and scored the test set again. The catalogue also
   contains the names of the test products.
-- **LLMs:** Qwen3-VL 4B [24] (`qwen3-vl:4b-instruct`), zero-shot and few-shot, and Turkish-Gemma-9b-T1 [25] (4-bit), zero-shot only because
-  of its running time. Both run locally. The sentences of the K-shot subset are given as examples in the prompt; when a subset has more than 20
-  sentences, the 20 most similar to the test sentence (BM25) are used. Output is constrained by a JSON schema and temperature is 0.
-  The models were tried on 30 pool sentences; nothing was tuned on the test set. Output not found in the sentence is counted as
-  hallucination and reported separately. `[LLM]` number of seeds.
+- **LLMs:** Qwen3-VL 4B [24] (`qwen3-vl:4b-instruct`), zero-shot and few-shot (five seeds per K), and Turkish-Gemma-9b-T1 [25]
+  (4-bit), zero-shot only because of its running time. Both run locally. The sentences of the K-shot subset are given as examples in the prompt; when a subset has more than 20
+  sentences (K = 10 and 20), the 20 most similar to the test sentence (BM25) are used. Output is constrained by a JSON schema and temperature is 0.
+  The models were tried on 30 pool sentences; prompts and settings were not tuned on the test set, apart from the output limit below. Output not found in the sentence is counted as
+  hallucination and reported separately. The zero-shot runs had no output limit; after two
+  Qwen3-VL outputs on the test set repeated endlessly, we limited few-shot outputs to 2,048 tokens. We report LLM results only on the leaflets.
 
 ### 4.3 Evaluation
 
@@ -148,6 +150,8 @@ The main metric is strict span micro F1: both boundary and type must match, comp
 tested with a paired bootstrap [27] (10,000 samples) with Holm correction [28]. For leaflets we resample documents, because units within a leaflet are not
 independent; TLNER has no document identifiers, so we resample sentences. The test captures only the uncertainty of the test sample;
 variation due to subset selection is shown as ±.
+
+The correction covers all 95 comparisons on the leaflets; with 10,000 samples the smallest corrected p-value it can give is 0.019.
 
 We add two controls. Each prediction is also scored against the annotators' original test labels, and the encoders are also trained
 only on the 13 human-reviewed pool leaflets.
@@ -158,21 +162,35 @@ All numbers are strict span micro F1 unless stated otherwise; ± is the standard
 
 ### 5.1 Leaflets
 
-**Table 2.** Leaflet test set (30 leaflets, 930 entities), final labels. `[LLM]` rows to be added.
+**Table 2.** Leaflet test set (30 leaflets, 930 entities), final labels.
 
 | Model | K = 0 | K = 1 | K = 5 | K = 10 | K = 20 | full |
 | --- | --- | --- | --- | --- | --- | --- |
 | BERTurk |  | 0.274 ± 0.021 | 0.355 ± 0.013 | 0.444 ± 0.040 | 0.515 ± 0.010 | 0.754 ± 0.007 |
 | XLM-R |  | 0.265 ± 0.021 | 0.349 ± 0.020 | 0.433 ± 0.047 | 0.478 ± 0.027 | 0.739 ± 0.009 |
+| Qwen3-VL 4B | 0.367 | 0.517 ± 0.028 | 0.545 ± 0.034 | 0.557 ± 0.017 | 0.567 ± 0.017 |  |
+| Turkish-Gemma 9B | 0.423 |  |  |  |  |  |
 | GLiNER (tr) | 0.472 |  |  |  |  |  |
 | GLiNER (en) | 0.471 |  |  |  |  |  |
 | Dictionary | 0.343 |  |  |  |  |  |
 
-Zero-shot GLiNER is better than both encoders at K = 1 and 5 (Holm p = 0.008). At K = 10 and 20 the differences are not significant:
-at K = 20 BERTurk is ahead by 0.043 on average, but the confidence interval includes zero (−0.030 to +0.107). With the full pool the
-encoders outperform GLiNER by at least 0.266 (p = 0.008). BERTurk and XLM-R differ significantly only at K = 20 (+0.037, p = 0.008).
+**Few examples.** Qwen3-VL has the highest mean F1 at every K from 1 to 20 (RQ1). Its lead over both encoders is significant at K = 1, 5
+and 10 (Holm p = 0.019). At K = 20 it is still ahead of XLM-R (+0.089, p = 0.019), but the difference from BERTurk (+0.052) is not
+significant after correction (p = 0.98). A few examples matter: one example per type raises Qwen3-VL from 0.367 to 0.517
+(p = 0.019). After that the curve flattens. This is partly by design, since the prompt never holds more than 20 sentences.
 
-**Figure 1.** Learning curve on leaflets (`reports/prosp/learning_curve.png`). `[LLM]` to be redrawn with English labels.
+**No examples.** Zero-shot GLiNER is better than both encoders at K = 1 and 5 (p = 0.019) and better than zero-shot Qwen3-VL
+(+0.105, p = 0.019); its difference from Turkish-Gemma is not significant. Few-shot Qwen3-VL has a higher mean than GLiNER at every K, but
+against GLiNER with Turkish label names no difference is significant after correction (K = 20: +0.095, 95% CI 0.032 to 0.154, p = 0.12); against
+the English label names only K = 20 is (p = 0.035).
+
+**Full pool.** At K = 10 and 20 the encoders do not differ significantly from GLiNER. With the full pool they outperform GLiNER by at least
+0.266 and Qwen3-VL at K = 20 by at least 0.171 (p = 0.019). BERTurk and XLM-R differ significantly only at K = 20 (+0.037,
+p = 0.019).
+
+![Learning curve on leaflets](figure1.png)
+
+**Figure 1.** Learning curve on leaflets, final labels. Bands show ± one standard deviation over five seeds; K is not drawn to scale.
 
 ### 5.2 Comparison with legal text
 
@@ -193,20 +211,21 @@ of entities and the source of the labels, so we cannot attribute the difference 
 
 **Table 4.** F1 per type on leaflets, mean over seeds.
 
-| Type | GLiNER (tr) | BERTurk K = 5 | BERTurk K = 20 | BERTurk full | XLM-R full |
-| --- | --- | --- | --- | --- | --- |
-| `ILAC` | 0.78 | 0.53 | 0.59 | 0.89 | 0.86 |
-| `ETKIN_MADDE` | 0.49 | 0.44 | 0.50 | 0.71 | 0.72 |
-| `HASTALIK` | 0.38 | 0.17 | 0.41 | 0.65 | 0.62 |
-| `YAN_ETKI` | 0.30 | 0.28 | 0.58 | 0.82 | 0.76 |
-| `DOZ` | 0.40 | 0.40 | 0.51 | 0.70 | 0.76 |
-| `SIKLIK_SURE` | 0.00 | 0.34 | 0.55 | 0.54 | 0.59 |
-| `YOL` | 0.13 | 0.10 | 0.35 | 0.43 | 0.47 |
-| `FORM` | 0.00 | 0.28 | 0.46 | 0.65 | 0.61 |
-| `YARDIMCI_MADDE` | 0.67 | 0.39 | 0.59 | 0.74 | 0.76 |
-| `TEDAVI` | 0.00 | 0.13 | 0.34 | 0.54 | 0.63 |
+| Type | GLiNER (tr) | Qwen3-VL K = 20 | BERTurk K = 5 | BERTurk K = 20 | BERTurk full | XLM-R full |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ILAC` | 0.78 | 0.78 | 0.53 | 0.59 | 0.89 | 0.86 |
+| `ETKIN_MADDE` | 0.49 | 0.69 | 0.44 | 0.50 | 0.71 | 0.72 |
+| `HASTALIK` | 0.38 | 0.39 | 0.17 | 0.41 | 0.65 | 0.62 |
+| `YAN_ETKI` | 0.30 | 0.56 | 0.28 | 0.58 | 0.82 | 0.76 |
+| `DOZ` | 0.40 | 0.63 | 0.40 | 0.51 | 0.70 | 0.76 |
+| `SIKLIK_SURE` | 0.00 | 0.27 | 0.34 | 0.55 | 0.54 | 0.59 |
+| `YOL` | 0.13 | 0.29 | 0.10 | 0.35 | 0.43 | 0.47 |
+| `FORM` | 0.00 | 0.47 | 0.28 | 0.46 | 0.65 | 0.61 |
+| `YARDIMCI_MADDE` | 0.67 | 0.74 | 0.39 | 0.59 | 0.74 | 0.76 |
+| `TEDAVI` | 0.00 | 0.48 | 0.13 | 0.34 | 0.54 | 0.63 |
 
-With the full pool the best types for BERTurk are `ILAC` and `YAN_ETKI`, and the weakest is `YOL`. `YOL`, `TEDAVI` and `SIKLIK_SURE` are also
+At K = 20 Qwen3-VL is ahead of BERTurk mainly on `ILAC`, `ETKIN_MADDE`, `YARDIMCI_MADDE`, `DOZ` and `TEDAVI`, and clearly behind on
+`SIKLIK_SURE`. With the full pool the best types for BERTurk are `ILAC` and `YAN_ETKI`, and the weakest is `YOL`. `YOL`, `TEDAVI` and `SIKLIK_SURE` are also
 the types on which humans agree least (Section 3.3). We cannot separate how much of the low score comes from the model and how much
 from label ambiguity (RQ4).
 
@@ -219,6 +238,10 @@ the 15 double-annotated leaflets; for the other 15, both versions contain the or
 | --- | --- | --- | --- |
 | GLiNER (tr) | 0.472 | 0.455 | 0.445 |
 | Dictionary | 0.343 | 0.321 | 0.305 |
+| Turkish-Gemma, zero-shot | 0.423 | 0.393 | 0.365 |
+| Qwen3-VL, zero-shot | 0.367 | 0.331 | 0.325 |
+| Qwen3-VL, K = 1 | 0.517 ± 0.028 | 0.476 ± 0.026 | 0.443 ± 0.025 |
+| Qwen3-VL, K = 20 | 0.567 ± 0.017 | 0.518 ± 0.012 | 0.484 ± 0.013 |
 | BERTurk, K = 5 | 0.355 ± 0.013 | 0.332 ± 0.019 | 0.322 ± 0.017 |
 | BERTurk, K = 20 | 0.515 ± 0.010 | 0.460 ± 0.016 | 0.441 ± 0.013 |
 | BERTurk, reviewed pool only | 0.576 ± 0.014 | 0.525 ± 0.011 | 0.497 ± 0.009 |
@@ -229,7 +252,8 @@ the 15 double-annotated leaflets; for the other 15, both versions contain the or
 All scores drop against the original human labels. The absolute drop is largest with the full pool, where most training labels come from the LLM:
 BERTurk goes from 0.754 to 0.668 and 0.628, whereas GLiNER goes from 0.472 to 0.455 and 0.445. This is consistent with the model
 also learning the labelling habits of the LLM; omissions in the original labels that were later corrected act in the same direction.
-The advantage of the full pool holds in all three versions. The order of BERTurk at K = 20 and GLiNER is reversed with the labels of B.
+The advantage of the full pool holds in all three versions. Qwen3-VL at K = 20 stays ahead of BERTurk at K = 20 in all three. Two close
+orders are not stable: with the labels of B, GLiNER is level with BERTurk at K = 20 and with Qwen3-VL at K = 1.
 
 Encoders trained only on the 13 reviewed leaflets (234 units) score below those trained on the full pool (881 units). The two sets
 differ in both size and label source, so this experiment cannot identify the cause.
@@ -245,6 +269,9 @@ missed and spurious.
 | --- | --- | --- | --- | --- | --- | --- |
 | GLiNER (tr) | 354 | 34 | 111 | 3 | 428 | 67 |
 | Dictionary | 210 | 64 | 3 | 14 | 639 | 2 |
+| Turkish-Gemma, zero-shot | 462 | 109 | 83 | 38 | 238 | 560 |
+| Qwen3-VL, zero-shot | 482 | 144 | 119 | 44 | 141 | 907 |
+| Qwen3-VL, K = 20 | 633 | 104 | 59 | 22 | 112 | 485 |
 | BERTurk, K = 5 | 360 | 218 | 84 | 74 | 195 | 362 |
 | BERTurk, K = 20 | 557 | 183 | 76 | 45 | 69 | 371 |
 | BERTurk, full | 718 | 103 | 35 | 15 | 58 | 104 |
@@ -254,9 +281,13 @@ missed and spurious.
   the full pool, spurious entities decrease, and boundary errors still make up about one third of all errors.
 - GLiNER mainly misses entities, and the boundaries of those it finds are mostly correct. Its most frequent type error is labelling a
   side effect as a disease. This distinction depends on context (Section 3.2) and does not follow from the label name.
+- The LLMs mainly add spurious entities. Examples reduce them for Qwen3-VL (from 907 to 485), but at K = 20 it still produces far more
+  than BERTurk with the full pool. Strings that do not occur in the sentence are rarer: 4.5% of the strings returned by zero-shot Qwen3-VL, 2.1–5.4%
+  with examples, and 12.9% for Turkish-Gemma. Two zero-shot outputs of Qwen3-VL were invalid because the model kept repeating itself; one
+  few-shot output was also invalid.
 - Disease and side effect are also the most frequently confused pair for the encoders from K = 5 onwards.
 
-`[AUTHORS]` Manual inspection of 100 errors per model family, if time allows; otherwise state that the grouping is automatic only.
+The grouping is automatic only; we did not inspect the errors by hand.
 
 ## 7. Discussion and Limitations
 
@@ -266,6 +297,8 @@ missed and spurious.
   are not identical. Results for `YOL`, `TEDAVI` and `SIKLIK_SURE` should be read with caution.
 - **Small test set.** With 30 leaflets and 537 units, confidence intervals are wide. A non-significant difference does not show that
   two models are equal.
+- **LLM setup.** We tested two small, locally run LLMs, one of them only zero-shot, and at most 20 example sentences per prompt. Larger models or
+  longer prompts may do better, so our results do not show what LLMs can reach in general.
 - **Models not covered.** We did not test biomedical GLiNER variants [15], Turkish biomedical encoders or fine-tuned GLiNER; they may
   change the comparison.
 - **One text type.** The leaflets are written for patients; the results may not generalize to texts for health professionals.
@@ -273,19 +306,20 @@ missed and spurious.
 
 ## 8. Conclusion
 
-In Turkish leaflets, a zero-shot model is the better choice when only a few examples per type are available; fine-tuned encoders need
-considerably more data to pull ahead, unlike in legal text. `[LLM]` Results that rely on LLM-produced labels should also be reported against the original human labels, since the
-difference was up to 0.126 F1 in our case.
+In Turkish leaflets, the best choice depends on how much labelled data is available. With 1 to 10 examples per type, a small LLM that sees
+them in its prompt is better than a fine-tuned encoder. Without any examples, GLiNER is a strong baseline that the few-shot LLM did
+not significantly beat with Turkish label names. With 881 labelled units, fine-tuned encoders are clearly best. In legal text the
+encoders overtake GLiNER already at one example per type, so the threshold should be measured for each dataset. Results that rely on LLM-produced labels should
+also be reported against the original human labels, since the difference was up to 0.126 F1 in our case.
 
 ## Data and Code Availability
 
-`[AUTHORS]` The redistribution terms of the TİTCK texts have not been confirmed in writing. Until they are, only labels, unit
+The redistribution terms of the TİTCK texts have not been confirmed in writing. Until they are, only labels, unit
 identifiers and a script that downloads and aligns the texts will be shared.
 
 ## Use of AI
 
 Claude Opus 5.6 was used to revise and adjudicate the test labels, pre-annotate the pool, write code and draft and translate this text.
-`[AUTHORS]` Adapt this statement to the rules of the venue.
 
 ## References
 
