@@ -75,6 +75,9 @@ def main() -> None:
         pairs += [((x, k), (y, k)) for x, y in combinations(ms, 2)]
         if k != "0":
             pairs += [((x, k), (z, "0")) for x in ms for z in zero]
+        if k == "full":  # tam veriyle koşturulamayan modeller (LLM) en büyük K'larıyla karşılaştırılır
+            part = sorted(m for m, kk in res if kk == "20" and (m, "full") not in res)
+            pairs += [((x, k), (z, "20")) for x in ms for z in part]
     out = [compare(np.array(res[x]), np.array(res[y]), idx) for x, y in pairs]
     lines = [f"# {a.data.upper()}: model farkları", "",
              f"Eşleştirilmiş bootstrap, {a.n} örnek, {n_g} {'KT' if a.data == 'prosp' else 'cümle'}; tohum ortalaması. "
