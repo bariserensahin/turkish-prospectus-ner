@@ -2,7 +2,7 @@
 
 **Barış Eren Şahin, Barış Ercan, Kani Can Köseoğlu**
 
-> **Draft 3 (2026-12-25).** Written by an AI assistant (Claude). The authors must read, correct and take responsibility for every
+> **Draft 4 (2026-12-25).** Written by an AI assistant (Claude). The authors must read, correct and take responsibility for every
 > sentence and reference before submission.
 
 ## Abstract
@@ -17,22 +17,24 @@ the best result. On Turkish court decisions, in contrast, encoders outperform GL
 labels and the final test decisions come from an LLM (Claude), which is not among the compared models. Scored against the
 annotators' original labels, the best result drops from 0.754 to 0.668 and 0.628, so we report both versions.
 
+**Keywords:** named entity recognition, few-shot learning, Turkish, patient information leaflets, large language models
+
 ## 1. Introduction
 
 Patient information leaflets (*kullanma talimatı*, KT) tell patients about the side effects, dosage and frequency of use of a
 medicine. Extracting this information automatically is useful for drug safety monitoring and patient information tools. Annotated
-datasets exist for English drug labels [1] and Spanish product summaries [2]; we found no public NER dataset for Turkish
-leaflets.
+datasets exist for English drug labels [1] and for Spanish and Italian product summaries [2, 3]; we found no public NER dataset
+for Turkish leaflets.
 
 Annotation is expensive in a new domain. The practical question is therefore not how good a model is with plenty of data, but **how
 far it can go with few examples**. We compare three model families under the same few-shot protocol: fine-tuned encoders, GLiNER
-[3], which works zero-shot from label names, and LLMs that see the examples in the prompt.
+[4], which works zero-shot from label names, and LLMs that see the examples in the prompt.
 
 Research questions:
 
 - **RQ1.** Which model family gives the highest F1 with K examples per type?
 - **RQ2.** From which K do fine-tuned encoders outperform zero-shot and prompt-based methods?
-- **RQ3.** Is this threshold the same in leaflets and in legal text (TLNER [4])?
+- **RQ3.** Is this threshold the same in leaflets and in legal text (TLNER [5])?
 - **RQ4.** Which entity types can be learned from few examples, and which remain hard?
 
 Contributions:
@@ -45,31 +47,52 @@ Contributions:
 
 ## 2. Related Work
 
-**NER on medicine texts.** SPL-ADR-200db [1] annotates adverse reactions in 200 US drug labels. The resource closest to ours is
-DrugSemantics [2]: 30 Spanish summaries of product characteristics with ten entity types and more than 2,000 entities, with an
-agreement of F = 0.79. Those documents are written for professionals, whereas our leaflets are written for patients. Raithel et al.
-[5] annotate adverse reactions in German, French and Japanese patient forums, social media and clinical reports. Our scheme adapts the medication
-entities of the 2018 n2c2 shared task [6] (drug, dosage, form, frequency, duration, route) and adds excipients and treatments.
+**NER on medicine texts.** Table 1 lists the corpora closest to ours. SPL-ADR-200db [1] annotates adverse reactions in US drug labels.
+DrugSemantics [2] and PharmaER.IT [3] annotate Spanish and Italian summaries of product characteristics, which are written for health
+professionals. LeMe-PT [6] collects Portuguese package leaflets, which are written for patients like ours, but it has no gold
+entity annotation. Our dataset is close to DrugSemantics in size and number of types, and much smaller than PharmaER.IT.
 
-**Turkish medical NER.** Work on Turkish has focused on radiology: NER on synthetic radiology reports [7], LLM-based entity
-extraction from mammography reports [8], and pretraining clinical BERT models for radiology report classification [9].
-Altinok [10] released a NER dataset of customer reviews of vitamins and supplements, whose types include disease, dosage and side
-effect. MedNER-TR [11] uses about 2,000 sentences generated from templates. In our web searches (December 2026) we
+**Table 1.** Corpora built from official medicine documents.
+
+| Corpus | Language | Text | Documents | Types | Entities |
+| --- | --- | --- | --- | --- | --- |
+| SPL-ADR-200db [1] | English | Drug labels | 200 | Adverse reactions | 5,098 distinct reactions |
+| DrugSemantics [2] | Spanish | Product summaries | 30 | 10 | More than 2,000 |
+| PharmaER.IT, gold [3] | Italian | Product summaries | 57 | 4 | 16,833 |
+| PharmaER.IT, silver [3] | Italian | Product summaries | 2,138 | 4 | 781,800 (automatic) |
+| LeMe-PT [6] | Portuguese | Patient leaflets | 1,191 | None | None |
+| Ours | Turkish | Patient leaflets | 79 | 10 | 2,663 |
+
+Raithel et al. [7] annotate adverse reactions in German, French and Japanese patient forums, social media and clinical reports. Our
+scheme adapts the medication entities of the 2018 n2c2 shared task [8] (drug, dosage, form, frequency, duration, route) and adds
+excipients and treatments.
+
+**Turkish medical NER.** Work on Turkish has focused on radiology: NER on synthetic radiology reports [9], LLM-based entity
+extraction from mammography reports [10], and pretraining biomedical and clinical BERT models evaluated on radiology report classification
+[11, 12].
+Altinok [13] released a NER dataset of customer reviews of vitamins and supplements, whose types include disease, dosage and side
+effect. MedNER-TR [14] uses about 2,000 sentences generated from templates. In our web searches (December 2026) we
 found no public dataset of Turkish medicine leaflets.
 
-**Turkish legal NER.** Çetindağ et al. [12] built a NER corpus of Turkish legal texts. We use the more recent TLNER [4] as
+**Turkish legal NER.** Çetindağ et al. [15] built a NER corpus of Turkish legal texts. We use the more recent TLNER [5] as
 our second domain, which is publicly available.
 
-**Few-shot NER.** We select K examples per type with the greedy sampling of Yang and Katiyar [13]. Perez et al. [14] argue that
+**Few-shot NER.** We select K examples per type with the greedy sampling of Yang and Katiyar [16]. Perez et al. [17] argue that
 tuning on large validation sets overstates few-shot performance; we therefore use no validation set and fix the hyperparameters in
-advance. GLiNER [3] extracts entities from label names without training. Its biomedical variant, GLiNER-BioMed [15], reaches
-a zero-shot micro F1 of 0.598 over eight biomedical datasets and 0.704 with 10 examples per type. Findings on LLMs versus encoders
-conflict: Naguib et al. [16] find that fine-tuned masked language models outperform prompting on clinical text in three languages,
-while Obeidat et al. [17] find that LLMs outperform encoders on most biomedical datasets at a much higher inference cost. For
-Turkish, Pektezol et al. [18] study zero-shot and few-shot prompting for NER with two LLMs.
+advance. GLiNER [4] extracts entities from label names without training. Its biomedical variant, GLiNER-BioMed [18], reaches
+a zero-shot micro F1 of 0.598 over eight biomedical datasets and 0.704 with 10 examples per type.
 
-**LLM-assisted labels.** LLM suggestions influence annotators: Choi et al. [19] report anchoring in expert annotators, and Schroeder et
-al. [20] show that suggestions shift the label distribution and raise the measured performance of LLMs evaluated on those labels.
+**LLMs versus fine-tuned encoders.** Earlier findings conflict. With 100 training examples, Jimenez Gutierrez et al. [19] find that GPT-3
+performs worse than a fine-tuned BERT-sized model and gains less from additional data. Naguib et al. [20] also focus on 100 sentences and find that
+fine-tuned masked language models outperform prompting on clinical text in three languages. Newer studies are more favourable to LLMs:
+Obeidat et al. [21] find that they outperform encoders on most biomedical datasets at a much higher inference cost, and Ye and Mitchell
+[22] report that they are closing the gap and are strongest in low-data settings. Choosing the prompt examples by similarity to the
+input also helps [23]. LLM results in less-resourced languages can still be low, for example a micro F1 below 0.19 on Urdu health
+headlines [24]. For Turkish, Pektezol et al. [25] study zero-shot and few-shot prompting for general NER with two LLMs.
+
+**LLM-assisted labels.** Automatic pre-annotation followed by human validation reduces annotation effort [26], and the gold part of
+PharmaER.IT was built this way [3]. LLM suggestions also influence annotators: Choi et al. [27] report anchoring in expert annotators, and Schroeder et
+al. [28] show that suggestions shift the label distribution and raise the measured performance of LLMs evaluated on those labels.
 Our annotators labelled the test set without suggestions, but an LLM revised the labels afterwards. We therefore keep the original labels
 and measure the effect of the revision.
 
@@ -88,24 +111,24 @@ leaflet with corrupted text was removed.
 
 ### 3.2 Annotation scheme
 
-Table 1 lists the ten entity types. They cover the medicine (name, active ingredient, excipients, form), its use (dosage, frequency
+Table 2 lists the ten entity types. They cover the medicine (name, active ingredient, excipients, form), its use (dosage, frequency
 and duration, route) and the medical content (diseases, side effects, treatments).
 
-**Table 1.** Entity types and their frequency.
+**Table 2.** Entity types, their frequency, and the agreement (F1) between two annotators on 15 test leaflets.
 
-| Type | Meaning | Example | Test | Pool |
-| --- | --- | --- | --- | --- |
-| `ILAC` | Medicine name | İSOPTİN | 251 | 411 |
-| `ETKIN_MADDE` | Active ingredient | digoksin (digoxin) | 68 | 96 |
-| `HASTALIK` | Disease or condition | karaciğer yetmezliği (liver failure) | 126 | 302 |
-| `YAN_ETKI` | Side effect | baş dönmesi (dizziness) | 240 | 444 |
-| `DOZ` | Dosage | 40 mg | 59 | 105 |
-| `SIKLIK_SURE` | Frequency or duration | günde bir kez (once a day) | 19 | 42 |
-| `YOL` | Route of administration | ağızdan (by mouth) | 34 | 41 |
-| `FORM` | Pharmaceutical form | film kaplı tablet (film-coated tablet) | 52 | 76 |
-| `YARDIMCI_MADDE` | Excipient | sıvı vazelin (liquid paraffin) | 34 | 100 |
-| `TEDAVI` | Treatment or drug class | ameliyat (surgery) | 47 | 116 |
-| Total |  |  | 930 | 1,733 |
+| Type | Meaning | Example | Test | Pool | Agreement |
+| --- | --- | --- | --- | --- | --- |
+| `ILAC` | Medicine name | İSOPTİN | 251 | 411 | 0.95 |
+| `ETKIN_MADDE` | Active ingredient | digoksin (digoxin) | 68 | 96 | 0.76 |
+| `HASTALIK` | Disease or condition | karaciğer yetmezliği (liver failure) | 126 | 302 | 0.58 |
+| `YAN_ETKI` | Side effect | baş dönmesi (dizziness) | 240 | 444 | 0.79 |
+| `DOZ` | Dosage | 40 mg | 59 | 105 | 0.46 |
+| `SIKLIK_SURE` | Frequency or duration | günde bir kez (once a day) | 19 | 42 | 0.19 |
+| `YOL` | Route of administration | ağızdan (by mouth) | 34 | 41 | 0.27 |
+| `FORM` | Pharmaceutical form | film kaplı tablet (film-coated tablet) | 52 | 76 | 0.44 |
+| `YARDIMCI_MADDE` | Excipient | sıvı vazelin (liquid paraffin) | 34 | 100 | 0.50 |
+| `TEDAVI` | Treatment or drug class | ameliyat (surgery) | 47 | 116 | 0.23 |
+| Total |  |  | 930 | 1,733 | 0.69 |
 
 The same expression can be a disease or a side effect depending on context: "kalp krizi" (heart attack) is a disease in the
 indications section and a side effect in the side-effect list. Labels are flat BIO (IOB2), so discontinuous entities cannot be
@@ -114,13 +137,13 @@ represented. Of the 537 test units, 128 contain no entity. Suffixes after an apo
 ### 3.3 Agreement
 
 Two people independently annotated 15 of the test leaflets. The strict span F1 between their original labels is **0.691** (95% CI
-0.628–0.752). It is 0.583 without `ILAC`, and 0.776 when boundary differences are tolerated. Agreement varies widely by type: `ILAC`
-0.95 and `YAN_ETKI` 0.79, but `YOL` 0.27, `TEDAVI` 0.23 and `SIKLIK_SURE` 0.19. We report F1 instead of kappa because the number of
-negative examples is undefined [21]. Of the 194 differences, 127 are entities that one annotator did not mark at all.
+0.628–0.752). It is 0.583 without `ILAC`, and 0.776 when boundary differences are tolerated. Agreement varies widely by type (Table 2), from 0.95 for
+`ILAC` to 0.19 for `SIKLIK_SURE`; types with few examples have the least reliable values. We report F1 instead of kappa because the number of
+negative examples is undefined [29]. Of the 194 differences, 127 are entities that one annotator did not mark at all.
 
 ### 3.4 Label sources
 
-**Table 2.** Who produced the labels.
+**Table 3.** Who produced the labels.
 
 | Set | Leaflets | Units | Entities | How it was annotated |
 | --- | --- | --- | --- | --- |
@@ -130,7 +153,8 @@ negative examples is undefined [21]. Of the 194 differences, 127 are entities th
 | Pool, model | 36 | 647 | 1,279 | LLM draft; not counted as human-reviewed |
 
 The LLM is Claude Opus 5.6, which is therefore not among the compared models. It saw the test texts only after the annotators'
-original labels had been backed up. **No human reviewed the decisions the LLM made on the test set.** We therefore do not describe
+original labels had been backed up. **No human reviewed the decisions the LLM made on the test set.** This differs from the usual
+practice, in which people validate the automatic labels [3, 26]. We therefore do not describe
 the dataset as manually annotated, and we report the main results against both the final and the original human labels.
 
 One person did look at the drafts of 37 pool leaflets, but spent 28 seconds per document on average, and most of the labels added did
@@ -141,7 +165,7 @@ not follow the guideline. We did not use these changes and do not count these le
 ### 4.1 Few-shot protocol
 
 K is the minimum number of examples per type. Subsets are built greedily from the rarest type, stopping when every type reaches K
-[13]; frequent types exceed K. For leaflets we use K ∈ {1, 5, 10, 20} and the full pool. K = 50 and 100 are not possible because
+[16]; frequent types exceed K. For leaflets we use K ∈ {1, 5, 10, 20} and the full pool. K = 50 and 100 are not possible because
 `YOL` occurs 41 times and `SIKLIK_SURE` 42 times in the pool. For TLNER we use K ∈ {1, 5, 10, 20, 50, 100} and the full training set.
 There are 5 seeds per K, and all models use the same subsets.
 
@@ -151,16 +175,16 @@ K = 1 and 15–23 sentences (171–190 entities) at K = 20.
 
 ### 4.2 Models
 
-- **Encoders:** BERTurk [22] (`dbmdz/bert-base-turkish-cased`) and XLM-R [23] (`FacebookAI/xlm-roberta-base`). Learning rate 5e-5, effective
+- **Encoders:** BERTurk [30] (`dbmdz/bert-base-turkish-cased`) and XLM-R [31] (`FacebookAI/xlm-roberta-base`). Learning rate 5e-5, effective
   batch size 16, 10 epochs with at least 200 steps. There is no validation set; settings were fixed before the experiments.
 - **GLiNER:** `urchade/gliner_multi-v2.1`, zero-shot, with Turkish and English label names, threshold 0.5.
 - **Dictionary:** longest match against brand and ingredient names in the TİTCK catalogue. It can only find `ILAC` and
   `ETKIN_MADDE`. The first version scored 0.075 on the test set because the catalogue stores brand names together with dose and form.
   After seeing this score we corrected the name parsing by inspecting the pool and scored the test set again. The catalogue also
   contains the names of the test products.
-- **LLMs:** Qwen3-VL 4B [24] (`qwen3-vl:4b-instruct`), zero-shot and few-shot (five seeds per K), and Turkish-Gemma-9b-T1 [25]
+- **LLMs:** Qwen3-VL 4B [32] (`qwen3-vl:4b-instruct`), zero-shot and few-shot (five seeds per K), and Turkish-Gemma-9b-T1 [33]
   (4-bit), zero-shot only because of its running time. Both run locally. The sentences of the K-shot subset are given as examples in the prompt; when a subset has more than 20
-  sentences (K = 10 and 20), the 20 most similar to the test sentence (BM25) are used. Output is constrained by a JSON schema and temperature is 0.
+  sentences (K = 10 and 20), the 20 most similar to the test sentence (BM25 [34]) are used. Output is constrained by a JSON schema and temperature is 0.
   The models were tried on 30 pool sentences; prompts and settings were not tuned on the test set, apart from the output limit below. Output not found in the sentence is counted as
   hallucination and reported separately. The zero-shot runs had no output limit; after two
   Qwen3-VL outputs on the test set repeated endlessly, we limited few-shot outputs to 2,048 tokens. The full LLM experiments
@@ -168,8 +192,8 @@ K = 1 and 15–23 sentences (171–190 entities) at K = 20.
 
 ### 4.3 Evaluation
 
-The main metric is strict span micro F1: both boundary and type must match, computed with seqeval [26]. We also report F1 per type. Differences between models are
-tested with a paired bootstrap [27] (10,000 samples) with Holm correction [28]. For leaflets we resample documents, because units within a leaflet are not
+The main metric is strict span micro F1: both boundary and type must match, computed with seqeval [35]. We also report F1 per type. Differences between models are
+tested with a paired bootstrap [36] (10,000 samples) with Holm correction [37]. For leaflets we resample documents, because units within a leaflet are not
 independent; TLNER has no document identifiers, so we resample sentences. The test captures only the uncertainty of the test sample;
 variation due to subset selection is shown as ±.
 
@@ -184,7 +208,7 @@ All numbers are strict span micro F1 unless stated otherwise; ± is the standard
 
 ### 5.1 Leaflets
 
-**Table 3.** Leaflet test set (30 leaflets, 930 entities), final labels.
+**Table 4.** Leaflet test set (30 leaflets, 930 entities), final labels.
 
 | Model | K = 0 | K = 1 | K = 5 | K = 10 | K = 20 | full |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -216,7 +240,7 @@ p = 0.019).
 
 ### 5.2 Comparison with legal text
 
-**Table 4.** TLNER test set (189 sentences).
+**Table 5.** TLNER test set (189 sentences).
 
 | Model | K = 0 | K = 1 | K = 5 | K = 10 | K = 20 | K = 50 | K = 100 | full |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -236,7 +260,7 @@ also differ in the number of types and the source of the labels, so we cannot at
 
 ### 5.3 Entity types
 
-**Table 5.** F1 per type on leaflets, mean over seeds.
+**Table 6.** F1 per type on leaflets, mean over seeds.
 
 | Type | GLiNER (tr) | Qwen3-VL K = 20 | BERTurk K = 5 | BERTurk K = 20 | BERTurk full | XLM-R full |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -258,7 +282,7 @@ from label ambiguity (RQ4).
 
 ### 5.4 Effect of the test labels
 
-**Table 6.** The same predictions scored against three versions of the test labels (all 30 leaflets). Annotators A and B differ only on
+**Table 7.** The same predictions scored against three versions of the test labels (all 30 leaflets). Annotators A and B differ only on
 the 15 double-annotated leaflets; for the other 15, both versions contain the original labels of annotator C.
 
 | Model | Final | Original A | Original B |
@@ -290,7 +314,7 @@ differ in both size and label source, so this experiment cannot identify the cau
 Errors were grouped automatically (mean count per run, 930 gold entities): boundary (right type, wrong span), type (right span), both,
 missed and spurious.
 
-**Table 7.** Error types on leaflets.
+**Table 8.** Error types on leaflets.
 
 | Model | Correct | Boundary | Type | Both | Missed | Spurious |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -332,22 +356,29 @@ case numbers follow more regular patterns. We did not test this explanation.
 pool, and they are also rare and inconsistently labelled by humans. More training data alone may therefore not be enough; the guideline
 for these types also needs work.
 
-**Relation to earlier work.** Naguib et al. [16] find that masked language models outperform prompting in few-shot clinical NER. On leaflets we
-find the opposite for small K, while our preliminary legal run at K = 5 agrees with them. The outcome of such a comparison can thus
-change with the dataset and the training size, and a result at one point should not be generalized.
+**Relation to earlier work.** Studies with about 100 training examples found fine-tuned encoders ahead of prompting [19, 20]. Our
+largest few-shot subsets (63–72 units) come close to that size, and there the lead of the LLM over BERTurk is no longer significant. The LLM wins
+clearly only with smaller subsets. The shape of our curves also fits those studies: Naguib et al. report, for one pair of models, that the
+fine-tuned model loses performance faster than the prompted one as examples decrease from 100 to 25, and GPT-3 gained less from additional
+data than fine-tuned models did [19]. Our LLM is also newer than the ones in these two studies, so size is not the only difference.
+The advantage of LLMs with little data agrees with Ye and Mitchell [22].
+
+**Automatic labels for training.** In PharmaER.IT, adding automatically labelled documents to the training set raised the F1 of six encoders by 4 to 10 points on an
+expert-validated test set [3]. Our best results also use a pool that is mostly labelled by an LLM. Unlike theirs, our final test labels were
+decided by the same LLM, so part of our gain may reflect shared labelling habits (Section 5.4).
 
 ## 8. Limitations
 
 - **Label source.** Most training labels and the final test decisions come from the same LLM. A model may look good on the test set
-  because it learned the habits of that LLM, in line with the inflated scores reported for LLM-assisted labels [20]. Scores on the original labels show the size of this effect but do not remove it.
+  because it learned the habits of that LLM, in line with the inflated scores reported for LLM-assisted labels [28]. Scores on the original labels show the size of this effect but do not remove it.
 - **Low human agreement.** Our agreement (0.691) is lower than that of DrugSemantics (0.79) [2], although the schemes and measures
-  are not identical. Results for `YOL`, `TEDAVI` and `SIKLIK_SURE` should be read with caution.
+  are not identical. Low agreement also limits how high a model can score on the original labels. Results for `YOL`, `TEDAVI` and `SIKLIK_SURE` should be read with caution.
 - **Small test set.** With 30 leaflets and 537 units, confidence intervals are wide. A non-significant difference does not show that
   two models are equal.
 - **Legal comparison.** The LLM result on TLNER comes from one seed and 60 sentences and is only indicative.
 - **LLM setup.** We tested two small, locally run LLMs, one of them only zero-shot, and at most 20 example sentences per prompt. Larger models or
   longer prompts may do better, so our results do not show what LLMs can reach in general.
-- **Models not covered.** We did not test biomedical GLiNER variants [15], Turkish biomedical encoders or fine-tuned GLiNER; they may
+- **Models not covered.** We did not test biomedical GLiNER variants [18], Turkish biomedical encoders such as BioBERTurk [11], or fine-tuned GLiNER; they may
   change the comparison.
 - **One text type.** The leaflets are written for patients; the results may not generalize to texts for health professionals.
 - **Data contamination.** The LLMs may have seen TİTCK texts during training.
@@ -371,31 +402,40 @@ Claude Opus 5.6 was used to revise and adjudicate the test labels, pre-annotate 
 
 ## References
 
-1. Demner-Fushman, D., Shooshan, S. E., Rodriguez, L., et al. (2018). A dataset of 200 structured product labels annotated for adverse drug reactions. *Scientific Data*, 5, 180001. https://pmc.ncbi.nlm.nih.gov/articles/PMC5789866/
+1. Demner-Fushman, D., Shooshan, S. E., Rodriguez, L., Aronson, A. R., Lang, F., Rogers, W., Roberts, K., & Tonning, J. (2018). A dataset of 200 structured product labels annotated for adverse drug reactions. *Scientific Data*, 5, 180001. https://doi.org/10.1038/sdata.2018.1
 2. Moreno, I., Boldrini, E., Moreda, P., & Romá-Ferri, M. T. (2017). DrugSemantics: A corpus for named entity recognition in Spanish Summaries of Product Characteristics. *Journal of Biomedical Informatics*, 72, 8–22. https://doi.org/10.1016/j.jbi.2017.06.013
-3. Zaratiana, U., Tomeh, N., Holat, P., & Charnois, T. (2024). GLiNER: Generalist model for named entity recognition using bidirectional transformer. *NAACL 2024*. https://aclanthology.org/2024.naacl-long.300
-4. İncidelen, M., & Aydoğan, M. (2026). A workflow-oriented and risk-aware system for Turkish legal named entity recognition: Integrating transformer-based models with legal knowledge graphs. *Journal of King Saud University Computer and Information Sciences*, 38(6), 513. https://doi.org/10.1007/s44443-026-00915-z
-5. Raithel, L., Yeh, H.-S., Yada, S., et al. (2024). A dataset for pharmacovigilance in German, French, and Japanese: Annotating adverse drug reactions across languages. *LREC-COLING 2024*, 395–414. https://aclanthology.org/2024.lrec-main.36/
-6. Henry, S., Buchan, K., Filannino, M., Stubbs, A., & Uzuner, O. (2020). 2018 n2c2 shared task on adverse drug events and medication extraction in electronic health records. *JAMIA*, 27(1), 3–12. https://doi.org/10.1093/jamia/ocz166
-7. Abdullahi, A. A., Ganiz, M. C., Koç, U., Gökhan, M. B., Aydın, C., & Özdemir, A. B. (2025). Deep learning for named entity recognition in Turkish radiology reports. *Diagnostic and Interventional Radiology*, 31(5). https://doi.org/10.4274/dir.2025.243100
-8. Akcali, Z., Cubuk, H. S., Oguz, A., et al. (2025). Automated extraction of key entities from non-English mammography reports using named entity recognition with prompt engineering. *Bioengineering*, 12(2), 168. https://pmc.ncbi.nlm.nih.gov/articles/PMC11852152/
-9. Türkmen, H., Dikenelli, O., Eraslan, C., Çallı, M. C., & Özbek, S. S. (2023). Harnessing the power of BERT in the Turkish clinical domain: Pretraining approaches for limited data scenarios. arXiv:2305.03788. https://arxiv.org/abs/2305.03788
-10. Altinok, D. (2023). A diverse set of freely available linguistic resources for Turkish. *ACL 2023 (Volume 1: Long Papers)*, 13739–13750. https://aclanthology.org/2023.acl-long.768/
-11. Kaya, T. (2025). Building MedNER-TR: A Turkish medical NER baseline in 7 hours. Hugging Face blog. https://huggingface.co/blog/tugrulkaya/medical-ner-baseline
-12. Çetindağ, C., Yazıcıoğlu, B., & Koç, A. (2023). Named-entity recognition in Turkish legal texts. *Natural Language Engineering*, 29(3), 615–642. https://doi.org/10.1017/S1351324922000304
-13. Yang, Y., & Katiyar, A. (2020). Simple and effective few-shot named entity recognition with structured nearest neighbor learning. *EMNLP 2020*. https://aclanthology.org/2020.emnlp-main.516
-14. Perez, E., Kiela, D., & Cho, K. (2021). True few-shot learning with language models. *Advances in Neural Information Processing Systems 34 (NeurIPS 2021)*. https://arxiv.org/abs/2105.11447
-15. Yazdani, A., Stepanov, I., & Teodoro, D. (2026). GLiNER-BioMed: A suite of efficient models for open biomedical named entity recognition. *Bioinformatics*, 42(6), btag322. https://doi.org/10.1093/bioinformatics/btag322
-16. Naguib, M., Tannier, X., & Névéol, A. (2024). Few-shot clinical entity recognition in English, French and Spanish: Masked language models outperform generative model prompting. *Findings of EMNLP 2024*. https://arxiv.org/abs/2402.12801
-17. Obeidat, M. S., Al Nahian, M. S., & Kavuluru, R. (2025). Do LLMs surpass encoders for biomedical NER? *IEEE ICHI 2025*. https://arxiv.org/abs/2504.00664
-18. Pektezol, A. S., Ulugergerli, A. B., Öztoklu, V., & Demir, Ş. (2024). Does prompt engineering help Turkish named entity recognition? *2024 9th International Conference on Computer Science and Engineering (UBMK)*, 233–237. https://doi.org/10.1109/UBMK63289.2024.10773605
-19. Choi, A. S., Akter, S. S., Singh, J., & Anastasopoulos, A. (2024). The LLM effect: Are humans truly using LLMs, or are they being influenced by them instead? *EMNLP 2024*. https://arxiv.org/abs/2410.04699
-20. Schroeder, H., Roy, D., & Kabbara, J. (2025). Just put a human in the loop? Investigating LLM-assisted annotation for subjective tasks. arXiv:2507.15821. https://arxiv.org/abs/2507.15821
-21. Hripcsak, G., & Rothschild, A. S. (2005). Agreement, the F-measure, and reliability in information retrieval. *JAMIA*, 12(3). https://pmc.ncbi.nlm.nih.gov/articles/PMC1090460
-22. Schweter, S. (2020). BERTurk – BERT models for Turkish (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.3770924
-23. Conneau, A., Khandelwal, K., Goyal, N., et al. (2020). Unsupervised cross-lingual representation learning at scale. *ACL 2020*, 8440–8451. https://doi.org/10.18653/v1/2020.acl-main.747
-24. Bai, S., Cai, Y., Chen, R., et al. (2025). Qwen3-VL technical report. arXiv:2511.21631. https://arxiv.org/abs/2511.21631
-25. COSMOS AI Research Group, Yıldız Technical University. Turkish-Gemma-9b-T1 [model]. Hugging Face. https://huggingface.co/ytu-ce-cosmos/Turkish-Gemma-9b-T1
-26. Nakayama, H. (2018). seqeval: A Python framework for sequence labeling evaluation. https://github.com/chakki-works/seqeval
-27. Dror, R., Baumer, G., Shlomov, S., & Reichart, R. (2018). The hitchhiker's guide to testing statistical significance in natural language processing. *ACL 2018*, 1383–1392. https://doi.org/10.18653/v1/P18-1128
-28. Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70.
+3. Zugarini, A., & Rigutini, L. (2025). PharmaER.IT: An Italian dataset for entity recognition in the pharmaceutical domain. *Proceedings of the Eleventh Italian Conference on Computational Linguistics (CLiC-it 2025)*, 1171–1180. https://aclanthology.org/2025.clicit-1.110/
+4. Zaratiana, U., Tomeh, N., Holat, P., & Charnois, T. (2024). GLiNER: Generalist model for named entity recognition using bidirectional transformer. *NAACL 2024*, 5364–5376. https://doi.org/10.18653/v1/2024.naacl-long.300
+5. İncidelen, M., & Aydoğan, M. (2026). A workflow-oriented and risk-aware system for Turkish legal named entity recognition: Integrating transformer-based models with legal knowledge graphs. *Journal of King Saud University Computer and Information Sciences*, 38(6), 513. https://doi.org/10.1007/s44443-026-00915-z
+6. Simões, A., & Gamallo, P. (2021). LeMe-PT: A medical package leaflet corpus for Portuguese. *10th Symposium on Languages, Applications and Technologies (SLATE 2021)*, OASIcs 94, 10:1–10:10. https://doi.org/10.4230/OASIcs.SLATE.2021.10
+7. Raithel, L., Yeh, H.-S., Yada, S., et al. (2024). A dataset for pharmacovigilance in German, French, and Japanese: Annotating adverse drug reactions across languages. *LREC-COLING 2024*, 395–414. https://aclanthology.org/2024.lrec-main.36/
+8. Henry, S., Buchan, K., Filannino, M., Stubbs, A., & Uzuner, O. (2020). 2018 n2c2 shared task on adverse drug events and medication extraction in electronic health records. *Journal of the American Medical Informatics Association*, 27(1), 3–12. https://doi.org/10.1093/jamia/ocz166
+9. Abdullahi, A. A., Ganiz, M. C., Koç, U., Gökhan, M. B., Aydın, C., & Özdemir, A. B. (2025). Deep learning for named entity recognition in Turkish radiology reports. *Diagnostic and Interventional Radiology*, 31(5). https://doi.org/10.4274/dir.2025.243100
+10. Akcali, Z., Cubuk, H. S., Oguz, A., et al. (2025). Automated extraction of key entities from non-English mammography reports using named entity recognition with prompt engineering. *Bioengineering*, 12(2), 168. https://doi.org/10.3390/bioengineering12020168
+11. Türkmen, H., Dikenelli, O., Eraslan, C., Çallı, M. C., & Özbek, S. S. (2023). BioBERTurk: Exploring Turkish biomedical language model development strategies in low-resource setting. *Journal of Healthcare Informatics Research*, 7(4), 433–446. https://doi.org/10.1007/s41666-023-00140-7
+12. Türkmen, H., Dikenelli, O., Eraslan, C., Çallı, M. C., & Özbek, S. S. (2023). Harnessing the power of BERT in the Turkish clinical domain: Pretraining approaches for limited data scenarios. *Proceedings of the 5th Clinical Natural Language Processing Workshop*, 161–170. https://doi.org/10.18653/v1/2023.clinicalnlp-1.22
+13. Altinok, D. (2023). A diverse set of freely available linguistic resources for Turkish. *ACL 2023 (Volume 1: Long Papers)*, 13739–13750. https://doi.org/10.18653/v1/2023.acl-long.768
+14. Kaya, T. (2025). Building MedNER-TR: A Turkish medical NER baseline in 7 hours [Blog post]. Hugging Face. https://huggingface.co/blog/tugrulkaya/medical-ner-baseline
+15. Çetindağ, C., Yazıcıoğlu, B., & Koç, A. (2023). Named-entity recognition in Turkish legal texts. *Natural Language Engineering*, 29(3), 615–642. https://doi.org/10.1017/S1351324922000304
+16. Yang, Y., & Katiyar, A. (2020). Simple and effective few-shot named entity recognition with structured nearest neighbor learning. *EMNLP 2020*, 6365–6375. https://doi.org/10.18653/v1/2020.emnlp-main.516
+17. Perez, E., Kiela, D., & Cho, K. (2021). True few-shot learning with language models. *Advances in Neural Information Processing Systems 34 (NeurIPS 2021)*. https://arxiv.org/abs/2105.11447
+18. Yazdani, A., Stepanov, I., & Teodoro, D. (2026). GLiNER-BioMed: A suite of efficient models for open biomedical named entity recognition. *Bioinformatics*, 42(6), btag322. https://doi.org/10.1093/bioinformatics/btag322
+19. Jimenez Gutierrez, B., McNeal, N., Washington, C., Chen, Y., Li, L., Sun, H., & Su, Y. (2022). Thinking about GPT-3 in-context learning for biomedical IE? Think again. *Findings of EMNLP 2022*, 4497–4512. https://doi.org/10.18653/v1/2022.findings-emnlp.329
+20. Naguib, M., Tannier, X., & Névéol, A. (2024). Few-shot clinical entity recognition in English, French and Spanish: Masked language models outperform generative model prompting. *Findings of EMNLP 2024*, 6829–6852. https://doi.org/10.18653/v1/2024.findings-emnlp.400
+21. Obeidat, M. S., Al Nahian, M. S., & Kavuluru, R. (2025). Do LLMs surpass encoders for biomedical NER? *2025 IEEE 13th International Conference on Healthcare Informatics (ICHI)*, 352–358. https://doi.org/10.1109/ICHI64645.2025.00048
+22. Ye, C., & Mitchell, C. S. (2026). Where do LLMs currently stand on biomedical NER in both clean and noisy settings? *Findings of EACL 2026*, 977–1001. https://doi.org/10.18653/v1/2026.findings-eacl.51
+23. Ge, Y., Das, S., Guo, Y., & Sarker, A. (2025). Retrieval augmented generation based dynamic prompting for few-shot biomedical named entity recognition using large language models. arXiv:2508.06504. https://arxiv.org/abs/2508.06504
+24. Nasim, B., Latif, K., Zohair, M., Asif, M. H., & Nasim, Z. (2026). Evaluating large language models for medical named entity recognition in Urdu: A benchmark study. *Proceedings of the Second Workshop on Challenges in Processing South Asian Languages (CHiPSAL 2026)*, 40–48. https://aclanthology.org/2026.chipsal-1.5/
+25. Pektezol, A. S., Ulugergerli, A. B., Öztoklu, V., & Demir, Ş. (2024). Does prompt engineering help Turkish named entity recognition? *2024 9th International Conference on Computer Science and Engineering (UBMK)*, 233–237. https://doi.org/10.1109/UBMK63289.2024.10773605
+26. Goel, A., Gueta, A., Gilon, O., et al. (2023). LLMs accelerate annotation for medical information extraction. *Machine Learning for Health (ML4H) Symposium 2023*. https://arxiv.org/abs/2312.02296
+27. Choi, A. S., Akter, S. S., Singh, J. P., & Anastasopoulos, A. (2024). The LLM effect: Are humans truly using LLMs, or are they being influenced by them instead? *EMNLP 2024*, 22032–22054. https://doi.org/10.18653/v1/2024.emnlp-main.1230
+28. Schroeder, H., Roy, D., & Kabbara, J. (2025). Just put a human in the loop? Investigating LLM-assisted annotation for subjective tasks. *Findings of ACL 2025*, 25771–25795. https://doi.org/10.18653/v1/2025.findings-acl.1323
+29. Hripcsak, G., & Rothschild, A. S. (2005). Agreement, the F-measure, and reliability in information retrieval. *Journal of the American Medical Informatics Association*, 12(3), 296–298. https://doi.org/10.1197/jamia.M1733
+30. Schweter, S. (2020). BERTurk – BERT models for Turkish (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.3770924
+31. Conneau, A., Khandelwal, K., Goyal, N., et al. (2020). Unsupervised cross-lingual representation learning at scale. *ACL 2020*, 8440–8451. https://doi.org/10.18653/v1/2020.acl-main.747
+32. Bai, S., Cai, Y., Chen, R., et al. (2025). Qwen3-VL technical report. arXiv:2511.21631. https://arxiv.org/abs/2511.21631
+33. COSMOS AI Research Group, Yıldız Technical University. Turkish-Gemma-9b-T1 [Model]. Hugging Face. https://huggingface.co/ytu-ce-cosmos/Turkish-Gemma-9b-T1
+34. Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 4(1–2), 1–174. https://doi.org/10.1561/1500000019
+35. Nakayama, H. (2018). seqeval: A Python framework for sequence labeling evaluation [Software]. https://github.com/chakki-works/seqeval
+36. Dror, R., Baumer, G., Shlomov, S., & Reichart, R. (2018). The hitchhiker's guide to testing statistical significance in natural language processing. *ACL 2018*, 1383–1392. https://doi.org/10.18653/v1/P18-1128
+37. Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70.
