@@ -1,5 +1,7 @@
 # Few-Shot Named Entity Recognition in Turkish Patient Information Leaflets
 
+**Barış Eren Şahin, Barış Ercan, Kani Can Köseoğlu**
+
 > **Draft 1 (2026-12-24), translated from `taslak.md`.** Written by an AI assistant (Claude). The authors must read, correct and
 > take responsibility for every sentence and reference. `[LLM]` = waiting for the running LLM experiments; `[AUTHORS]` = authors decide.
 
