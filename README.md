@@ -163,6 +163,8 @@ Katı span mikro F1, 5 tohumun ortalaması (tam: bütün eğitim verisi).
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Prospektüs | BERTurk | | 0,274 | 0,355 | 0,444 | 0,515 | 0,754 |
 | Prospektüs | XLM-R | | 0,265 | 0,349 | 0,433 | 0,478 | 0,739 |
+| Prospektüs | Qwen3-VL 4B (en çok 20 örnek cümle) | 0,367 | 0,517 | 0,545 | 0,557 | 0,567 | |
+| Prospektüs | Turkish-Gemma-9b-T1 (4 bit) | 0,423 | | | | | |
 | Prospektüs | GLiNER multi v2.1 (tr) | 0,472 | | | | | |
 | Prospektüs | Sözlük (yalnız ILAC, ETKIN_MADDE) | 0,343 | | | | | |
 | TLNER | BERTurk | | 0,595 | 0,728 | 0,787 | 0,829 | 0,950 |

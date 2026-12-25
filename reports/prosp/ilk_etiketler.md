@@ -4,6 +4,7 @@ Katı span mikro F1, tohum ortalaması ± std. `son`: yapay zekâ düzeltmesi ve
 
 | Model | K | n | son | ilk A | ilk B |
 | --- | --- | --- | --- | --- | --- |
+| Turkish-Gemma-9b-T1-GGUF:Q4_K_M | 0 | 1 | 0.423 | 0.393 | 0.365 |
 | bert-base-turkish-cased | 1 | 5 | 0.274 ± 0.021 | 0.267 ± 0.011 | 0.261 ± 0.008 |
 | bert-base-turkish-cased | 5 | 5 | 0.355 ± 0.013 | 0.332 ± 0.019 | 0.322 ± 0.017 |
 | bert-base-turkish-cased | 10 | 5 | 0.444 ± 0.040 | 0.401 ± 0.040 | 0.391 ± 0.038 |
@@ -13,6 +14,11 @@ Katı span mikro F1, tohum ortalaması ± std. `son`: yapay zekâ düzeltmesi ve
 | dictionary | 0 | 1 | 0.343 | 0.321 | 0.305 |
 | gliner_multi-v2.1-en | 0 | 1 | 0.471 | 0.454 | 0.443 |
 | gliner_multi-v2.1-tr | 0 | 1 | 0.472 | 0.455 | 0.445 |
+| qwen3-vl:4b-instruct | 0 | 1 | 0.367 | 0.331 | 0.325 |
+| qwen3-vl:4b-instruct | 1 | 5 | 0.517 ± 0.028 | 0.476 ± 0.026 | 0.443 ± 0.025 |
+| qwen3-vl:4b-instruct | 5 | 5 | 0.545 ± 0.034 | 0.496 ± 0.032 | 0.464 ± 0.028 |
+| qwen3-vl:4b-instruct | 10 | 5 | 0.557 ± 0.017 | 0.508 ± 0.014 | 0.473 ± 0.013 |
+| qwen3-vl:4b-instruct | 20 | 5 | 0.567 ± 0.017 | 0.518 ± 0.012 | 0.484 ± 0.013 |
 | xlm-roberta-base | 1 | 5 | 0.265 ± 0.021 | 0.253 ± 0.019 | 0.249 ± 0.015 |
 | xlm-roberta-base | 5 | 5 | 0.349 ± 0.020 | 0.320 ± 0.018 | 0.307 ± 0.020 |
 | xlm-roberta-base | 10 | 5 | 0.433 ± 0.047 | 0.386 ± 0.044 | 0.375 ± 0.036 |

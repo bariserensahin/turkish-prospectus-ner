@@ -20,6 +20,7 @@ import argparse
 import hashlib
 import json
 import math
+import random
 import sys
 import time
 import urllib.error
@@ -42,6 +43,13 @@ DATA = {
 
 def read_jsonl(p: Path) -> list[dict]:
     return [json.loads(l) for l in p.open(encoding="utf-8") if l.strip()]
+
+
+def dev_rows(pool: list[dict], n: int, exclude: set[str], allowed: set[str] | None = None) -> list[dict]:
+    """Ayar denemesi için havuzdan sabit n cümle (tohum 13). exclude: prompttaki örnekler; allowed: izinli kimlikler."""
+    rows = [r for r in sorted(pool, key=lambda r: r["id"]) if allowed is None or r["id"] in allowed]
+    random.Random(13).shuffle(rows)
+    return [r for r in rows if r["id"] not in exclude][:n]
 
 
 def gold_entities(row: dict) -> list[dict]:
@@ -98,6 +106,9 @@ def schema(types: list[str]) -> dict:
         "properties": {"metin": {"type": "string"}, "tur": {"type": "string", "enum": types}}}}}}
 
 
+MAX_OUTPUT_TOKENS = 2048  # tekrara giren cevabı keser; en uzun altın cevap ~955 karakter, geçerli en uzun çıktı ~3.200
+
+
 class Cache:
     def __init__(self, path: Path):
         self.path, self.mem = path, {}
@@ -124,8 +135,11 @@ def ollama_chat(host: str, req: dict, timeout: int) -> tuple[str, int | None]:
 
     Ollama varsayılan olarak num_ctx'e sığmayan promptu uyarı vermeden baştan kırpar (sistem mesajı ve örnekler
     kaybolur). `truncate: false` ile bunun yerine hata döner; koşu durur. Alan önbellek anahtarına girmez.
+    Cevap MAX_OUTPUT_TOKENS'ta kesilir (kesilen JSON bozuk sayılır); bu da anahtara girmez, çünkü yalnız sonsuz
+    tekrara giren cevapları etkiler. Onlar sınırsız halde bağlam dolunca kesiliyor ve yine bozuk çıkıyordu.
     """
-    data = json.dumps({**req, "truncate": False}).encode("utf-8")
+    data = json.dumps({**req, "truncate": False,
+                       "options": {**req["options"], "num_predict": MAX_OUTPUT_TOKENS}}).encode("utf-8")
     r = urllib.request.Request(f"{host}/api/chat", data=data, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(r, timeout=timeout) as resp:
@@ -147,6 +161,8 @@ def main() -> None:
     ap.add_argument("--host", default="http://localhost:11434")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--limit-test", type=int)
+    ap.add_argument("--dev", type=int, help="test yerine havuzdan bu kadar cümlede dene (ayar için; prosp: insan "
+                                            "denetimli KT'ler). Çıktı adı dev_ ile başlar, tablolara girmez")
     ap.add_argument("--out")
     a = ap.parse_args()
 
@@ -159,6 +175,10 @@ def main() -> None:
         sub = json.loads((ROOT / f"experiments/splits/{a.data}_K{a.k}_seed{a.seed}.json").read_text(encoding="utf-8"))
         keep = set(sub["ids"])
         demos_pool = [r for r in read_jsonl(DATA[a.data]["pool"]) if r["id"] in keep]
+    if a.dev:
+        ok = ROOT / f"experiments/splits/{a.data}_insan.json"
+        allowed = set(json.loads(ok.read_text(encoding="utf-8"))["ids"]) if ok.exists() else None
+        test = dev_rows(read_jsonl(DATA[a.data]["pool"]), a.dev, {d["id"] for d in demos_pool}, allowed)
     bm25 = BM25([d["tokens"] for d in demos_pool]) if len(demos_pool) > a.max_demos else None
     cache = Cache(ROOT / "experiments/cache" / f"llm_{a.model.replace(':', '_').replace('/', '_')}.jsonl")
     fmt = schema(list(cfg))
@@ -193,13 +213,13 @@ def main() -> None:
             print(f"{i + 1}/{len(test)} cümle, {time.time() - t0:.0f} sn", flush=True)
 
     total = stats["matched"] + stats["unmatched"]
-    name = a.out or f"{a.data}_llm-{a.model.replace(':', '-').replace('/', '-')}_K{a.k}_s{a.seed if a.k else 0}"
+    name = a.out or f"{'dev_' if a.dev else ''}{a.data}_llm-{a.model.replace(':', '-').replace('/', '-')}_K{a.k}_s{a.seed if a.k else 0}"
     write_run(name, test, y_pred, {
         "family": "llm", "model": a.model, "k": a.k, "seed": a.seed if a.k else 0, "data": a.data,
         "n_demos_pool": len(demos_pool), "max_demos": a.max_demos, "demo_selection": "bm25" if bm25 else "all",
         "span_matching": stats, "hallucination_rate": stats["unmatched"] / total if total else 0.0,
         "invalid_json": n_bad_json, "model_calls": n_called, "seconds": round(time.time() - t0, 1),
-        "num_ctx": a.num_ctx, "max_prompt_tokens": max(prompt_tokens, default=None),
+        "num_ctx": a.num_ctx, "max_output_tokens": MAX_OUTPUT_TOKENS, "max_prompt_tokens": max(prompt_tokens, default=None),
         "prompt_tokens_known": len(prompt_tokens),
     })
 
