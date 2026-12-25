@@ -2,7 +2,7 @@
 
 **Barış Eren Şahin, Barış Ercan, Kani Can Köseoğlu**
 
-> **Draft 2 (2026-12-25).** Written by an AI assistant (Claude). The authors must read, correct and take responsibility for every
+> **Draft 3 (2026-12-25).** Written by an AI assistant (Claude). The authors must read, correct and take responsibility for every
 > sentence and reference before submission.
 
 ## Abstract
@@ -88,11 +88,28 @@ leaflet with corrupted text was removed.
 
 ### 3.2 Annotation scheme
 
-There are ten types: `ILAC` (drug), `ETKIN_MADDE` (active ingredient), `HASTALIK` (disease), `YAN_ETKI` (side effect), `DOZ`
-(dosage), `SIKLIK_SURE` (frequency/duration), `YOL` (route), `FORM` (form), `YARDIMCI_MADDE` (excipient) and `TEDAVI` (treatment).
+Table 1 lists the ten entity types. They cover the medicine (name, active ingredient, excipients, form), its use (dosage, frequency
+and duration, route) and the medical content (diseases, side effects, treatments).
+
+**Table 1.** Entity types and their frequency.
+
+| Type | Meaning | Example | Test | Pool |
+| --- | --- | --- | --- | --- |
+| `ILAC` | Medicine name | İSOPTİN | 251 | 411 |
+| `ETKIN_MADDE` | Active ingredient | digoksin (digoxin) | 68 | 96 |
+| `HASTALIK` | Disease or condition | karaciğer yetmezliği (liver failure) | 126 | 302 |
+| `YAN_ETKI` | Side effect | baş dönmesi (dizziness) | 240 | 444 |
+| `DOZ` | Dosage | 40 mg | 59 | 105 |
+| `SIKLIK_SURE` | Frequency or duration | günde bir kez (once a day) | 19 | 42 |
+| `YOL` | Route of administration | ağızdan (by mouth) | 34 | 41 |
+| `FORM` | Pharmaceutical form | film kaplı tablet (film-coated tablet) | 52 | 76 |
+| `YARDIMCI_MADDE` | Excipient | sıvı vazelin (liquid paraffin) | 34 | 100 |
+| `TEDAVI` | Treatment or drug class | ameliyat (surgery) | 47 | 116 |
+| Total |  |  | 930 | 1,733 |
+
 The same expression can be a disease or a side effect depending on context: "kalp krizi" (heart attack) is a disease in the
 indications section and a side effect in the side-effect list. Labels are flat BIO (IOB2), so discontinuous entities cannot be
-represented. Suffixes after an apostrophe are separate tokens and are not part of the entity.
+represented. Of the 537 test units, 128 contain no entity. Suffixes after an apostrophe are separate tokens and are not part of the entity.
 
 ### 3.3 Agreement
 
@@ -103,7 +120,7 @@ negative examples is undefined [21]. Of the 194 differences, 127 are entities th
 
 ### 3.4 Label sources
 
-**Table 1.** Who produced the labels.
+**Table 2.** Who produced the labels.
 
 | Set | Leaflets | Units | Entities | How it was annotated |
 | --- | --- | --- | --- | --- |
@@ -128,6 +145,10 @@ K is the minimum number of examples per type. Subsets are built greedily from th
 `YOL` occurs 41 times and `SIKLIK_SURE` 42 times in the pool. For TLNER we use K ∈ {1, 5, 10, 20, 50, 100} and the full training set.
 There are 5 seeds per K, and all models use the same subsets.
 
+The subsets are small. For leaflets they contain 4–6 units (17–29 entities) at K = 1, 16–20 at K = 5, 32–39 at K = 10 and 63–72 units
+(237–263 entities) at K = 20. TLNER sentences are longer and denser, so the same K needs fewer sentences: 2 sentences (14–40 entities) at
+K = 1 and 15–23 sentences (171–190 entities) at K = 20.
+
 ### 4.2 Models
 
 - **Encoders:** BERTurk [22] (`dbmdz/bert-base-turkish-cased`) and XLM-R [23] (`FacebookAI/xlm-roberta-base`). Learning rate 5e-5, effective
@@ -142,7 +163,8 @@ There are 5 seeds per K, and all models use the same subsets.
   sentences (K = 10 and 20), the 20 most similar to the test sentence (BM25) are used. Output is constrained by a JSON schema and temperature is 0.
   The models were tried on 30 pool sentences; prompts and settings were not tuned on the test set, apart from the output limit below. Output not found in the sentence is counted as
   hallucination and reported separately. The zero-shot runs had no output limit; after two
-  Qwen3-VL outputs on the test set repeated endlessly, we limited few-shot outputs to 2,048 tokens. We report LLM results only on the leaflets.
+  Qwen3-VL outputs on the test set repeated endlessly, we limited few-shot outputs to 2,048 tokens. The full LLM experiments
+  cover only the leaflets; on TLNER we have a preliminary run on the first 60 test sentences.
 
 ### 4.3 Evaluation
 
@@ -162,7 +184,7 @@ All numbers are strict span micro F1 unless stated otherwise; ± is the standard
 
 ### 5.1 Leaflets
 
-**Table 2.** Leaflet test set (30 leaflets, 930 entities), final labels.
+**Table 3.** Leaflet test set (30 leaflets, 930 entities), final labels.
 
 | Model | K = 0 | K = 1 | K = 5 | K = 10 | K = 20 | full |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -194,7 +216,7 @@ p = 0.019).
 
 ### 5.2 Comparison with legal text
 
-**Table 3.** TLNER test set (189 sentences).
+**Table 4.** TLNER test set (189 sentences).
 
 | Model | K = 0 | K = 1 | K = 5 | K = 10 | K = 20 | K = 50 | K = 100 | full |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -203,13 +225,18 @@ p = 0.019).
 | GLiNER (tr) | 0.378 |  |  |  |  |  |  |  |
 | GLiNER (en) | 0.369 |  |  |  |  |  |  |  |
 
-In legal text both encoders outperform GLiNER already at K = 1 (p = 0.007), while in leaflets they have no significant advantage up to
-K = 20 (RQ2, RQ3). The threshold thus differs between the two datasets. The datasets also differ in the number of types, the density
-of entities and the source of the labels, so we cannot attribute the difference to the domain alone.
+In legal text both encoders outperform GLiNER already at K = 1 (p = 0.007), while in leaflets they have no significant advantage over it up to
+K = 20 (RQ2, RQ3). The number of labelled entities does not explain this: at K = 20 the leaflet subsets contain more entities than the
+TLNER subsets, yet BERTurk reaches 0.515 on leaflets and 0.829 on TLNER.
+
+A preliminary LLM run points in the same direction. On the first 60 TLNER test sentences (341 entities), Qwen3-VL scores 0.330 without
+examples and 0.650 at K = 5 with a single seed. On the same sentences BERTurk scores 0.589 at K = 1 and 0.714 at K = 5. BERTurk is thus
+ahead of the LLM at K = 5 (+0.063, 95% CI 0.016 to 0.107, uncorrected), whereas in leaflets it is 0.190 behind at the same K. The datasets
+also differ in the number of types and the source of the labels, so we cannot attribute the difference to the domain alone.
 
 ### 5.3 Entity types
 
-**Table 4.** F1 per type on leaflets, mean over seeds.
+**Table 5.** F1 per type on leaflets, mean over seeds.
 
 | Type | GLiNER (tr) | Qwen3-VL K = 20 | BERTurk K = 5 | BERTurk K = 20 | BERTurk full | XLM-R full |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -231,7 +258,7 @@ from label ambiguity (RQ4).
 
 ### 5.4 Effect of the test labels
 
-**Table 5.** The same predictions scored against three versions of the test labels (all 30 leaflets). Annotators A and B differ only on
+**Table 6.** The same predictions scored against three versions of the test labels (all 30 leaflets). Annotators A and B differ only on
 the 15 double-annotated leaflets; for the other 15, both versions contain the original labels of annotator C.
 
 | Model | Final | Original A | Original B |
@@ -263,7 +290,7 @@ differ in both size and label source, so this experiment cannot identify the cau
 Errors were grouped automatically (mean count per run, 930 gold entities): boundary (right type, wrong span), type (right span), both,
 missed and spurious.
 
-**Table 6.** Error types on leaflets.
+**Table 7.** Error types on leaflets.
 
 | Model | Correct | Boundary | Type | Both | Missed | Spurious |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -289,7 +316,27 @@ missed and spurious.
 
 The grouping is automatic only; we did not inspect the errors by hand.
 
-## 7. Discussion and Limitations
+## 7. Discussion
+
+**Which model to use (RQ1, RQ2).** On leaflets the answer depends on the amount of labelled data. With no examples, GLiNER has the highest
+score. With a handful of sentences, showing them to a 4B LLM works much better than fine-tuning an encoder on them. With 881 labelled
+units, fine-tuning is clearly better. We did not test sizes between K = 20 (63–72 units) and the full pool, so the point where encoders
+overtake the LLM lies somewhere in that range. The LLM is also slow: with examples in the prompt it needed about 4 to 7 seconds per sentence
+on a laptop GPU with 6 GB of memory.
+
+**Leaflets versus legal text (RQ3).** The thresholds are not the same. One possible reason is that several leaflet types cannot be recognized
+from their surface form: the same phrase may be a disease or a side effect depending on the section, while legal types such as dates and
+case numbers follow more regular patterns. We did not test this explanation.
+
+**Entity types (RQ4).** Medicine names are among the easiest types for every model. Route and frequency expressions stay difficult even with the full
+pool, and they are also rare and inconsistently labelled by humans. More training data alone may therefore not be enough; the guideline
+for these types also needs work.
+
+**Relation to earlier work.** Naguib et al. [16] find that masked language models outperform prompting in few-shot clinical NER. On leaflets we
+find the opposite for small K, while our preliminary legal run at K = 5 agrees with them. The outcome of such a comparison can thus
+change with the dataset and the training size, and a result at one point should not be generalized.
+
+## 8. Limitations
 
 - **Label source.** Most training labels and the final test decisions come from the same LLM. A model may look good on the test set
   because it learned the habits of that LLM, in line with the inflated scores reported for LLM-assisted labels [20]. Scores on the original labels show the size of this effect but do not remove it.
@@ -297,6 +344,7 @@ The grouping is automatic only; we did not inspect the errors by hand.
   are not identical. Results for `YOL`, `TEDAVI` and `SIKLIK_SURE` should be read with caution.
 - **Small test set.** With 30 leaflets and 537 units, confidence intervals are wide. A non-significant difference does not show that
   two models are equal.
+- **Legal comparison.** The LLM result on TLNER comes from one seed and 60 sentences and is only indicative.
 - **LLM setup.** We tested two small, locally run LLMs, one of them only zero-shot, and at most 20 example sentences per prompt. Larger models or
   longer prompts may do better, so our results do not show what LLMs can reach in general.
 - **Models not covered.** We did not test biomedical GLiNER variants [15], Turkish biomedical encoders or fine-tuned GLiNER; they may
@@ -304,12 +352,12 @@ The grouping is automatic only; we did not inspect the errors by hand.
 - **One text type.** The leaflets are written for patients; the results may not generalize to texts for health professionals.
 - **Data contamination.** The LLMs may have seen TİTCK texts during training.
 
-## 8. Conclusion
+## 9. Conclusion
 
 In Turkish leaflets, the best choice depends on how much labelled data is available. With 1 to 10 examples per type, a small LLM that sees
 them in its prompt is better than a fine-tuned encoder. Without any examples, GLiNER is a strong baseline that the few-shot LLM did
 not significantly beat with Turkish label names. With 881 labelled units, fine-tuned encoders are clearly best. In legal text the
-encoders overtake GLiNER already at one example per type, so the threshold should be measured for each dataset. Results that rely on LLM-produced labels should
+encoders overtake GLiNER already at one example per type, so a threshold measured on one dataset should not be carried over to another. Results that rely on LLM-produced labels should
 also be reported against the original human labels, since the difference was up to 0.126 F1 in our case.
 
 ## Data and Code Availability
